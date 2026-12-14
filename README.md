@@ -1,11 +1,6 @@
-![Noetome — An instrument for computational anatomy](docs/assets/noetome-layered-emblem.svg)
+![Noetome — An instrument for computational anatomy](docs/assets/noetome-layered-emblem-refined.svg)
 
-<p align="center">
-  <a href="#reproduce-the-experiment">Quick start</a> ·
-  <a href="docs/TRACE.md">Trace format</a> ·
-  <a href="docs/REPORT.md">Research report</a> ·
-  <a href="docs/ACCEPTANCE.md">Acceptance matrix</a>
-</p>
+<p align="center"><a href="#where-the-research-stands">Status</a> · <a href="#the-instrument">Instrument</a> · <a href="#quick-start">Quick start</a> · <a href="#method">Method</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="#documentation">Documentation</a></p>
 
 Noetome is an experimental research system for investigating the internal structure and dynamics of neural computation.
 
@@ -13,41 +8,120 @@ Through direct observation, controlled intervention, deterministic replay and nu
 
 Its research extends from the anatomy of frozen neural networks towards perturbation propagation, dynamical systems and alternative computational substrates.
 
-The first instrument targets [stories260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K).
-Its 260,032 learned scalars, five blocks and eight query heads are small enough
-to inspect in full on a single CPU thread.
+> [!NOTE]
+> **Experimental research baseline · NOETOME-001F.** The numerical metrology
+> workstream was integrated into `main` at
+> [`06a92be`](https://github.com/noctem-o/noetome/commit/06a92be3c220bfe614cb490b71c733d2b350ad38)
+> on 14 December 2026. Several of its questions passed within frozen limits.
+> Others failed, are blocked or remain untested, and those results stay on the record.
+> The founding NOETOME-001A preview did not release a portable reference, and that
+> verdict still stands in the [original acceptance matrix](docs/ACCEPTANCE.md).
+> The maintained summary is [Research status](docs/RESEARCH-STATUS.md).
 
-> [!IMPORTANT]
-> **Research preview · NOETOME-001A**
-> The strict engine matched upstream C bit for bit across 97 sequences.
-> Two values exceeded the frozen FP64 limits. The portable reference remains
-> **unreleased**. [Independent review](docs/001B-RECEIPT.md) confirmed the failure.
+Noetome is a measuring instrument, not an inference engine or a visualisation
+library. It runs one small, frozen language model on a CPU and records its
+internal states exactly. It lets an experimenter change one value at a precisely
+defined place, and it checks each measurement against independent
+implementations of the same computation. The arithmetic itself is treated as
+part of the experiment: the same model is run in several numerical profiles,
+and the differences between them are measured rather than assumed away.
+
+## Where the research stands
+
+Each scientific question carries one of four dispositions. **PASS** means
+observed within the stated scope. **FAIL** means a requirement was
+contradicted. **BLOCKED** records a missing prerequisite. **UNTESTED** means
+there is no measurement. A later PASS on a different protocol does not erase
+an earlier FAIL: the two protocols asked different questions.
+
+| Question | Disposition | Scope and principal evidence |
+|---|---|---|
+| Does strict FP32 reproduce the pinned upstream C implementation? | **PASS** | Bit-identical on 162/162 C1 inputs and 97 founding sequences |
+| Does strict FP32 also stay within Protocol v1's limits against FP64? | **FAIL** | 3,009 v1 exceedances on C1; two in the founding suite |
+| Do native FP64 and the independent R2 reference agree within frozen limits? | **PASS** | 267 C1 trajectories, 2,883,531,800 compared entries, 0 exceedances |
+| Do both binary64 paths agree with a 200-bit MPFR evaluator? | **PASS** | 118 trajectories; MPFR200 and MPFR256 agree to ≤ 9.4 × 10⁻⁵⁷ |
+| Does binary32 recover every resolved intervention sign? | **FAIL** | 53 of 82 FP64-resolved signals |
+| Do binary32 signs agree when both arithmetic paths resolve them? | **PASS** | 53/53 jointly resolved; 48/48 coarse effects |
+| Does checked replay reproduce fresh recomputation? | **PASS** | 480/480 strict branches bit-identical; stale state detected in 384/384 |
+| Can the founding archive, or a fresh native trial, be verified? | **BLOCKED** | Archive unavailable; fresh native execution not authorised |
+| General continuation; continuous computational dynamics | **UNTESTED** | Outside the current instrument |
+
+The C1 rows come from a single prospective confirmation with frozen inputs,
+limits and analysis ([protocol](docs/001C-PROTOCOL.md), [audit](docs/001D.md)).
+[Research status](docs/RESEARCH-STATUS.md) gives every disposition, its exact
+scope, the depth of its evidence and the commit that records it.
+
+## The instrument
+
+![Conceptual architecture: fixed inputs enter a native engine drawn as five layered planes, three independent references feed a comparison against frozen limits, and recorded traces pass through comparison and independent recheck to a disposition.](docs/assets/instrument-anatomy.svg)
+
+The subject is [stories260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K),
+a pretrained transformer with 260,032 learned scalars, five blocks, eight query
+heads sharing four key–value groups, a 64-channel residual stream and a
+512-token vocabulary. Inputs up to the full 512-token context have been tested.
+The small size is deliberate. Every valid entry at every one of 22 observation
+sites can be stored, compared one by one and recomputed in 200-bit arithmetic,
+all on a single CPU core. That depth of inspection would not be practical for a large
+model, and it is what lets measured discrepancies be traced to specific operations.
+
+| Component | Role |
+|---|---|
+| [Native engine](src/core.c) | Ordered C11 loops with one event boundary per site. Three arithmetic profiles: **strict FP32**, which matches upstream binary32 bit for bit (called R3 in the founding reports); **Phase64**, a diagnostic variant; and **native FP64** |
+| [Observation](docs/TRACE.md) | 22 named sites per position, copied at the point of use, with valid intervals and SHA-256 identities |
+| [Intervention](docs/TRACE.md#intervention) | One write per fresh trajectory: zero, scale, add or replace at a residual stream, a single head's mix or a grouped value vector |
+| [Checked replay](docs/REPORT.md#b--counterfactual-replay) | Experimental readout-only suffix reuse, accepted only when it matches full recomputation |
+| [R1](reference/driver.c) | Pinned upstream llama2.c, plain and traced, for bit identity with strict FP32 |
+| [R2](reference/fp64.py) | Named PyTorch weights evaluated in NumPy binary64, a separately written path |
+| [MPFR oracle](metrology/oracle.c) | A layer-major evaluator at 200 and 256 bits on scheduled trajectories |
+| [Metrology](metrology/) | Frozen comparisons, ten-process repeats, an independent recheck and reports |
+
+The diagram is a conceptual map, not a dependency graph. The references share the
+model, its intended equations and the host, so they reduce correlated
+risk rather than eliminate it ([design decisions](docs/DECISIONS.md)).
 
 ## A prediction that changes sign
 
-On the fourth story opening, we gradually remove the contribution of head 3
-in block 0 at the final token. We measure the change in the difference between
-logits 346 and 385, keeping both IDs fixed.
+On the fourth story opening (pilot 3), we gradually remove the contribution of
+head 3 in block 0 at the final token, position 20. We measure the change in
+the margin between logits 346 and 385, keeping both IDs fixed throughout.
 
-![The local slope predicts a decrease, but the measured effect crosses zero between 52% and 53% removal](results/response.svg)
+![The local slope predicts a decrease, but the measured effect crosses zero between 52% and 53% removal and ends positive](docs/assets/pilot-response.svg)
 
-At full removal the local slope predicts **−0.11312**. The measured change is
-**+0.08268**. Token 346 still wins at every sampled dose. Looking only at the
+The slope at zero removal is negative. Extrapolated linearly, it predicts a
+change of **−0.11312** at full removal. The measured change is **+0.08268**.
+The response first falls, crosses zero between 52% and 53% removal, then rises.
+Token 346 wins at every sampled dose, so an experiment that looked only at the
 winning token would have missed the reversal entirely.
 
-[Explore the 101 doses](results/curve.csv) · [Check the derivative](results/steps.csv) · [Test the final normalization explanation](docs/CURVATURE.md)
+Strict FP32, FP32 with reversed dot-product order and native FP64 agree on the
+signs at 52% and 53%. The 001D audit later reproduced the slope and the reversal
+in R2 and in 200-bit MPFR arithmetic, which bracket the crossing at
+α ≈ 0.528077 ([001D](docs/001D.md#phase-d--differential-intervention-metrology-d1--d2)).
+Finite-difference slopes taken in single precision are sensitive to step size; the
+[step study](results/steps.csv) shows how. A [separate analysis](docs/CURVATURE.md)
+shows that the final normalisation alone cannot explain the reversal.
 
-## Reproduce the experiment
+[101 measured doses per profile](results/curve.csv) · [Original 001A figure](results/response.svg) · [Step sensitivity](results/steps.csv)
 
-From the repository root on x86-64 Linux, use GCC, GNU Make, patch, curl,
-coreutils, taskset, Python and NumPy. The independent weight audit and test
-suite also use PyTorch on CPU. See the [tested versions](results/toolchain.txt).
+## Quick start
+
+On x86-64 Linux you need GCC, GNU Make, patch, curl, coreutils, `taskset`,
+Python 3 and NumPy. The weight audit and the full test suite also use PyTorch
+on CPU. The [tested versions](results/toolchain.txt) are recorded.
 
 ```sh
-make fetch
-scripts/cpu make all
+make fetch            # download the four locked files and check their hashes
+scripts/cpu make all  # build the engine profiles and both R1 executables
+```
+
+`make fetch` reuses verified local copies and never overwrites a mismatch.
+`scripts/cpu` pins the process to logical CPU 2 and one thread. Set
+`NOETOME_CPU` to choose another core. Then reproduce the experiment above in
+strict FP32:
+
+```sh
 mkdir -p evidence
-run=$(mktemp -d evidence/head.XXXXXXXX)
+run=$(mktemp -d evidence/quickstart.XXXXXXXX)
 for request in baseline removal
 do
   scripts/cpu python -m noetome \
@@ -56,13 +130,6 @@ do
     --out "$run/$request"
   scripts/cpu python scripts/check_run.py "$run/$request"
 done
-```
-
-The launcher pins logical CPU 2. Set `NOETOME_CPU` to an available CPU if
-needed. The fetch step verifies the [locked artifacts](reference/weights.lock.json)
-and reuses verified local copies. Run the following in the same shell.
-
-```sh
 python - "$run" <<'PY'
 import json, sys
 from pathlib import Path
@@ -78,71 +145,116 @@ print(f"Removal effect    {margin('removal') - base:+.8f}")
 PY
 ```
 
-On the measured strict FP32 build, the result was
+On the measured strict FP32 build this prints
 
 ```text
 Baseline margin   +0.55490303
 Removal effect    +0.08267975
 ```
 
-The figure uses FP64 for the continuous line. The circles show strict FP32.
-The [step study](docs/REPORT.md) explains why small finite differences can
-give very different slope estimates in single precision.
+Add `--profile fp64` to both runs to obtain +0.55490093 and +0.08268494.
+Each run directory holds a `manifest.json` with the request, checkpoint, binary,
+host and tensor identities, and `check_run.py` regenerates and compares it.
+The removal request also saves the edited head's mix; the
+[trace contract](docs/TRACE.md#on-disk) shows how to load any tensor.
 
-## Design your own measurement
-
-Supply 1–512 explicit integer IDs in the range 0–511. Include BOS yourself
-when needed. Every request starts a fresh trajectory and returns all 512 logits
-at every position. Select any of [22 observation sites](docs/TRACE.md) or save
-a full trace.
+To design your own measurement, supply 1–512 explicit token IDs in 0–511
+(include BOS, ID 1, yourself) and an optional request.
 
 | Intervention | Example | What changes |
 |---|---|---|
-| Scale | [Remove one head](experiments/removal.json) | A single head mix before output projection |
+| Scale | [Remove one head](experiments/removal.json) | A single head's mix before the output projection |
 | Zero | [Clear a residual](experiments/zero.json) | The 64 channels entering a block |
 | Add | [Perturb one channel](experiments/add.json) | A specified vector at a chosen head |
 | Replace | [Borrow a grouped value](experiments/group-replacement.json) | A verified donor vector shared by two query heads |
 
-Each run records the exact request, checkpoint and binary identities, tensor
-shapes, valid intervals and checksums. The [trace guide](docs/TRACE.md) shows
-how to load a tensor and distinguish measured entries from causal padding.
+[Reproducibility](docs/REPRODUCIBILITY.md) covers the regression tests,
+the historical discrepancies, the full C1 procedure and read-only
+verification of retained evidence.
 
-## Challenge the results
+## Method
 
-Three paths test different properties of the same computation.
+**Two questions, kept apart.** Matching a named implementation and
+approximating the mathematical function are different properties. The founding
+[Protocol v1](docs/PROTOCOL.md) required strict FP32 to do both: equal upstream
+C bit for bit and stay within fixed limits of an FP64 evaluation. The upstream
+implementation itself falls outside those limits on longer inputs
+([six witnesses](results/witnesses.json)), so no faithful FP32 engine could pass.
+The verdict is FAIL and it was not relaxed. The later
+[C1 protocol](docs/001C-PROTOCOL.md) answers the questions separately. Strict
+FP32 is compared with R1 for identity, and the binary64 paths are compared
+with one another and with MPFR for accuracy.
 
-| Path | Implementation | Question |
+![Largest absolute logit difference from R2 on the 162 unedited C1 trajectories: strict FP32 2.469e-4, Phase64 7.047e-5, native FP64 1.246e-13, inside the frozen 5e-12 limit](docs/assets/numerical-resolution.svg)
+
+**What the numbers mean.** On the C1 panel, the largest logit difference
+between native FP64 and R2 was 1.2457 × 10⁻¹³. For strict FP32 it was
+2.4689 × 10⁻⁴, about nine orders of magnitude larger. Both FP64 and R2 lie within
+2.4 × 10⁻¹³ of the 200-bit evaluator on the logits of the 118 scheduled
+trajectories, so their disagreement is at the scale of binary64 rounding.
+These are observed maxima on one finite panel of correlated computations.
+They are not error bounds, not independent samples and not a qualification of
+other inputs, builds or models.
+
+**Frozen before measured.** The C1 limits were fixed on a separate calibration
+split, sealed with the exact inputs, binaries and analysis, and then applied to a
+single confirmation run. There was no rerun, exclusion or threshold change after
+the outcome was seen. Equality at a limit passes; one exceedance fails.
+
+**Engineering readiness is not scientific acceptance.** At the integrated
+baseline, 66 local regression tests pass. They check the engineering contract,
+not scientific claims. The only hosted CI workflow is an informational
+[AEL](docs/AEL-001.md) structural check. It runs no numerical tests and
+reported 37 pre-existing diagnostics at the integrated baseline. Scientific
+claims rest on their protocols and evidence. The independent reviews so far
+were model-led, used the same workstation and evidence, and are not external
+human peer review ([review history](docs/RESEARCH-STATUS.md#review-history)).
+
+**Evidence has levels.** A recorded claim, an intact archive, a reconciled
+repeat receipt, a direct recomputation from retained arrays and a fresh
+reproduction establish successively more. A verifier exit code of 0 says
+that a check passed in its declared scope, not that the strongest level was
+reached ([evidence assurance](docs/REPRODUCIBILITY.md#5-read-only-verification-of-retained-evidence)).
+
+## Research direction
+
+| Phase | Subject | Status |
 |---|---|---|
-| R1 | [Pinned llama2.c](reference/upstream/run.c) with [optional snapshots](reference/trace.patch) | Does observation change upstream output? |
-| R2 | [Named archive weights and FP64](reference/fp64.py) | How far does rounded arithmetic move the result? |
-| R3 | [Sequential FP32 C](src/core.c) | Can we reproduce upstream and intervene at a precise boundary? |
+| I | Computational anatomy: observation, intervention, replay, numerical metrology | Integrated experimental baseline |
+| II | Discrete computational dynamics: tangents, perturbation propagation, conditioning | Next (DYN-001); not implemented |
+| III | Experimental computational substrates | Conditional on Phase II |
+| IV | Continuous computational dynamics | Exploratory |
+| V | A Dynamics Laboratory for interactive measurement | Long-term aspiration |
 
-```sh
-scripts/cpu python scripts/audit.py
-scripts/cpu make test sanitize sanitize-suffix
-scripts/cpu python scripts/witnesses.py
-```
+Each phase depends on what the previous one establishes, and none is assured to succeed.
+The [roadmap](ROADMAP.md) states the questions, prerequisites and what would count as evidence.
 
-The last command checks [six recorded conflicts](results/witnesses.json) using
-R1 and R2 alone. Two came from the primary suite and four from a separate
-[phase experiment](docs/PHASE-CONTROL.md). A successful reproduction confirms
-the discrepancy. The [full suite](docs/001B.md) still exits with status 1 on
-this profile.
+## Documentation
 
-**Replay offers another test.** All 480 checked branches matched fresh
-recomputation. Reusing stale higher-layer state changed the answer in all 384
-applicable cases. The other 96 edited the final layer, where no higher cache
-exists. [Read the replay study](docs/REPORT.md).
+| Read | For |
+|---|---|
+| [Research status](docs/RESEARCH-STATUS.md) | All current dispositions, scope, evidence and review history |
+| [Reproducibility](docs/REPRODUCIBILITY.md) | Environments, tests, historical results, C1 procedure, verification |
+| [Roadmap](ROADMAP.md) | Conditional research phases |
+| [Trace contract](docs/TRACE.md) | Requests, the 22 sites, interventions and the on-disk format |
+| [Design decisions](docs/DECISIONS.md) | Why C, why one model, how the references differ |
+| [Protocol v1](docs/PROTOCOL.md) · [001A report](docs/REPORT.md) · [Original acceptance matrix](docs/ACCEPTANCE.md) | The founding experiment, preserved as recorded |
+| [001B review](docs/001B-RECEIPT.md) · [C1 protocol](docs/001C-PROTOCOL.md) · [001D audit](docs/001D.md) | Independent review and the prospective confirmation |
+| [001E](docs/001E.md) · [001E-R2](docs/001E-R2.md) · [001F](docs/001F.md) | Verifier remediation and integration records |
+| [Curvature](docs/CURVATURE.md) · [Phase control](docs/PHASE-CONTROL.md) · [Native trial](docs/NATIVE.md) · [Performance](docs/PERFORMANCE.md) | Supporting studies |
 
-## Research notes
+Weights, generated binaries, raw traces and audit workspaces stay outside Git.
+The repository contains the fixtures, locks, compact results and scripts
+needed to rerun the experiments. [What is public](docs/REPRODUCIBILITY.md#evidence-availability) is listed in detail.
 
-[Design decisions](docs/DECISIONS.md) · [Frozen protocol](docs/PROTOCOL.md) ·
-[Measurements](results/measurements.json) · [CPU performance](docs/PERFORMANCE.md) ·
-[Isolated native trial](docs/NATIVE.md)
+## Citation and licence
 
-Weights, generated binaries, large traces and offline audit packages stay
-outside Git. The repository includes the fixtures, compact measurements and
-scripts needed to repeat the experiments.
+To cite the software, use [`CITATION.cff`](CITATION.cff), which GitHub also
+offers under “Cite this repository”. To cite a specific result, name the
+experiment and the commit that records it, for example the C1 confirmation in
+[`docs/001D.md` at `06a92be`](https://github.com/noctem-o/noetome/blob/06a92be3c220bfe614cb490b71c733d2b350ad38/docs/001D.md).
 
 Noetome is licensed under [Apache 2.0](LICENSE). The vendored upstream files
-retain their [MIT license](reference/upstream/LICENSE).
+retain their [MIT licence](reference/upstream/LICENSE). The model weights are
+fetched from their [pinned Hub revision](reference/weights.lock.json) and are not
+redistributed here.

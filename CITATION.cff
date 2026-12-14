@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: >-
+  To cite the Noetome software, please use the metadata below. To cite a
+  specific experiment or result, also give the full commit hash of the
+  revision that records it, for example the C1 confirmation at
+  06a92be3c220bfe614cb490b71c733d2b350ad38.
+title: "Noetome: an instrument for computational anatomy"
+abstract: >-
+  Noetome is an experimental research system for investigating the internal
+  structure and dynamics of neural computation. It observes, intervenes in and
+  replays a fixed small transformer on a CPU and compares its arithmetic
+  profiles against independent binary64 and high-precision references under
+  frozen protocols.
+type: software
+authors:
+  - name: Recension Research
+repository-code: "https://github.com/noctem-o/noetome"
+license: Apache-2.0
+keywords:
+  - computational anatomy
+  - neural computation
+  - interpretability
+  - numerical metrology
+  - floating-point arithmetic
+  - deterministic replay
+  - transformer

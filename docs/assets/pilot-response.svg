@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">Pilot 3: a local prediction and a measured effect of opposite sign</title>
+  <desc id="desc">Scaling the pre-O mix of block 0 head 3 at position 20 by 1 − α. The FP64 change in the fixed margin logit 346 − logit 385 first falls, crosses zero between 52% and 53% removal and reaches +0.08268 at full removal, while the local linear prediction from the initial slope reaches −0.11312. Strict FP32 and reversed-order FP32 agree on the signs at 52% and 53%. Data: results/curve.csv.</desc>
+  <rect width="960" height="620" fill="#0d1117"/>
+  <text x="48" y="54" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#cbaf88" font-weight="600" letter-spacing="2.6">NOETOME · FIXED-TOKEN INTERVENTION · PILOT 3</text>
+  <text x="46" y="94" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Noto Serif', 'DejaVu Serif', serif" font-size="28" fill="#f0e5d2">The local slope predicts the wrong sign</text>
+  <text x="48" y="124" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="15" fill="#9d9b94">Position 20 · block 0, head 3 · pre-O mix scaled by 1 − α · margin = logit 346 − logit 385</text>
+  <text x="104" y="172" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="15" fill="#f0e5d2" font-weight="600">Change in the margin</text>
+  <path d="M104 459.66L588 459.66" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="92" y="464.66" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="end">−0.15</text>
+  <path d="M104 407.96L588 407.96" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="92" y="412.96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="end">−0.10</text>
+  <path d="M104 356.26L588 356.26" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="92" y="361.26" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="end">−0.05</text>
+  <path d="M104 304.57L588 304.57" fill="none" stroke="#504f4c" stroke-width="1"/>
+  <text x="92" y="309.57" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="end">0</text>
+  <path d="M104 252.87L588 252.87" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="92" y="257.87" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="end">+0.05</text>
+  <path d="M104 201.17L588 201.17" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="92" y="206.17" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="end">+0.10</text>
+  <text x="104" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">0%</text>
+  <text x="200.8" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">20%</text>
+  <text x="297.6" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">40%</text>
+  <text x="394.4" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">60%</text>
+  <text x="491.2" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">80%</text>
+  <text x="588" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">100%</text>
+  <text x="346" y="522" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">Fraction of the head's contribution removed (α)</text>
+  <path d="M104 304.57L108.84 305.74L113.68 306.91L118.52 308.08L123.36 309.24L128.2 310.41L133.04 311.58L137.88 312.75L142.72 313.92L147.56 315.09L152.4 316.26L157.24 317.43L162.08 318.6L166.92 319.77L171.76 320.94L176.6 322.11L181.44 323.28L186.28 324.45L191.12 325.62L195.96 326.79L200.8 327.96L205.64 329.13L210.48 330.3L215.32 331.47L220.16 332.64L225 333.81L229.84 334.98L234.68 336.15L239.52 337.32L244.36 338.49L249.2 339.66L254.04 340.83L258.88 342L263.72 343.17L268.56 344.33L273.4 345.5L278.24 346.67L283.08 347.84L287.92 349.01L292.76 350.18L297.6 351.35L302.44 352.52L307.28 353.69L312.12 354.86L316.96 356.03L321.8 357.2L326.64 358.37L331.48 359.54L336.32 360.71L341.16 361.88L346 363.05L350.84 364.22L355.68 365.39L360.52 366.56L365.36 367.73L370.2 368.9L375.04 370.07L379.88 371.24L384.72 372.41L389.56 373.58L394.4 374.75L399.24 375.92L404.08 377.09L408.92 378.26L413.76 379.42L418.6 380.59L423.44 381.76L428.28 382.93L433.12 384.1L437.96 385.27L442.8 386.44L447.64 387.61L452.48 388.78L457.32 389.95L462.16 391.12L467 392.29L471.84 393.46L476.68 394.63L481.52 395.8L486.36 396.97L491.2 398.14L496.04 399.31L500.88 400.48L505.72 401.65L510.56 402.82L515.4 403.99L520.24 405.16L525.08 406.33L529.92 407.5L534.76 408.67L539.6 409.84L544.44 411.01L549.28 412.18L554.12 413.35L558.96 414.51L563.8 415.68L568.64 416.85L573.48 418.02L578.32 419.19L583.16 420.36L588 421.53" fill="none" stroke="#9d9b94" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+  <path d="M104 304.57L108.84 305.71L113.68 306.81L118.52 307.87L123.36 308.88L128.2 309.85L133.04 310.77L137.88 311.64L142.72 312.47L147.56 313.25L152.4 313.99L157.24 314.68L162.08 315.33L166.92 315.93L171.76 316.49L176.6 317L181.44 317.47L186.28 317.89L191.12 318.27L195.96 318.6L200.8 318.89L205.64 319.13L210.48 319.33L215.32 319.48L220.16 319.59L225 319.66L229.84 319.68L234.68 319.66L239.52 319.59L244.36 319.49L249.2 319.33L254.04 319.14L258.88 318.9L263.72 318.62L268.56 318.3L273.4 317.93L278.24 317.52L283.08 317.07L287.92 316.58L292.76 316.05L297.6 315.47L302.44 314.85L307.28 314.2L312.12 313.5L316.96 312.76L321.8 311.98L326.64 311.17L331.48 310.31L336.32 309.41L341.16 308.48L346 307.5L350.84 306.49L355.68 305.44L360.52 304.35L365.36 303.23L370.2 302.07L375.04 300.87L379.88 299.63L384.72 298.36L389.56 297.06L394.4 295.72L399.24 294.34L404.08 292.93L408.92 291.49L413.76 290.01L418.6 288.5L423.44 286.96L428.28 285.39L433.12 283.78L437.96 282.15L442.8 280.48L447.64 278.78L452.48 277.06L457.32 275.3L462.16 273.52L467 271.71L471.84 269.87L476.68 268L481.52 266.11L486.36 264.19L491.2 262.25L496.04 260.28L500.88 258.29L505.72 256.27L510.56 254.24L515.4 252.18L520.24 250.09L525.08 247.99L529.92 245.87L534.76 243.73L539.6 241.57L544.44 239.39L549.28 237.19L554.12 234.98L558.96 232.75L563.8 230.5L568.64 228.24L573.48 225.97L578.32 223.68L583.16 221.38L588 219.07" fill="none" stroke="#cbaf88" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="104" cy="304.57" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="152.4" cy="313.99" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="200.8" cy="318.88" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="249.2" cy="319.33" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="297.6" cy="315.47" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="346" cy="307.5" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="394.4" cy="295.72" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="442.8" cy="280.48" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="491.2" cy="262.25" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="539.6" cy="241.57" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <circle cx="588" cy="219.08" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <text x="584" y="201.07" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" text-anchor="end" font-weight="600" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">measured  +0.08268</text>
+  <text x="584" y="201.07" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" fill="#cbaf88" text-anchor="end" font-weight="600">measured  +0.08268</text>
+  <text x="584" y="449.53" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" text-anchor="end" font-weight="600" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">local prediction  −0.11312</text>
+  <text x="584" y="449.53" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" fill="#9d9b94" text-anchor="end" font-weight="600">local prediction  −0.11312</text>
+  <path d="M359.55 297.57L359.55 268.57" fill="none" stroke="#9d9b94" stroke-width="1"/>
+  <circle cx="359.55" cy="304.57" r="3.2" fill="#f0e5d2"/>
+  <text x="359.55" y="260.57" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">crosses zero near 52.8%</text>
+  <text x="359.55" y="260.57" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#f0e5d2" text-anchor="middle">crosses zero near 52.8%</text>
+  <text x="690" y="172" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="15" fill="#f0e5d2" font-weight="600">Near the crossing</text>
+  <path d="M690 430.86L912 430.86" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="680" y="435.86" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#9d9b94" text-anchor="end">−0.0010</text>
+  <path d="M690 360.96L912 360.96" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="680" y="365.96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#9d9b94" text-anchor="end">−0.0005</text>
+  <path d="M690 291.06L912 291.06" fill="none" stroke="#504f4c" stroke-width="1"/>
+  <text x="680" y="296.06" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#9d9b94" text-anchor="end">0</text>
+  <path d="M690 221.16L912 221.16" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="680" y="226.16" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#9d9b94" text-anchor="end">+0.0005</text>
+  <text x="752.74" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">52%</text>
+  <text x="849.26" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#9d9b94" text-anchor="middle">53%</text>
+  <clipPath id="inset"><rect x="690" y="196" width="222" height="274"/></clipPath>
+  <path d="M559.7 688.25L656.22 551.41L752.74 409.44L849.26 262.39L945.78 110.3" fill="none" stroke="#cbaf88" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#inset)"/>
+  <circle cx="752.74" cy="409.72" r="7" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.8"/>
+  <circle cx="752.74" cy="408.92" r="2.6" fill="#f0e5d2"/>
+  <circle cx="849.26" cy="262.8" r="7" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.8"/>
+  <circle cx="849.26" cy="262.26" r="2.6" fill="#f0e5d2"/>
+  <text x="766.74" y="437.44" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">−0.000847</text>
+  <text x="766.74" y="437.44" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#cbaf88" font-weight="600">−0.000847</text>
+  <text x="835.26" y="242.39" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" text-anchor="end" font-weight="600" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">+0.000205</text>
+  <text x="835.26" y="242.39" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" fill="#cbaf88" text-anchor="end" font-weight="600">+0.000205</text>
+  <path d="M104 552L134 552" fill="none" stroke="#cbaf88" stroke-width="2.8"/>
+  <text x="142" y="557" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">native FP64, 101 doses</text>
+  <path d="M310 552L340 552" fill="none" stroke="#9d9b94" stroke-width="2" stroke-dasharray="7 6"/>
+  <text x="348" y="557" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">FP64 slope at α = 0, extrapolated</text>
+  <circle cx="578" cy="552" r="4.6" fill="#0d1117" stroke="#f0e5d2" stroke-width="1.6"/>
+  <text x="590" y="557" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">strict FP32</text>
+  <circle cx="686" cy="552" r="2.6" fill="#f0e5d2"/>
+  <text x="696" y="557" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">FP32, reversed dot order</text>
+  <text x="48" y="590" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#9d9b94">Token 346 remains the winner at every sampled dose. Slope: FP64 centred difference at α = ±10<tspan dy="-4.75" font-size="8.75">−4</tspan><tspan dy="4.75">.</tspan></text>
+  <text x="48" y="608" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#8f8b82">Source: results/curve.csv (NOETOME-001A) · drawn by docs/figures/generate.py</text>
+</svg>
