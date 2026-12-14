@@ -13,7 +13,7 @@ int main(void) {
     FILE *f = fopen("data/stories260K.bin", "rb");
     assert(f && !fseek(f, 28, SEEK_SET));
     NtReal *w = malloc(NT_WORDS * sizeof(NtReal));
-    assert(w && nt_scalar_bytes() == sizeof(NtReal));
+    assert(w);
     for (int i = 0; i < NT_WORDS; ++i) {
         float stored;
         assert(fread(&stored, sizeof(stored), 1, f) == 1);

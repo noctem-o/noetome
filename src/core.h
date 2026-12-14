@@ -7,6 +7,12 @@
    Weights arrive in working precision after lossless binary32 promotion. */
 #ifdef NT_FP64
 typedef double NtReal;
+/* Keep binary32 entry points byte-compatible. Reject precision mixups at symbol lookup. */
+#define nt_run nt_run_f64
+#define nt_phase nt_phase_f64
+#define nt_dot nt_dot_f64
+#define nt_norm nt_norm_f64
+#define nt_softmax nt_softmax_f64
 #else
 typedef float NtReal;
 #endif
@@ -57,7 +63,6 @@ typedef struct {
     uint32_t rounding, mxcsr, exceptions;
 } FPState;
 
-size_t nt_scalar_bytes(void);
 int nt_run(const NtReal *weights, size_t words, const int32_t *ids, int n, Edit *edit, Tape *tape,
            NtReal *logits, size_t out_words, FPState env[2], int fault);
 void nt_phase(int pos, NtReal out[A]);

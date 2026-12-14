@@ -29,8 +29,6 @@ _Static_assert(FLT_RADIX == 2 && FLT_MANT_DIG == 24 && FLT_MAX_EXP == 128 && FLT
 #error fast math violates the reference contract
 #endif
 
-size_t nt_scalar_bytes(void) { return sizeof(NtReal); }
-
 typedef struct {
     const NtReal *embedding, *att_norm, *q, *k, *v, *o, *ff_norm, *w1, *w2, *w3, *final;
 } Weights;

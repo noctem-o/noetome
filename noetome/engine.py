@@ -76,10 +76,15 @@ class Engine:
         self.build = build_record(self.binary)
         self.binary_hash = self.build["sha256"]
         self.lib = c.CDLL(str(self.binary))
-        self.lib.nt_scalar_bytes.argtypes = []
-        self.lib.nt_scalar_bytes.restype = Z
-        if self.lib.nt_scalar_bytes() != self.dtype.itemsize:
-            raise ValueError("wrong scalar ABI")
+        try:
+            if profile == "fp64":
+                self.lib.nt_run = self.lib.nt_run_f64
+                self.lib.nt_phase = self.lib.nt_phase_f64
+            else:
+                getattr(self.lib, "nt_run")
+                getattr(self.lib, "nt_phase")
+        except AttributeError as exc:
+            raise ValueError("wrong scalar ABI") from exc
         weights = self.model.flat
         if profile == "fp64":
             weights = np.frombuffer(weights.astype(self.dtype).tobytes(), self.dtype)
