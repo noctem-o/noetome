@@ -36,7 +36,8 @@ ael.Component("suffix_replay") {
     preserves = [
         ref.invariant("replay_matches_full_recomputation")
         ref.invariant("fp_environment_and_overflow_guard")
-        ref.invariant("fp64_suffix_diagnostic_envelope")
+        ref.invariant("fp64_suffix_full_identity_envelope")
+        ref.invariant("fp64_last_row_value_identity_envelope")
         ref.invariant("stale_higher_kv_control")
     ]
 }

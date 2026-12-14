@@ -1,9 +1,10 @@
 name: AEL Architecture Check (Informational)
 
-# Informational-only check for experimental NOETOME-AEL-001 evaluation.
-# Intentionally non-blocking (continue-on-error: true) until tool stability,
+# Informational-only check for NOETOME-AEL research evaluation (remediated in NOETOME-AEL-REMEDIATION-001).
+# Intentionally non-blocking (continue-on-error: true at job level) until tool stability,
 # false-negative/false-positive rates, and maintenance costs are established.
 # A passing AEL check is NOT proof of numerical or scientific correctness.
+# NOTE: `--no-daemon` runs AEL in-process; it does NOT disable network access.
 
 on:
   pull_request:
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   ael-informational:
-    name: AEL structural check (non-blocking)
+    name: AEL structural check (informational, non-blocking)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -28,23 +29,76 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install pinned @0xff-ai/ael@0.2.0
-        run: npm install -g @0xff-ai/ael@0.2.0
-
-      - name: Verify AEL version
-        run: ael --version
-
-      - name: Run offline AEL structural check
+      - name: Install pinned @0xff-ai/ael@0.2.0 in isolated temp prefix and verify provenance
+        env:
+          EXPECTED_BIN_SHA256: ff46000f92a5188876b5d4d02f449a98fd42a89a87098cfb3cbc1aa3c8c669f8
         run: |
-          if [ -n "${GITHUB_BASE_REF:-}" ]; then
-            TARGET="$(git merge-base "origin/${GITHUB_BASE_REF}" HEAD)"
-            echo "Comparing against merge-base ${TARGET}"
-            ael --no-daemon check --yes --strict --depth --base "${TARGET}"
-            {
-              echo "## AEL Architectural Diff (Informational)"
-              echo ""
-              ael --no-daemon diff --base "${TARGET}" HEAD || true
-            } >> "${GITHUB_STEP_SUMMARY}"
+          set -euo pipefail
+          TOOL_DIR="${RUNNER_TEMP}/ael-tool"
+          mkdir -p "${TOOL_DIR}"
+          cd "${TOOL_DIR}"
+          printf '{"name":"ael-tool","private":true}\n' > package.json
+          npm install --ignore-scripts --no-audit --no-fund @0xff-ai/ael@0.2.0
+          npm audit signatures
+          AEL_BIN="${TOOL_DIR}/node_modules/.bin/ael"
+          NATIVE_BIN="${TOOL_DIR}/node_modules/@0xff-ai/ael-linux-x64-gnu/bin/ael"
+          echo "${EXPECTED_BIN_SHA256}  ${NATIVE_BIN}" | sha256sum -c -
+          "${AEL_BIN}" --version
+          echo "AEL_BIN=${AEL_BIN}" >> "${GITHUB_ENV}"
+
+      - name: Run structural check, architectural diff, and receipt verification
+        id: ael_eval
+        continue-on-error: true
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP}/ael-report"
+          mkdir -p "${OUT_DIR}"
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            python3 tools/ael/ci_report.py \
+              --root "${GITHUB_WORKSPACE}" \
+              --ael "${AEL_BIN}" \
+              --mode pull_request \
+              --base "${PR_BASE_SHA}" \
+              --head HEAD \
+              --accept-spec-changes \
+              --out-json "${OUT_DIR}/report.json" \
+              --summary "${OUT_DIR}/summary.md"
           else
-            ael --no-daemon check --strict --depth
+            python3 tools/ael/ci_report.py \
+              --root "${GITHUB_WORKSPACE}" \
+              --ael "${AEL_BIN}" \
+              --mode manual_dispatch \
+              --out-json "${OUT_DIR}/report.json" \
+              --summary "${OUT_DIR}/summary.md"
+          fi
+
+      - name: Publish informational step summary (unconditional)
+        if: always()
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP}/ael-report"
+          if [ -f "${OUT_DIR}/summary.md" ]; then
+            cat "${OUT_DIR}/summary.md" >> "${GITHUB_STEP_SUMMARY}"
+          else
+            {
+              echo "## AEL Architecture Check (Informational — Non-Blocking)"
+              echo ""
+              echo "**Overall internal status:** \`ATTENTION_OPERATIONAL_ERROR\`"
+              echo ""
+              echo "Summary artifact was not generated (step outcome: \`${{ steps.ael_eval.outcome }}\`). Inspect raw step logs."
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+          if [ -f "${OUT_DIR}/report.json" ]; then
+            python3 - "${OUT_DIR}/report.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          print(
+              f"AEL_INTERNAL_STATUS={r['overall_internal_status']} "
+              f"check={r['structural_check']['classification']}({r['structural_check']['exit_code']}) "
+              f"diff={r['architectural_diff']['classification']}({r['architectural_diff']['exit_code']})"
+          )
+          PY
           fi

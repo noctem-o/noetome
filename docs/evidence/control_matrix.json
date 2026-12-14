@@ -1,0 +1,114 @@
+{
+  "schema_version": "noetome.control_matrix.v1",
+  "epistemic_warning": "AEL verifier bindings hash bound source text only; they do not execute tests or guarantee full prose coverage. Actual execution outcomes and authorities are tracked per control below.",
+  "controls": [
+    {
+      "control_id": "ctrl-fault-gqa-rope-skip-w1w3",
+      "ael_entity": "invariant.fault_detection_suite",
+      "intended_property": "Deliberate compiled NT_TEST faults 1..4 (GQA mapping, 1-pos RoPE shift, omitted attention skip, W1/W3 gate swap) are caught at their exact first affected site (attention.scores, attention.q.rotated, residual.attention, ffn.w1).",
+      "bound_verifier": "file:scripts/interventions.py",
+      "actual_executable_assertion": "Runs build/test.so with fault codes 1..4 and asserts first_difference() site/index matches expected first affected cut (plus 48 edited branches).",
+      "verification_command": "scripts/cpu python scripts/interventions.py <fresh_dir>",
+      "recorded_result": "PASS (5/5 isolated faults including donor alias + 48/48 branches)",
+      "evidence_scope": "Full-recomputation pilot fixtures on stories260K strict profile",
+      "authority": "Author (001A) + Independent (001B & NOETOME-AEL-AUDIT-001)",
+      "receipt_ids": ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    },
+    {
+      "control_id": "ctrl-fault-donor-alias",
+      "ael_entity": "invariant.fault_detection_suite",
+      "intended_property": "A mutable bytearray donor alias with identical bytes/SHA-256 is rejected before C dispatch at snapshot time.",
+      "bound_verifier": "symbol:tests/test_contract.py#Contracts::test_reject_alias_before_dispatch",
+      "actual_executable_assertion": "Patches donor_value to return bytearray(raw) and asserts prepare() raises ValueError('at snapshot').",
+      "verification_command": "scripts/cpu make test",
+      "recorded_result": "PASS (executed in unittest suite, 21/21 existing + new contract tests)",
+      "evidence_scope": "Unit test on Engine() with stories260K.bin",
+      "authority": "Author (001A) + Independent (001B & NOETOME-AEL-AUDIT-001)",
+      "receipt_ids": ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    },
+    {
+      "control_id": "ctrl-noop-scale-and-prefix",
+      "ael_entity": "invariant.no_effect_controls",
+      "intended_property": "Unit scaling (factor=1.0) at all 3 editable sites leaves all 22 cuts bit-identical; edits at position p leave prefix rows [0, p) bit-identical and leave unedited baseline invariant.",
+      "bound_verifier": "symbol:tests/test_contract.py#Contracts::test_branch_isolation_and_noop",
+      "actual_executable_assertion": "Asserts first_difference(noop, full) is None for factor=1.0 across attention.v, residual.pre, attention.mix.before_O; asserts prefix [:4] bytes equal for factor=0.2; asserts post-run baseline digest unchanged. Does NOT test add-zero.",
+      "verification_command": "scripts/cpu make test",
+      "recorded_result": "PASS",
+      "evidence_scope": "pilot-3, layer 1, position 4, strict profile",
+      "authority": "Author (001A) + Independent (001B & NOETOME-AEL-AUDIT-001)",
+      "receipt_ids": ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    },
+    {
+      "control_id": "ctrl-noop-outside-cone",
+      "ael_entity": "invariant.no_effect_controls",
+      "intended_property": "Final-block (L=4) zeroing at position 3 leaves prefix logits [:3] unchanged and for attention.mix.before_O leaves later logits [4:] unchanged (outside causal readout cone).",
+      "bound_verifier": "symbol:tests/test_contract.py#Contracts::test_outside_cone",
+      "actual_executable_assertion": "Asserts branch['logits'][:3] matches full for both residual.pre and attention.mix.before_O at layer=4, pos=3, and branch['logits'][4:] matches full for attention.mix.before_O. Does NOT test add-zero.",
+      "verification_command": "scripts/cpu make test",
+      "recorded_result": "PASS",
+      "evidence_scope": "pilot-3, layer 4, position 3, strict profile",
+      "authority": "Author (001A) + Independent (001B & NOETOME-AEL-AUDIT-001)",
+      "receipt_ids": ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    },
+    {
+      "control_id": "ctrl-noop-add-zero",
+      "ael_entity": "invariant.no_effect_controls",
+      "intended_property": "Additive zero vector ([0.0] * width) at residual.pre, attention.v, and attention.mix.before_O leaves all 22 sites bit-identical to unedited baseline.",
+      "bound_verifier": "symbol:tests/test_numerical_contracts.py#NumericalContracts::test_add_zero_no_effect_controls",
+      "actual_executable_assertion": "Runs operation='add' with exact all-zero float vectors at residual.pre (width 64), attention.v (width 8, group 2), and attention.mix.before_O (width 8, head 5) and asserts all 22 site byte arrays equal unedited baseline.",
+      "verification_command": "scripts/cpu make test",
+      "recorded_result": "PASS (newly added in NOETOME-AEL-REMEDIATION-001; corroborates prior 001B auditor no-effect control)",
+      "evidence_scope": "Fixed 5-token sequence [1,42,128,310,511], layer 2, position 2, strict profile",
+      "authority": "Remediation Author (author-verified) + Prior Independent 001B corroboration",
+      "receipt_ids": ["rcpt-001b-audit"]
+    },
+    {
+      "control_id": "ctrl-stale-higher-kv-location",
+      "ael_entity": "invariant.stale_higher_kv_control",
+      "intended_property": "Stale higher-layer K/V reuse after a lower-layer V edit diverges first at attention.v of (edited_pos, edited_layer + 1).",
+      "bound_verifier": "symbol:experiments/stale.py#first_stale",
+      "actual_executable_assertion": "Scans all 22 FP64 sites in execution timeline order and returns the earliest [site, index] mismatch; main() asserts first == ['attention.v', [p, level+1, ...]] for level < 4 and None for level == 4.",
+      "verification_command": "scripts/cpu python experiments/stale.py <fresh_dir>",
+      "recorded_result": "PASS (384/384 lower-layer divergences at next-layer attention.v; 96/96 L=4 None)",
+      "evidence_scope": "All 480 pilot grouped-V branches (FP64 counterfactual)",
+      "authority": "Author (001A) + Independent (001B & NOETOME-AEL-AUDIT-001)",
+      "receipt_ids": ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    },
+    {
+      "control_id": "ctrl-stale-higher-kv-logit-threshold",
+      "ael_entity": "invariant.stale_higher_kv_control",
+      "intended_property": "Stale higher-layer K/V produces downstream FP64 logit error > 1e-9 in 384/384 lower-layer cases and <= 1e-9 (exact 0) in 96/96 L=4 negative controls, while valid suffix64, last_only, and predict_mix stay <= 1e-9.",
+      "bound_verifier": "symbol:experiments/stale.py#main",
+      "actual_executable_assertion": "Asserts (stale_max > 1e-9) == (level < 4), replay_max <= 1e-9, last_only <= 1e-9, mix_max <= 1e-9, prefix_equal, strict bit equality, reverse-order invariance, and 8 SIGINT interrupt/restore checks.",
+      "verification_command": "scripts/cpu python experiments/stale.py <fresh_dir>",
+      "recorded_result": "PASS (384/384 stale detected, min 0.020851, max 3.190388; 96/96 final controls 0.0; suffix_max 4.2633e-14; last_max 1.1546e-14; mix_max 4.4409e-16)",
+      "evidence_scope": "All 480 grouped-V pilot branches",
+      "authority": "Author (001A) + Independent (001B & NOETOME-AEL-AUDIT-001)",
+      "receipt_ids": ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    },
+    {
+      "control_id": "ctrl-r1-dual-mode-equality",
+      "ael_entity": "invariant.observation_neutrality",
+      "intended_property": "Plain unmodified build/r1 stdout logits equal traced build/r1-trace stdout and unpacked snapshot logits bit-for-bit.",
+      "bound_verifier": "symbol:tests/test_inference.py#Inference::test_reference_chain + symbol:scripts/witnesses.py#upstream + symbol:tests/test_numerical_contracts.py#NumericalContracts::test_r1_plain_vs_traced_equality",
+      "actual_executable_assertion": "Invokes BOTH r1.run(ids, trace=False) (build/r1) and r1.run(ids, trace=True) (build/r1-trace) (or runs both executables directly in witnesses.py) and asserts byte-for-byte logit equality. (Note: reference/r1.py::run alone runs only one mode per call.)",
+      "verification_command": "scripts/cpu make test && scripts/cpu python scripts/witnesses.py",
+      "recorded_result": "PASS (pilot-3 in test_reference_chain; 6 long sequences in witnesses.py; 97/97 in suite.py; 4-token check in test_numerical_contracts.py)",
+      "evidence_scope": "Strict binary32 GCC 16.2.1 / glibc 2.44 profile",
+      "authority": "Author (001A) + Independent (001B & NOETOME-AEL-AUDIT-001)",
+      "receipt_ids": ["rcpt-001a-witnesses", "rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    },
+    {
+      "control_id": "ctrl-numerical-envelopes-v1",
+      "ael_entity": "invariant.v1_logit_envelope_enforcement + invariant.v1_rms_residual_envelope_enforcement + invariant.v1_probability_row_sum_envelope + invariant.v1_pilot_probability_distance_envelope + invariant.fp64_suffix_full_identity_envelope + invariant.fp64_last_row_value_identity_envelope",
+      "intended_property": "Executable comparator (noetome/compare.py), replay thresholds (experiments/stale.py), recorded witnesses (results/witnesses.json), and .ael/system.k envelopes all match the exact frozen Protocol v1 coefficients, comparators, and scope rules.",
+      "bound_verifier": "symbol:tests/test_numerical_contracts.py#NumericalContracts::test_v1_logit_and_rms_affine_envelopes + test_v1_probability_row_sum_and_pilot_distance_separated + test_fp64_replay_and_stale_thresholds + test_spec_and_witness_envelope_consistency",
+      "actual_executable_assertion": "Independently computes exact Fraction allowances from Protocol v1, verifies strict > boundary behavior for floors and 2e-5 relative slope, separates probability row-sum vs pilot distance, checks 1e-9 AST thresholds in stale.py, verifies all 6 witnesses fail frozen bounds, and cross-checks .ael/system.k.",
+      "verification_command": "scripts/cpu make test",
+      "recorded_result": "PASS (author-verified in NOETOME-AEL-REMEDIATION-001; preserves Protocol v1 portable FAIL and 6 witnesses)",
+      "evidence_scope": "Frozen Protocol v1 specification and executable comparators",
+      "authority": "Remediation Author (author-verified; pending NOETOME-AEL-AUDIT-001R)",
+      "receipt_ids": ["rcpt-protocol-v1", "rcpt-001a-witnesses"]
+    }
+  ]
+}

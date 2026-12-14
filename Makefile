@@ -52,15 +52,19 @@ sanitize-suffix: build/suffix-safety
 build/bench: scripts/bench.c src/core.h build/libnoetome.so Makefile
 	$(CC) -O2 $(BASE) -Werror -Isrc $< -Lbuild -lnoetome -Wl,-rpath,'$$ORIGIN' -lm -o $@
 
-# Optional local architectural check (not a runtime dependency of the instrument).
+# Optional local architectural & receipt checks (never a runtime dependency of the instrument).
 AEL ?= ael
-.PHONY: ael-check ael-map ael-workbench
+.PHONY: ael-check ael-receipts ael-contracts ael-map ael-workbench
 ael-check:
-	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-001.md)" >&2; exit 1; }
+	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-REMEDIATION-001.md)" >&2; exit 1; }
 	$(AEL) --no-daemon check --strict --depth
+ael-receipts:
+	python tools/ael/verify_receipts.py
+ael-contracts:
+	python -m unittest -v tests/test_numerical_contracts.py
 ael-map:
-	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-001.md)" >&2; exit 1; }
+	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-REMEDIATION-001.md)" >&2; exit 1; }
 	$(AEL) --no-daemon map
 ael-workbench:
-	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-001.md)" >&2; exit 1; }
+	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-REMEDIATION-001.md)" >&2; exit 1; }
 	$(AEL) serve --host 127.0.0.1 --port 5273

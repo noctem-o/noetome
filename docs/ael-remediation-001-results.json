@@ -1,0 +1,180 @@
+{
+  "schema_version": "noetome.ael.remediation_record.v1",
+  "assignment_id": "NOETOME-AEL-REMEDIATION-001",
+  "audit_remediated": "NOETOME-AEL-AUDIT-001",
+  "date_utc": "2026-12-14",
+  "repository": "https://github.com/noctem-o/noetome",
+  "implementation_agent": "Gemini 4 Neon (Extra High reasoning)",
+  "independent_auditor": "GPT-6.2 Sol (High reasoning)",
+  "git_identities": {
+    "original_scientific_baseline": "d32e71eb7c89fc22ecd64aa914171a57b49fa29d",
+    "audited_pr2_head": "1ece18780014633fb9a2e92a4115d525bfd92f61",
+    "starting_main_commit": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c",
+    "starting_main_tree": "a793969c5b9e1f8d01c1d0f3c9afa08d5129d5ad",
+    "remediation_branch": "noetome-ael-remediation-001",
+    "protected_computational_files_changed": 0
+  },
+  "ael_tool_identity": {
+    "package": "@0xff-ai/ael@0.2.0",
+    "license": "Apache-2.0",
+    "linux_x64_binary_sha256": "ff46000f92a5188876b5d4d02f449a98fd42a89a87098cfb3cbc1aa3c8c669f8",
+    "npm_audit_signatures_verified": true,
+    "runtime_dependency_of_instrument": false
+  },
+  "verdicts": {
+    "implementation_readiness": "READY FOR INDEPENDENT REMEDIATION AUDIT",
+    "independent_acceptance_claimed": false,
+    "ael_adoption": "RESEARCH ONLY",
+    "noetome_scientific_dispositions_preserved": {
+      "portable_strict_protocol_v1": "FAIL",
+      "six_conflict_witnesses_reproduced": true,
+      "bounded_research_interventions": "PASS",
+      "strict_readout_v_replay": "PASS",
+      "native_historical_001a_guest": "PASS (attested_local_only)",
+      "native_001b_static_review": "PASS (attested_local_only)",
+      "native_fresh_guest_execution": "BLOCKED",
+      "founding_computational_archive": "BLOCKED",
+      "general_continuation_l3_natural_circuits_generalization": "UNTESTED"
+    }
+  },
+  "findings_disposition": [
+    {
+      "id": "AEL-AUD-01",
+      "severity": "P1",
+      "status": "IMPLEMENTED — AUTHOR VERIFIED",
+      "summary": "Split NumericalEnvelopes into 6 entities + 7 Measures with retrieval-time ael_assurance_limit and non-circular Fraction-based tests/test_numerical_contracts.py derived from docs/PROTOCOL.md.",
+      "verification": {
+        "unittest_pass": "28/28 (0 skipped)",
+        "challenge_cases": "R01-R08, R10 matched (9/9)",
+        "witnesses_preserved": "6/6 reproduced (Protocol v1 FAIL)"
+      }
+    },
+    {
+      "id": "AEL-AUD-02",
+      "severity": "P2",
+      "status": "IMPLEMENTED — AUTHOR VERIFIED",
+      "summary": "Added 12-receipt PROV-inspired docs/evidence/receipts.json + tools/ael/verify_receipts.py; fixed all 8 provenance defects (GCC 16.2.1, 200-bit MPFR, separated curvature closures, expf vs RoPE, attested d1a8aa2, ext.RefutedExplanation, historical_falsification vs prospective_supersession, native_direct_encoding_subtrial).",
+      "verification": {
+        "receipts_total": 12,
+        "verified_in_checkout": 5,
+        "attested_local_only": 4,
+        "unavailable_in_public_repo": 1,
+        "not_executed": 2,
+        "ael_receipt_refs_checked": 50,
+        "receipt_errors": 0,
+        "challenge_cases": "R09-R11 matched (3/3)"
+      }
+    },
+    {
+      "id": "AEL-AUD-03",
+      "severity": "P2",
+      "status": "IMPLEMENTED — AUTHOR VERIFIED",
+      "summary": "Created 9-row docs/evidence/control_matrix.json; added live tests/test_numerical_contracts.py::test_add_zero_no_effect_controls (all 3 editable sites) and test_r1_plain_vs_traced_equality (build/r1 vs build/r1-trace); narrowed upstream_r1::run_upstream postcondition and separated stale_higher_kv_control scopes.",
+      "verification": {
+        "live_binary_controls_passed": true,
+        "relock_review_case": "R13 matched"
+      }
+    },
+    {
+      "id": "AEL-AUD-04",
+      "severity": "P2",
+      "status": "IMPLEMENTED — AUTHOR VERIFIED",
+      "summary": "Decoupled structural check, architectural diff, receipt check, and unconditional summary in .github/workflows/ael-check.yml + tools/ael/ci_report.py; added isolated npm install + npm audit signatures + binary SHA-256; eliminated HEAD fallback; kept informational (continue-on-error: true).",
+      "verification": {
+        "simulated_ci_cases": "7/7 PASS (tools/ael/test_ci_cases.py)"
+      }
+    },
+    {
+      "id": "AEL-AUD-05",
+      "severity": "P2",
+      "status": "IMPLEMENTED — AUTHOR VERIFIED",
+      "summary": "Packaged verbatim original-17 fixtures (against 40f47af) and separate 16-case remediation-regression suite in docs/ael/challenge_fixtures.json + disposable-worktree runner tools/ael/run_challenges.py.",
+      "verification": {
+        "original_17": "17/17 matched",
+        "remediation_regression": "16/16 matched"
+      }
+    },
+    {
+      "id": "AEL-AUD-06",
+      "severity": "P2",
+      "status": "IMPLEMENTED — AUTHOR VERIFIED",
+      "summary": "Published sanitized docs/ael/benchmark_pilot_evidence.json + tools/ael/benchmark_audit.py (0 unaccounted tools via send_message=1; exact match to Sol's 22 paired metrics); added superseding banner to docs/AEL-001.md; retracted 'near-ceiling / zero hallucinations' after finding A_small/B_small errors and B_large/B_small spec-error propagation; set adoption to RESEARCH ONLY; added NOETOME-AEL-002 handoff.",
+      "verification": {
+        "recalculator_exit": 0,
+        "diffs_vs_sol_benchmark_recalculated": 0,
+        "unaccounted_tool_calls": 0,
+        "private_path_leaks": 0,
+        "causal_benchmark_deferred_to": "NOETOME-AEL-002"
+      }
+    },
+    {
+      "id": "AEL-AUD-07",
+      "severity": "P3",
+      "status": "IMPLEMENTED — AUTHOR VERIFIED",
+      "summary": "Documented all 9 pre/post structural coverage metrics, 8 excluded/uninspected categories, broken-anchor coverage invariance (R12: 206/206), unowned-file vs ignored build/ (R15: 206/207), and advisory-only drift/invariant-changed.",
+      "verification": {
+        "coverage_cases": "R12 (206/206) and R15 (206/207) matched"
+      }
+    }
+  ],
+  "structural_coverage_comparison": {
+    "before_c627cfb4": {
+      "entities_total": 78,
+      "components_total": 11,
+      "owned_production_files": 48,
+      "ignored_files": 8,
+      "indexed_public_declarations": "206/206",
+      "locked_entities": 47,
+      "verifier_binding_occurrences": 88,
+      "verifier_distinct_targets": 31,
+      "verifier_distinct_symbol_targets": 29,
+      "verifier_distinct_file_targets": 2,
+      "signature_entries": 92,
+      "signature_distinct_keys": 81
+    },
+    "after_remediation": {
+      "entities_total": 86,
+      "components_total": 11,
+      "owned_production_files": 48,
+      "ignored_files": 14,
+      "indexed_public_declarations": "206/206",
+      "locked_entities": 52,
+      "verifier_binding_occurrences": 111,
+      "verifier_distinct_targets": 37,
+      "verifier_distinct_symbol_targets": 35,
+      "verifier_distinct_file_targets": 2,
+      "signature_entries": 92,
+      "signature_distinct_keys": 81
+    }
+  },
+  "verification_summary": {
+    "ael_strict_depth_check": {"exit": 0, "errors": 0, "warnings": 0},
+    "offline_unshare_rn_determinism": {
+      "exit": 0,
+      "byte_identical_two_runs": true,
+      "json_sha256": "6b6053f7bf683c493269926406a4af95a8ef7a397db2b40d90179132498f2f87"
+    },
+    "unit_tests": {"total": 28, "passed": 28, "skipped": 0, "seconds": 2.323},
+    "sanitizers": {"attention": "PASS (10)", "safety": "PASS (104)", "suffix": "PASS (6)"},
+    "witnesses": {"reproduced": true, "count": 6},
+    "portable_suite": {
+      "exit": 1,
+      "steps": 25,
+      "seconds": 561.44,
+      "nonzero_steps": ["boundary", "replication"],
+      "decisions": {
+        "pilots": "PASS",
+        "boundary": "FAIL",
+        "confirmation": "PASS",
+        "replication": "FAIL",
+        "edits": "PASS",
+        "replay": "PASS",
+        "repeat": "PASS",
+        "repeat-edits": "PASS",
+        "portable": "FAIL"
+      }
+    },
+    "ci_local_cases": {"passed": 7, "total": 7},
+    "structural_challenges": {"original_17": "17/17", "remediation_regression": "16/16"}
+  }
+}

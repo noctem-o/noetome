@@ -1,9 +1,10 @@
 """Noetome system specification: scientific protocol v1 contracts, invariants,
-negative controls, epistemic claims, interfaces, decisions, tradeoffs, and flows.
+negative controls, epistemic claims, refuted explanations, interfaces, decisions,
+tradeoffs, and flows (remediated in NOETOME-AEL-REMEDIATION-001).
 
-Baseline commit: d32e71eb7c89fc22ecd64aa914171a57b49fa29d (PR #1 merge).
-Grounded strictly in docs/{PROTOCOL,DECISIONS,ACCEPTANCE,TRACE,REPORT,001B,
-ADDENDUM,PHASE-CONTROL,CURVATURE,NATIVE}.md and verified NOETOME-001B evidence.
+Baseline scientific commit: d32e71eb7c89fc22ecd64aa914171a57b49fa29d (PR #1 merge).
+Prior AEL merge commit: c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c (PR #2 merge).
+Evidence receipts index: docs/evidence/receipts.json (verified by tools/ael/verify_receipts.py).
 """
 import ael
 import ael.impl
@@ -11,8 +12,8 @@ import ael.ref
 import ext
 
 # ==============================================================================
-# Requirements (capabilities delivered today; failed/untested gates are modeled
-# as ext.AcceptanceDecision so AEL never falsely marks a failed gate satisfied)
+# Requirements (capabilities delivered today; failed/blocked/untested gates are
+# modeled as ext.AcceptanceDecision so AEL never marks an unsatisfied gate passed)
 # ==============================================================================
 
 ael.Requirement("upstream_bit_fidelity") {
@@ -47,7 +48,7 @@ ael.Requirement("independent_conflict_witness") {
 ael.Constraint("single_thread_strict_fp32_profile") {
     category = "platform"
     title = "Single-thread strict binary32 profile"
-    statement = "Strict C inference executes on one pinned logical CPU with no OpenMP, no FMA contraction, no reassociation, no fast-math, no excess precision, rounding to nearest-even, gradual underflow, and runtime libm powf/cosf/sinf/expf."
+    statement = "Strict C inference executes on one pinned logical CPU with no OpenMP, no FMA contraction, no reassociation, no fast-math, no excess precision, rounding to nearest-even, gradual underflow, runtime libm powf/cosf/sinf for RoPE phases, and runtime libm expf for softmax/SiLU."
     scope = [ref.component("strict_c_core"), ref.component("upstream_r1"), ref.component("suffix_replay")]
 }
 
@@ -68,50 +69,73 @@ ael.Constraint("no_host_execution_of_native_trial") {
 ael.Constraint("frozen_v1_no_retrospective_relaxation") {
     category = "policy"
     title = "No retrospective relaxation of protocol v1"
-    statement = "Protocol v1 numerical envelopes (frozen before inference at d1a8aa2) and the six recorded witness counterexamples must be preserved unchanged; follow-up explanations may never relax a completed run's bounds."
+    statement = "Protocol v1 numerical envelopes (docs/PROTOCOL.md, public SHA-256 4f42dccb...; private pre-inference freeze commit d1a8aa2 author-attested only) and the six recorded witness counterexamples must be preserved unchanged; follow-up explanations may never relax a completed run's bounds."
     scope = [ref.component("r3_host"), ref.component("validation_suite"), ref.component("witness_oracle")]
 }
 
 # ==============================================================================
-# Quantitative Measures (referenced by NumericalEnvelope Bounds and Tradeoffs)
+# Quantitative Measures (separated per observable and coefficient so AEL diff
+# tracks each constant independently without conflating distinct rules)
 # ==============================================================================
 
 ael.Measure("logit_abs_floor") {
     title = "Protocol v1 logit absolute error floor"
-    statement = "Constant floor term a in the protocol v1 logit allowance |R3 - R2| <= a + 2e-5 * |R2|."
+    statement = "Constant additive floor term a in the protocol v1 logit allowance |x - y| <= a + b * |y| (site 21, y = R2)."
     scope = [ref.component("r3_host"), ref.component("strict_c_core")]
     unit = "abs_logit_error"
 }
 
 ael.Measure("rms_residual_abs_floor") {
     title = "Protocol v1 RMS/residual absolute error floor"
-    statement = "Constant floor term a in the protocol v1 RMS output and residual-stream allowance |R3 - R2| <= a + 2e-5 * |R2|."
+    statement = "Constant additive floor term a in the protocol v1 RMS output and residual-stream allowance |x - y| <= a + b * |y| (RESIDUAL sites {1,2,12,13,14,19,20}, y = R2)."
     scope = [ref.component("r3_host"), ref.component("strict_c_core")]
     unit = "abs_activation_error"
 }
 
+ael.Measure("v1_relative_slope_coeff") {
+    title = "Protocol v1 affine relative error slope coefficient"
+    statement = "Dimensionless multiplicative coefficient b multiplying |R2| in both protocol v1 affine envelopes (logits and RMS/residual)."
+    scope = [ref.component("r3_host"), ref.component("strict_c_core")]
+    unit = "dimensionless_rel_coeff"
+}
+
+ael.Measure("probability_row_sum_limit") {
+    title = "Protocol v1 attention probability row-sum deviation ceiling"
+    statement = "Maximum allowed FP64 deviation |sum_k p_{t,l,h,k} - 1| across all attention probability rows on every sequence length 1..512."
+    scope = [ref.component("r3_host"), ref.component("strict_c_core")]
+    unit = "abs_row_sum_error"
+}
+
 ael.Measure("pilot_probability_max_error") {
-    title = "Protocol v1 pilot probability error limit"
-    statement = "Maximum pointwise absolute difference between strict FP32 and FP64 attention probabilities on the 8 development pilots, and row-sum deviation ceiling on all sequences."
+    title = "Protocol v1 pilot-only attention probability distance limit"
+    statement = "Maximum pointwise absolute difference |p_R3 - p_R2| mandatory on the 8 development pilots (provisional diagnostic alarm on longer inputs)."
     scope = [ref.component("r3_host"), ref.component("strict_c_core")]
     unit = "abs_prob_error"
 }
 
-ael.Measure("fp64_suffix_replay_error") {
-    title = "FP64 suffix replay diagnostic threshold"
-    statement = "Maximum absolute logit error allowed for FP64 suffix replay and final-layer value-update identity against full FP64 recomputation."
+ael.Measure("fp64_suffix_full_logit_error") {
+    aliases = ["fp64_suffix_replay_error"]
+    title = "FP64 suffix-versus-full replay logit error limit"
+    statement = "Maximum absolute logit error allowed between FP64 suffix replay (suffix64) and full FP64 recomputation across all 480 grouped-V pilot branches."
+    scope = [ref.component("suffix_replay")]
+    unit = "abs_logit_error"
+}
+
+ael.Measure("fp64_last_row_logit_error") {
+    title = "FP64 isolated final-layer last-row direct identity logit error limit"
+    statement = "Maximum absolute logit error allowed between direct last-row final-layer update (last_only) and full FP64 recomputation across the 96 L=4 pilot cases."
     scope = [ref.component("suffix_replay")]
     unit = "abs_logit_error"
 }
 
 # ==============================================================================
-# Core Invariants & Scientific NumericalEnvelopes
+# Core Invariants
 # ==============================================================================
 
 ael.Invariant("observation_neutrality") {
     category = "safety"
     title = "Observation does not alter inference"
-    statement = "Capturing full or selective traces in R1 or R3 produces bit-identical logits to unobserved execution on the declared strict FP32 profile."
+    statement = "Capturing full or selective traces in R1 or R3 produces bit-identical logits to unobserved execution on the declared strict FP32 profile. Dual-mode R1 plain-vs-traced equality is verified by tests/test_inference.py, scripts/witnesses.py, and tests/test_numerical_contracts.py."
     scope = [ref.component("strict_c_core"), ref.component("r3_host"), ref.component("upstream_r1")]
 }
 
@@ -161,7 +185,7 @@ ael.Invariant("trace_shape_provenance_integrity") {
 ael.Invariant("reference_oracle_separation") {
     category = "consistency"
     title = "Independent reference paths retain required separation"
-    statement = "R2 (named .pt FP64) imports zero R1/R3/noetome modules; witness_oracle reproduces the 6 v1 failures without loading R3 or noetome.trace; R1 shares only the audited trace decoder (mitigated by unobserved logits)."
+    statement = "R2 (named .pt FP64) imports zero R1/R3/noetome modules; witness_oracle reproduces the 6 v1 failures without loading R3 or noetome.trace; R1 shares only the audited trace decoder (mitigated by separate plain build/r1 controls). Note: AEL checks static imports/includes only, not dynamic ctypes or subprocess calls."
     scope = [ref.component("fp64_r2"), ref.component("upstream_r1"), ref.component("witness_oracle"), ref.component("strict_c_core")]
 }
 
@@ -172,17 +196,30 @@ ael.Invariant("fp_environment_and_overflow_guard") {
     scope = [ref.component("strict_c_core"), ref.component("suffix_replay")]
 }
 
+# ==============================================================================
+# Scientific Numerical Envelopes (6 separated entities; explicit AEL limits)
+# ==============================================================================
+
 ext.NumericalEnvelope("v1_logit_envelope_enforcement") {
     category = "safety"
-    title = "Frozen v1 logit acceptance envelope"
-    statement = "noetome/compare.py enforces the frozen protocol v1 logit threshold |x - y| <= 5e-5 + 2e-5 * |y| (y = R2) and retains every breach as data. NOTE: R1 and strict R3 breach this envelope on boundary-511-0 [483, 310]; this invariant protects the frozen comparator rule, not pass status."
+    title = "Frozen v1 logit acceptance envelope (inventory + constant bounds)"
+    statement = "Protocol v1 logit rule |x - y| <= 5e-5 + 2e-5 * |y| (site 21, y = R2) implemented in noetome/compare.py and scripts/witnesses.py. NOTE: R1 and strict R3 FAIL this envelope on boundary-511-0 [483, 310]; this entity documents the frozen rule and binds its constant coefficients, NOT pass status."
     scope = [ref.component("r3_host")]
-    protocol_version = "v1 (frozen at d1a8aa2)"
+    protocol_version = "v1 (docs/PROTOCOL.md @ 19371cba, SHA-256 4f42dccb...; private pre-inference freeze d1a8aa2 author-attested)"
+    protocol_receipt_id = "rcpt-protocol-v1"
+    protocol_chronology_status = "attested_unverified_in_public_git"
     formula = "|x - y| <= 5.0e-5 + 2.0e-5 * |y| where y = R2_fp64"
+    abs_coefficient = 0.00005
+    rel_coefficient = 0.00002
+    comparator = "<="
+    observable_unit = "abs_logit_error (logits, site 21, shape T x 512)"
     comparison_direction = "candidate_fp32 vs reference_fp64 (y = R2)"
-    frozen_before_inference = True
-    retrospective_relaxation_forbidden = True
-    known_witnesses = ["boundary-511-0 logits [483, 310] (excess +3.41e-7)"]
+    applicable_scope = "All sequences (pilots, boundary, confirmation, replication, phase-control), site 21 (logits), strict FP32 profile"
+    aggregation_semantics = "Pointwise check over all T x 512 entries; any single entry exceeding its allowance triggers mandatory failure"
+    retrospective_relaxation_policy = "Forbidden under Protocol v1; raw failures and witnesses must be retained unchanged"
+    ael_assurance_limit = "AEL diff --fail-on-breaking checks ONLY the two constant Bound limits (0.00005 and 0.00002) in this spec. AEL does NOT verify prose formula strings, comparator operators, or executable code in noetome/compare.py::allowances or scripts/witnesses.py; run tests/test_numerical_contracts.py."
+    external_contract_verifier = "tests/test_numerical_contracts.py::NumericalContracts::test_v1_logit_and_rms_affine_envelopes"
+    known_witnesses = ["boundary-511-0 logits [483, 310] (R1=R3=0.018989563, R2=0.018938843, excess +3.4090367861e-7)"]
     bounds = [
         ael.Bound {
             measure = ref.measure("logit_abs_floor")
@@ -190,25 +227,40 @@ ext.NumericalEnvelope("v1_logit_envelope_enforcement") {
             limit = 0.00005
             workload = "all logits sites (site index 21), protocol v1"
         }
+        ael.Bound {
+            measure = ref.measure("v1_relative_slope_coeff")
+            op = "<="
+            limit = 0.00002
+            workload = "site 21 (logits), relative slope b multiplying |R2|, protocol v1"
+        }
     ]
 }
 
 ext.NumericalEnvelope("v1_rms_residual_envelope_enforcement") {
     category = "safety"
-    title = "Frozen v1 RMS and residual acceptance envelope"
-    statement = "noetome/compare.py enforces the frozen protocol v1 RMS/residual threshold |x - y| <= 2e-5 + 2e-5 * |y| (y = R2) on RESIDUAL sites {1,2,12,13,14,19,20} without relaxation. NOTE: R1 and strict R3 breach this envelope on replication-511-1 and four phase-control strings."
+    title = "Frozen v1 RMS and residual acceptance envelope (inventory + constant bounds)"
+    statement = "Protocol v1 RMS/residual rule |x - y| <= 2e-5 + 2e-5 * |y| (y = R2) on mandatory RESIDUAL sites {1,2,12,13,14,19,20}. NOTE: R1 and strict R3 FAIL this envelope on replication-511-1 and four phase-control strings."
     scope = [ref.component("r3_host")]
-    protocol_version = "v1 (frozen at d1a8aa2)"
+    protocol_version = "v1 (docs/PROTOCOL.md @ 19371cba, SHA-256 4f42dccb...; private pre-inference freeze d1a8aa2 author-attested)"
+    protocol_receipt_id = "rcpt-protocol-v1"
+    protocol_chronology_status = "attested_unverified_in_public_git"
     formula = "|x - y| <= 2.0e-5 + 2.0e-5 * |y| where y = R2_fp64"
+    abs_coefficient = 0.00002
+    rel_coefficient = 0.00002
+    comparator = "<="
+    observable_unit = "abs_activation_error (RESIDUAL sites {1,2,12,13,14,19,20})"
     comparison_direction = "candidate_fp32 vs reference_fp64 (y = R2)"
-    frozen_before_inference = True
-    retrospective_relaxation_forbidden = True
+    applicable_scope = "All sequences, mandatory RESIDUAL sites {residual.pre, attention.rms.output, residual.attention, ffn.rms.input, ffn.rms.output, residual.post, final.rms}; non-residual non-logit sites outside this rule trigger triage alarms"
+    aggregation_semantics = "Pointwise check over all valid entries at each RESIDUAL site; any breach fails the mandatory gate"
+    retrospective_relaxation_policy = "Forbidden under Protocol v1; raw failures and witnesses must be retained unchanged"
+    ael_assurance_limit = "AEL diff --fail-on-breaking checks ONLY the two constant Bound limits (0.00002 and 0.00002) in this spec. AEL does NOT verify RESIDUAL site membership or executable code in noetome/compare.py; run tests/test_numerical_contracts.py."
+    external_contract_verifier = "tests/test_numerical_contracts.py::NumericalContracts::test_v1_logit_and_rms_affine_envelopes"
     known_witnesses = [
-        "replication-511-1 final.rms [405, 5] (excess +8.73e-6)"
-        "phase-control-10 final.rms [305, 5] (excess +3.59e-6)"
-        "phase-control-12 final.rms [504, 5] (excess +1.08e-6)"
-        "phase-control-13 attention.rms.output [421, 4, 35] (excess +2.42e-6)"
-        "phase-control-15 final.rms [507, 5] (excess +1.03e-6)"
+        "replication-511-1 final.rms [405, 5] (excess +8.7264510161e-6)"
+        "phase-control-10 final.rms [305, 5] (excess +3.5920629509e-6)"
+        "phase-control-12 final.rms [504, 5] (excess +1.0752732737e-6)"
+        "phase-control-13 attention.rms.output [421, 4, 35] (excess +2.4155480251e-6)"
+        "phase-control-15 final.rms [507, 5] (excess +1.0296503910e-6)"
     ]
     bounds = [
         ael.Bound {
@@ -217,45 +269,125 @@ ext.NumericalEnvelope("v1_rms_residual_envelope_enforcement") {
             limit = 0.00002
             workload = "RESIDUAL sites {1,2,12,13,14,19,20}, protocol v1"
         }
+        ael.Bound {
+            measure = ref.measure("v1_relative_slope_coeff")
+            op = "<="
+            limit = 0.00002
+            workload = "RESIDUAL sites {1,2,12,13,14,19,20}, relative slope b multiplying |R2|, protocol v1"
+        }
     ]
 }
 
-ext.NumericalEnvelope("v1_probability_envelope") {
+ext.NumericalEnvelope("v1_probability_row_sum_envelope") {
     category = "safety"
-    title = "Frozen v1 probability and row-sum envelope"
-    statement = "Attention probability rows are finite, nonnegative, zero on excluded causal tails, sum to 1 within 1e-5 in FP64 on all sequences, and match R2 within 1e-5 on the 8 development pilots (diagnostic alarm on longer sequences)."
+    title = "Frozen v1 attention probability row-sum and domain invariant (all sequences)"
+    statement = "Every attention probability row (site 9) on EVERY sequence (pilots and long sequences alike) must be finite, nonnegative, strictly +0 on excluded future keys [t+1, T), and sum to 1 within 1e-5 when summed in FP64."
     scope = [ref.component("r3_host"), ref.component("strict_c_core")]
-    protocol_version = "v1 (frozen at d1a8aa2)"
-    formula = "row_sum_error <= 1e-5 (all sequences); |p_R3 - p_R2| <= 1e-5 (pilots mandatory, longer diagnostic)"
+    protocol_version = "v1 (docs/PROTOCOL.md @ 19371cba, SHA-256 4f42dccb...)"
+    protocol_receipt_id = "rcpt-protocol-v1"
+    protocol_chronology_status = "attested_unverified_in_public_git"
+    formula = "max_row |sum_{k=0..t} p[t,l,h,k] - 1.0| <= 1.0e-5 (FP64 sum), p >= 0, finite, tail[t+1:] == +0.0"
+    abs_coefficient = 0.00001
+    comparator = "<="
+    observable_unit = "abs_row_sum_error (attention.probabilities, site 9)"
+    comparison_direction = "FP64 row sum of candidate and reference probabilities vs 1.0"
+    applicable_scope = "Mandatory on ALL sequences (lengths 1..512, pilots, boundary, confirmation, replication)"
+    aggregation_semantics = "Maximum absolute row-sum deviation in float64 across all (t, l, h) rows"
+    retrospective_relaxation_policy = "Forbidden under Protocol v1"
+    ael_assurance_limit = "AEL diff checks ONLY the constant 1e-5 Bound limit in this spec; non-negativity, finiteness, causal-tail zero check, and FP64 summation dtype in noetome/compare.py are verified externally by tests/test_numerical_contracts.py."
+    external_contract_verifier = "tests/test_numerical_contracts.py::NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated"
+    bounds = [
+        ael.Bound {
+            measure = ref.measure("probability_row_sum_limit")
+            op = "<="
+            limit = 0.00001
+            workload = "all sequences (lengths 1..512), mandatory row-sum invariant"
+        }
+    ]
+}
+
+ext.NumericalEnvelope("v1_pilot_probability_distance_envelope") {
+    category = "safety"
+    aliases = ["v1_probability_envelope"]
+    title = "Frozen v1 pilot-only attention probability distance envelope"
+    statement = "Pointwise absolute difference |p_R3 - p_R2| <= 1e-5 is a mandatory pass/fail gate ONLY on the 8 development pilots (pilot=True); on longer inputs (pilot=False) excesses above 1e-5 are retained as provisional diagnostic alarms (796 entries recorded in 001A)."
+    scope = [ref.component("r3_host"), ref.component("strict_c_core")]
+    protocol_version = "v1 (docs/PROTOCOL.md @ 19371cba, SHA-256 4f42dccb...)"
+    protocol_receipt_id = "rcpt-protocol-v1"
+    protocol_chronology_status = "attested_unverified_in_public_git"
+    formula = "|p_R3 - p_R2| <= 1.0e-5 (mandatory when pilot=True; diagnostic alarm when pilot=False)"
+    abs_coefficient = 0.00001
+    comparator = "<="
+    observable_unit = "abs_prob_error (attention.probabilities, site 9, causal entries k <= t)"
     comparison_direction = "candidate_fp32 vs reference_fp64 (y = R2)"
-    frozen_before_inference = True
-    retrospective_relaxation_forbidden = True
+    applicable_scope = "Mandatory ONLY on the 8 development pilots (pilot=True); diagnostic alarm on boundary/confirmation/replication (pilot=False)"
+    aggregation_semantics = "Pointwise check over valid causal entries k <= t; tiny positives (<1e-7) also inspected via log-difference and underflow counts"
+    retrospective_relaxation_policy = "Forbidden under Protocol v1"
+    ael_assurance_limit = "AEL diff checks ONLY the constant 1e-5 Bound limit in this spec; the pilot=True mandatory vs pilot=False alarm branch in noetome/compare.py::evaluate is verified externally by tests/test_numerical_contracts.py."
+    external_contract_verifier = "tests/test_numerical_contracts.py::NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated"
     bounds = [
         ael.Bound {
             measure = ref.measure("pilot_probability_max_error")
             op = "<="
             limit = 0.00001
-            workload = "8 development pilots (mandatory); row sums on all 97 sequences"
+            workload = "8 development pilots (mandatory); diagnostic alarm on longer inputs"
         }
     ]
 }
 
-ext.NumericalEnvelope("fp64_suffix_diagnostic_envelope") {
+ext.NumericalEnvelope("fp64_suffix_full_identity_envelope") {
     category = "safety"
-    title = "FP64 suffix replay diagnostic envelope"
-    statement = "FP64 suffix replay and final-layer last-row direct value-update identity match full FP64 recomputation within 1e-9 absolute logit error."
+    aliases = ["fp64_suffix_diagnostic_envelope"]
+    title = "FP64 suffix-versus-full replay diagnostic envelope"
+    statement = "FP64 suffix replay (experiments/replay.py::suffix64) must match full FP64 recomputation across all T x 512 logits within 1e-9 absolute error (observed max 4.2633e-14 across 480 branches; experiments/stale.py also checks direct mix identity predict_mix <= 1e-9, observed 4.4409e-16)."
     scope = [ref.component("suffix_replay")]
-    protocol_version = "v1 (frozen at d1a8aa2)"
-    formula = "|logits_suffix_fp64 - logits_full_fp64| <= 1e-9"
-    comparison_direction = "suffix_fp64 vs full_fp64"
-    frozen_before_inference = True
-    retrospective_relaxation_forbidden = True
+    protocol_version = "v1 (docs/PROTOCOL.md @ 19371cba, SHA-256 4f42dccb...)"
+    protocol_receipt_id = "rcpt-protocol-v1"
+    protocol_chronology_status = "attested_unverified_in_public_git"
+    formula = "max |logits_suffix64 - logits_full_fp64| <= 1.0e-9"
+    abs_coefficient = 0.000000001
+    comparator = "<="
+    observable_unit = "abs_logit_error (all T x 512 logits, FP64)"
+    comparison_direction = "suffix64_fp64 vs counterfactual_full_fp64"
+    applicable_scope = "All 480 grouped-V pilot branches (8 pilots x 5 layers x 4 groups x 3 positions)"
+    aggregation_semantics = "Maximum absolute difference over full T x 512 FP64 logits per branch (strict prefix [0, p) bit-equal)"
+    retrospective_relaxation_policy = "Forbidden under Protocol v1"
+    ael_assurance_limit = "AEL diff checks ONLY the constant 1e-9 Bound limit in this spec; executable checks in experiments/stale.py::main are verified externally by tests/test_numerical_contracts.py and experiments/stale.py execution."
+    external_contract_verifier = "tests/test_numerical_contracts.py::NumericalContracts::test_fp64_replay_and_stale_thresholds"
     bounds = [
         ael.Bound {
-            measure = ref.measure("fp64_suffix_replay_error")
+            measure = ref.measure("fp64_suffix_full_logit_error")
             op = "<="
             limit = 0.000000001
             workload = "480 grouped-V pilot branches (8 pilots x 5 layers x 4 groups x 3 positions)"
+        }
+    ]
+}
+
+ext.NumericalEnvelope("fp64_last_row_value_identity_envelope") {
+    category = "safety"
+    title = "FP64 isolated final-layer last-row direct identity envelope"
+    statement = "Direct final-layer last-row value update (experiments/replay.py::last_only, L=4 only) must match full FP64 last-row logits within 1e-9 absolute error (observed max 1.1546e-14 across 96 final-layer cases)."
+    scope = [ref.component("suffix_replay")]
+    protocol_version = "v1 (docs/PROTOCOL.md @ 19371cba, SHA-256 4f42dccb...)"
+    protocol_receipt_id = "rcpt-protocol-v1"
+    protocol_chronology_status = "attested_unverified_in_public_git"
+    formula = "max |logits_last_only_fp64 - logits_full_fp64[-1]| <= 1.0e-9"
+    abs_coefficient = 0.000000001
+    comparator = "<="
+    observable_unit = "abs_logit_error (final row 512 logits, L=4, FP64)"
+    comparison_direction = "last_only_fp64 vs counterfactual_full_fp64[-1]"
+    applicable_scope = "96 isolated final-layer (layer=4) grouped-V pilot branches (8 pilots x 4 groups x 3 positions)"
+    aggregation_semantics = "Maximum absolute difference over the 512 last-row FP64 logits"
+    retrospective_relaxation_policy = "Forbidden under Protocol v1"
+    ael_assurance_limit = "AEL diff checks ONLY the constant 1e-9 Bound limit in this spec; executable checks in experiments/stale.py::main are verified externally by tests/test_numerical_contracts.py and experiments/stale.py execution."
+    external_contract_verifier = "tests/test_numerical_contracts.py::NumericalContracts::test_fp64_replay_and_stale_thresholds"
+    bounds = [
+        ael.Bound {
+            measure = ref.measure("fp64_last_row_logit_error")
+            op = "<="
+            limit = 0.000000001
+            workload = "96 final-layer (L=4) pilot cases (last_only vs full FP64[-1])"
         }
     ]
 }
@@ -266,90 +398,140 @@ ext.NumericalEnvelope("fp64_suffix_diagnostic_envelope") {
 
 ext.NegativeControl("fault_detection_suite") {
     title = "Deliberate structural faults caught at first affected site"
-    statement = "Compiled test-build faults (wrong GQA mapping, 1-position RoPE shift, omitted attention skip, swapped W1/W3 gate) and mutable donor aliasing are caught at their first affected observable."
+    statement = "Compiled NT_TEST faults 1..4 (wrong GQA mapping, 1-position RoPE shift, omitted attention skip, swapped W1/W3 gate) in scripts/interventions.py and mutable donor aliasing in tests/test_contract.py are caught at their first affected observable or before C dispatch."
     scope = [ref.component("strict_c_core"), ref.component("r3_host"), ref.component("validation_suite")]
     control_class = "deliberate_fault"
     injected_fault = "NT_TEST fault codes 1..4 (GQA, RoPE, skip, W1/W3 swap) plus mutable bytearray donor alias with matching bytes"
     first_affected_site = "attention.scores | attention.q.rotated | residual.attention | ffn.w1 | snapshot_before_dispatch"
     expected_outcome = "Detected at the exact first downstream cut or rejected before C dispatch"
+    verifier_scope_note = "tests/test_contract.py::Contracts::test_reject_alias_before_dispatch tests donor alias only; scripts/interventions.py tests NT_TEST faults 1..4 plus donor alias (5 faults total); stale higher-layer KV is the separate 6th fault in experiments/stale.py. AEL hashes files/symbols only and does not run them."
+    evidence_receipts = ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
 }
 
 ext.NegativeControl("stale_higher_kv_control") {
     title = "Stale higher-layer KV invalid control and final-layer negative control"
-    statement = "Reusing stale higher-layer K/V after a lower-layer V edit fails (>1e-9) at the next layer's V write (384/384 cases), while final-layer L=4 edits have no higher cache to stale (96/96 unchanged)."
+    statement = "Reusing stale higher-layer K/V after a lower-layer V edit causes first divergence at attention.v of (edited_pos, edited_layer + 1) (checked by first_stale) and downstream FP64 logit error > 1e-9 in 384/384 lower-layer cases (checked by main), while 96/96 final-layer L=4 cases remain exact negative controls (0 divergence)."
     scope = [ref.component("suffix_replay")]
     control_class = "stale_state_control"
     injected_fault = "Inject original unedited higher-layer V and rotated K while keeping fresh queries for layers > edited_layer"
-    first_affected_site = "attention.v at (edited_pos, edited_layer + 1)"
-    expected_outcome = "384/384 lower-layer edits exceed 1e-9; 96/96 layer-4 edits remain exact negative controls"
+    first_affected_site = "attention.v at (edited_pos, edited_layer + 1); downstream logit error > 1e-9"
+    expected_outcome = "384/384 lower-layer edits first diverge at next-layer attention.v and exceed 1e-9 on logits; 96/96 L=4 edits stay exact 0"
+    verifier_scope_note = "experiments/stale.py::first_stale locates the first site/index divergence; experiments/stale.py::main asserts both fault_at_write and (stale_max > 1e-9) == (level < 4) across 480 branches. AEL hashes code only and does not run experiments/stale.py."
+    evidence_receipts = ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
 }
 
 ext.NegativeControl("no_effect_controls") {
     title = "Expected no-effect intervention controls"
-    statement = "Unit scaling (factor=1.0), additive zero, pre-edit rows, and final-block edits outside the readout cone leave targeted baseline outputs bit-identical."
+    statement = "Unit scaling (factor=1.0), additive zero vector (add-zero), pre-edit causal rows, and final-block edits outside the readout cone leave targeted baseline outputs bit-identical."
     scope = [ref.component("r3_host"), ref.component("strict_c_core")]
     control_class = "no_effect_control"
-    injected_fault = "Scale by 1.0, add zero vector, or perturb final block outside causal readout cone"
-    first_affected_site = "none (bit-identical baseline outputs)"
+    injected_fault = "Scale by 1.0, add all-zero vector, or zero final-block attention.mix.before_O outside causal readout cone"
+    first_affected_site = "none (bit-identical baseline outputs within declared causal scope)"
     expected_outcome = "Zero bit difference against unedited strict trajectory"
+    verifier_scope_note = "Split across three explicit tests: test_branch_isolation_and_noop covers factor=1.0 and pre-edit prefix invariance; test_outside_cone covers final-block outside-cone zeroing; tests/test_numerical_contracts.py::test_add_zero_no_effect_controls covers add-zero at all 3 editable sites (corroborating prior 001B auditor evidence). AEL hashes tests only; execution requires make test."
+    evidence_receipts = ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
 }
 
 # ==============================================================================
-# Epistemic Claims & Hypotheses (ext.ScientificClaim)
+# Active Epistemic Claims & Observations (ext.ScientificClaim)
 # ==============================================================================
 
 ext.ScientificClaim("host_libm_transcendentals_stable") {
     title = "Host glibc libm transcendentals match recorded profile"
-    statement = "The host glibc libm implementations of powf, cosf, sinf, and expf produce the bit-exact runtime RoPE phases recorded on the Arch Ryzen 7 5800X3D workstation."
+    statement = "The host glibc 2.44 libm implementations of powf, cosf, and sinf (used in runtime RoPE phases, plus expf in softmax/SiLU) produce the bit-exact phase_sha256 (950af8db...) recorded on the Arch Ryzen 7 5800X3D workstation."
     if_broken = "R1 and R3 remain bit-identical to each other on the new host, but phase_sha256 and exact witness bit patterns drift across libm versions."
     status = "active"
     epistemic_layer = "observed_implementation"
-    evidence_authority = "docs/DECISIONS.md §3; scripts/environment.py phase_sha256; NOETOME-001B audit"
+    evidence_receipts = ["rcpt-001a-toolchain", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "results/toolchain.txt (glibc 2.44, GCC 16.2.1, Clang 23.1.7); docs/DECISIONS.md §3; NOETOME-001B & NOETOME-AEL-AUDIT-001 phase digest 950af8db..."
     falsification_criterion = "Observed phase_sha256 mismatch or witness bit divergence after a glibc/libm upgrade or host migration."
     non_claims = [
-        "Does not guarantee bit-identical powf/cosf/sinf across untested glibc versions, musl, macOS, or Windows libm."
+        "Does not guarantee bit-identical powf/cosf/sinf/expf across untested glibc versions, musl, macOS, or Windows libm."
+        "expf is used in softmax and SiLU, not in runtime RoPE phase generation (which uses powf, cosf, sinf)."
     ]
 }
 
 ext.ScientificClaim("pilot3_sign_reversal_finding") {
     title = "Pilot-3 head-removal margin reversal (local vs finite)"
-    statement = "On pilot-3 at t=20, scaling layer-0 head-3 pre-O mix by (1-alpha) yields negative local slope (-0.11312 FP64; -0.07629 strict FP32 at +-1e-4), negative Delta(0.52), positive Delta(0.53), and positive full-removal Delta(1) (+0.08268 FP64)."
-    if_broken = "Linear local attribution methods (like first-order Taylor slopes) would not be contradicted by this fixed-ID counterexample."
+    statement = "On pilot-3 at t=20, scaling layer-0 head-3 pre-O mix by (1-alpha) yields negative local slope (-0.113124840590 analytic FP64; -0.07629395 strict FP32 at +-1e-4), negative Delta(0.52) (-0.00084679 FP64), positive Delta(0.53) (+0.00020511 FP64), and positive full-removal Delta(1) (+0.08268494 FP64)."
+    if_broken = "First-order linear local attribution would not be contradicted by this fixed-ID counterexample."
     status = "active"
     epistemic_layer = "demonstrated_finding"
-    evidence_authority = "results/curve.csv, results/steps.csv, docs/REPORT.md §A/C, NOETOME-001B independent audit PASS"
+    evidence_receipts = ["rcpt-001a-measurements", "rcpt-001a-curvature", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "results/curve.csv, results/steps.csv, docs/REPORT.md §A/C; corroborated independently by NOETOME-001B (PyTorch FP64 autograd, max |autograd-chainrule|=3.33e-15) and NOETOME-AEL-AUDIT-001"
     falsification_criterion = "Failure to reproduce negative local slope, negative Delta(0.52), positive Delta(0.53), or positive Delta(1) on fresh strict FP32 and FP64 trajectories."
     non_claims = [
-        "Measures engineered influence on one fixed token ID sequence, not natural activation reachability.",
+        "Measures engineered influence on one fixed token ID sequence and one fixed margin (346-385), not natural activation reachability."
         "Does not establish a faithful semantic circuit, training quality, or held-out language generalization."
     ]
 }
 
-ext.ScientificClaim("final_rmsnorm_alone_cannot_reverse_sign") {
-    title = "Final RMSNorm convexity excludes affine-residual explanation"
-    statement = "Because r(z)=sqrt(z.z/64 + 1e-5) is convex, an affine residual path followed by exact final RMSNorm with positive baseline margin m0>0 and negative tangent m'(0)<0 predicts strictly negative change (-0.12159 at alpha=1), contradicting the measured +0.08268 reversal."
-    if_broken = "An exact derivative/identity check failing closure (>1e-11) or an affine residual path producing positive Delta(1) for m0>0, m'(0)<0."
+ext.ScientificClaim("final_rmsnorm_convexity_theorem") {
+    aliases = ["final_rmsnorm_alone_cannot_reverse_sign"]
+    title = "One-sided final RMSNorm convexity identity excludes affine-residual reversal"
+    statement = "Because r(z)=sqrt(z.z/64 + 1e-5) is convex (B >= 0), for m0 > 0 and m'(0) < 0 an affine residual path (delta = alpha*v) followed by exact final RMSNorm satisfies r(z(alpha))[m(z(alpha))-m0] = alpha*r0*m'(0) - m0*B < 0 for every alpha > 0, predicting -0.12159115 at alpha=1 vs measured +0.08268494."
+    if_broken = "Violation of the exact algebraic identity closure or an affine residual path producing positive Delta(1) under m0 > 0 and m'(0) < 0."
     status = "active"
     epistemic_layer = "demonstrated_finding"
-    evidence_authority = "docs/CURVATURE.md, experiments/curvature.py, NOETOME-001B independent verification (closure <= 2.15e-14)"
-    falsification_criterion = "Violation of the exact identity r(z(alpha))[m(z(alpha))-m0] = alpha*r0*m'(0) + g.(delta-alpha*v) - m0*B or reversal of the sign conditions."
+    evidence_receipts = ["rcpt-001a-curvature", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "docs/CURVATURE.md & experiments/curvature.py (project closure <= 2.1481e-14, reported 2.15e-14, reproduced by NOETOME-AEL-AUDIT-001); separately NOETOME-001B independent PyTorch FP64 autograd check reported closure <= 9.05e-15 and max |autograd - chainrule| = 3.33e-15 across 320 heads"
+    falsification_criterion = "Violation of the exact identity r(z(alpha))[m(z(alpha))-m0] = alpha*r0*m'(0) + g.(delta-alpha*v) - m0*B under m0 > 0 and m'(0) < 0."
     non_claims = [
-        "One-sided mathematical statement in FP64; does not assert differentiability of a rounded FP32 program.",
-        "Prefix-vs-linearized-suffix splits do not uniquely identify a single causal block or natural circuit."
+        "One-sided mathematical statement in FP64 requiring m0 > 0 and m'(0) < 0; reversing signs invalidates this exclusion (indeed 2/8 positive-to-negative pilot flips are flipped by final RMSNorm alone per 001B)."
+        "Does not assert differentiability of a rounded FP32 program."
+        "Prefix-vs-linearized-suffix splits do not uniquely localize a single causal block or natural circuit."
     ]
 }
 
 ext.ScientificClaim("fp32_rope_phase_is_major_not_sole_error_source") {
-    title = "FP32 RoPE phase rounding drives major, but not sole, FP64 discrepancy"
-    statement = "Pre-rounding RoPE frequencies/angles/trig in FP64 (phase64) lowered RMS logit error on 16/16 prospective 512-token strings, yet feeding strict phases into FP64 still left 1 norm breach, and NOETOME-001B observed a phase64 v1 breach on a fresh 512-token string."
-    if_broken = "Replacing strict phases with phase64 would either fail to lower RMS on fresh 512-token strings or completely eliminate all v1 breaches on all lengths."
+    title = "FP32 RoPE phase rounding is a major, but not sole, contributor to FP64 discrepancy"
+    statement = "Pre-rounding RoPE frequencies/angles/trig in FP64 (phase64) lowered RMS logit error on 16/16 prospective 512-token strings (median 3.48914e-6 -> 2.82915e-6, reproduced by NOETOME-AEL-AUDIT-001), yet feeding strict phases into FP64 still left 1 norm breach, and NOETOME-001B reported 1 phase64 v1 breach on a fresh 512-token string."
+    if_broken = "Fresh preregistered 512-token splits showing phase64 fails to reduce RMS error below strict FP32, or showing zero non-phase breaches."
     status = "active"
     epistemic_layer = "demonstrated_finding"
-    evidence_authority = "docs/PHASE-CONTROL.md, docs/REPORT.md, NOETOME-001B fresh 48-string challenge (253 strict breaches; 1 phase64 breach on fresh-s-pilotvoc-1)"
-    falsification_criterion = "Fresh preregistered 512-token splits showing phase64 fails to reduce RMS error below strict FP32."
+    evidence_receipts = ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "docs/PHASE-CONTROL.md, docs/REPORT.md, NOETOME-AEL-AUDIT-001 rerun (16/16 lower RMS, 1 matched-phase norm breach), and prior NOETOME-001B 48-string challenge (253 strict breaches; 1 phase64 breach on fresh-s-pilotvoc-1)"
+    falsification_criterion = "Fresh preregistered 512-token splits showing phase64 fails to lower RMS error below strict FP32."
     non_claims = [
-        "Does not authorize promoting phase64 as strict R3 (breaks R1 upstream bit identity by construction).",
-        "Does not prove high learned RMS gain alone explains amplification across arbitrary inputs."
+        "Does not authorize promoting phase64 as strict R3 (breaks R1 upstream bit identity by changing 1,650/4,096 phase entries)."
+        "Evidence for a contributor on tested splits, not complete cause attribution or proof that high learned RMS gain alone explains amplification generally."
+    ]
+}
+
+# ==============================================================================
+# Permanent Refuted Explanations (ext.RefutedExplanation -> retrievable via
+# subtype / epistemic_layer == "refuted_explanation" without fake migration debt)
+# ==============================================================================
+
+ext.RefutedExplanation("refuted_affine_residual_plus_final_rmsnorm") {
+    title = "Refuted explanation: final RMSNorm alone drives pilot-3 sign reversal"
+    statement = "The rival hypothesis that an affine residual path followed by exact final RMSNorm explains the positive full-removal margin change (+0.08268494) on pilot-3 t=20 L0H3 is mathematically and numerically refuted."
+    rationale = "Convexity of r(z) guarantees B >= 0, forcing the affine-path + exact-final-RMSNorm prediction strictly negative (-0.12159115 at alpha=1, and 0/166 negative-slope pilot heads turning positive)."
+    governs = [ref.component("scientific_experiments")]
+    refuted_hypothesis = "An affine residual path (delta = alpha * v) bent only by the nonlinear final RMSNorm turns negative local slope m'(0) < 0 into positive Delta(1) > 0 when baseline m0 > 0."
+    refuting_mechanism = "Exact FP64 identity r(z(alpha))[m(z(alpha))-m0] = alpha*r0*m'(0) + g.(delta-alpha*v) - m0*B with B >= 0; project closure <= 2.1481e-14 (001A & AEL-AUDIT-001) and 001B independent PyTorch autograd closure <= 9.05e-15."
+    scope_conditions = "One-sided exclusion valid only in FP64 when baseline m0 > 0, initial slope m'(0) < 0, and fixed margin pair."
+    evidence_receipts = ["rcpt-001a-curvature", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "docs/CURVATURE.md, experiments/curvature.py, NOETOME-001B audit, NOETOME-AEL-AUDIT-001 rerun"
+    non_claims = [
+        "Does not refute final-RMSNorm sign flips when baseline/slope signs reverse (001B found 2/8 positive-to-negative flips caused by final RMSNorm alone)."
+        "Does not uniquely localize the upstream nonlinear cause to a single transformer block."
+    ]
+}
+
+ext.RefutedExplanation("refuted_short_pilot_v1_bounds_generalize_to_512") {
+    title = "Refuted explanation: short-pilot v1 envelopes hold with R1 fidelity up to T=512"
+    statement = "The founding premise that strict upstream R1 bit-fidelity and the short-prompt-motivated Protocol v1 FP64 envelopes can hold simultaneously across all context lengths up to T=512 is refuted on the audited workstation profile."
+    rationale = "Six independently reproduced R1-vs-R2 witnesses (2 primary + 4 phase-control, corroborated against 80-bit long double and 001B 200-bit MPFR) and 253 fresh 001B 512-token strict breaches contradict simultaneous satisfaction."
+    governs = [ref.component("strict_c_core"), ref.component("upstream_r1"), ref.component("fp64_r2")]
+    refuted_hypothesis = "An R3 engine constrained to match pinned upstream llama2.c bit-for-bit also satisfies |R3-R2| <= 5e-5 + 2e-5|R2| (logits) and 2e-5 + 2e-5|R2| (RMS/residual) for all sequences up to length 512."
+    refuting_mechanism = "Direct R3-free reproduction of 6 R1-vs-R2 breaches in scripts/witnesses.py (boundary-511-0 logit excess +3.409e-7; 5 RMS excesses +1.03e-6 to +8.73e-6), confirmed in 001A, 001B (vs 200-bit MPFR), and NOETOME-AEL-AUDIT-001."
+    scope_conditions = "Established for stories260K on Arch x86-64 glibc 2.44 strict binary32 profile (GCC 16.2.1 & Clang 23.1.7)."
+    evidence_receipts = ["rcpt-001a-witnesses", "rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "results/witnesses.json, scripts/witnesses.py, NOETOME-001B audit, NOETOME-AEL-AUDIT-001 reproduction"
+    non_claims = [
+        "Does not imply R3 has an implementation bug relative to upstream R1 (R1 == R3 matched bit-for-bit across all 97+64 audited trajectories)."
+        "Does not authorize retrospective relaxation of Protocol v1 limits."
     ]
 }
 
@@ -415,7 +597,7 @@ ael.Decision("c11_kernel_narrow_python_host") {
 
 ael.Decision("preserve_upstream_scalar_sequence") {
     title = "Preserve upstream scalar order and runtime RoPE (DECISIONS §3)"
-    statement = "Accumulate in ascending scalar order in binary32 with contraction/reassociation/fast-math/excess-precision/math-builtins disabled, evaluate runtime powf/cosf/sinf phases once per position, skip legacy tables, and abort on newly raised invalid/divzero/overflow FP exceptions."
+    statement = "Accumulate in ascending scalar order in binary32 with contraction/reassociation/fast-math/excess-precision/math-builtins disabled, evaluate runtime powf/cosf/sinf RoPE phases once per position, skip legacy tables, and abort on newly raised invalid/divzero/overflow FP exceptions."
     rationale = "Required for bit equality with pinned upstream llama2.c run.c while preventing hidden intermediate overflow (such as +1e25 channel addition overflowing RMS sum of squares into finite downstream logits)."
     motivated_by = [ref.requirement("upstream_bit_fidelity"), ref.invariant("fp_environment_and_overflow_guard")]
     governs = [ref.component("strict_c_core")]
@@ -458,7 +640,7 @@ ael.Decision("one_write_no_cli_continuation") {
 ael.Decision("retire_direct_encoding_prerequisite") {
     title = "Retire direct machine-code encoding as prerequisite (DECISIONS §8)"
     statement = "Keep native/ completely isolated from inference and validation, retiring direct x86-64 machine-code encoding as a prerequisite for Noetome."
-    rationale = "In the isolated KVM/QEMU guest trial (4,096 checked calls x 2 boots), direct encoding matched ordinary assembly byte-for-byte (1,094/1,129 bytes) with no unique capability or credible speedup over assembly/C (~28-29 ns/call)."
+    rationale = "In the isolated KVM/QEMU guest trial (4,096 checked calls x 2 boots, 001A attested local archive, statically verified in 001B), direct encoding matched ordinary assembly byte-for-byte (1,094/1,129 bytes) with no unique capability or credible speedup over assembly/C (~28-29 ns/call)."
     motivated_by = [ref.constraint("no_host_execution_of_native_trial")]
     governs = [ref.component("native_substrate")]
     rejected_alternatives = {
@@ -467,13 +649,13 @@ ael.Decision("retire_direct_encoding_prerequisite") {
 }
 
 # ==============================================================================
-# Formal Acceptance Decisions (ext.AcceptanceDecision — 001A + 001B)
+# Formal Acceptance Decisions (complete gate index: 5 dispositions with receipts)
 # ==============================================================================
 
 ext.AcceptanceDecision("portable_strict_release_001a") {
-    title = "Portable strict reference release gate (001A / 001B): FAIL"
-    statement = "No portable strict reference release is authorized under protocol v1. Both R1 and strict R3 simultaneously fail the frozen v1 FP64 envelopes on 511/512-token strings while being required to match R1 bit-for-bit."
-    rationale = "Original section 22 and Protocol v1 require R3 == R1 bit-exact AND |R3 - R2| within v1 envelopes. Six direct R1-vs-R2 witnesses (2 primary + 4 phase-control) and 253 fresh 001B strict breaches prove the two requirements are mutually inconsistent on stories260K at context lengths up to 512."
+    title = "Portable strict reference release gate (Protocol v1): FAIL"
+    statement = "No portable strict reference release is authorized under Protocol v1 on the audited workstation profile. Both R1 and strict R3 fail the frozen v1 FP64 envelopes on 511/512-token strings while being required to match R1 bit-for-bit."
+    rationale = "Original section 22 and Protocol v1 require R3 == R1 bit-exact AND |R3 - R2| within v1 envelopes. Six direct R1-vs-R2 witnesses (2 primary + 4 phase-control, independently reproduced in NOETOME-001B vs 200-bit MPFR and in NOETOME-AEL-AUDIT-001) plus 253 fresh 001B strict breaches establish mutual inconsistency on stories260K."
     motivated_by = [
         ref.tradeoff("upstream_fidelity_vs_fp64_envelope")
         ref.constraint("frozen_v1_no_retrospective_relaxation")
@@ -481,20 +663,22 @@ ext.AcceptanceDecision("portable_strict_release_001a") {
     governs = [ref.component("strict_c_core"), ref.component("r3_host"), ref.component("upstream_r1"), ref.component("fp64_r2")]
     rejected_alternatives = {
         retrospective_tolerance_widening = "Changing v1 tolerances after observing failures destroys the preregistered test (DECISIONS §7)."
-        promote_phase64_without_new_protocol = "Breaks R1 upstream bit identity and still breached v1 once in NOETOME-001B fresh 48-string testing."
+        promote_phase64_without_new_protocol = "Breaks R1 upstream bit identity (1,650/4,096 phases) and still breached v1 once in NOETOME-001B fresh 48-string testing."
     }
     disposition = "fail"
     independent_audit = "fail"
-    profile_scope = "Arch Linux x86-64, Ryzen 7 5800X3D, GCC 15/Clang strict binary32, single thread CPU 2, stories260K"
-    evidence_authority = "results/witnesses.json, scripts/witnesses.py, docs/REPORT.md, NOETOME-001B independent audit (253 strict breaches on 48 fresh 512-token strings)"
-    remaining_uncertainty = "Behavior on untested libm implementations and whether a prospective v2 protocol separating fidelity vs mathematical accuracy profiles passes untouched confirmation."
-    falsification_criterion = "Only a prospective, separately preregistered protocol amendment tested on untouched confirmation splits can authorize a future release; the v1 FAIL decision is immutable."
+    profile_scope = "Arch Linux 7.3.8 x86-64, Ryzen 7 5800X3D, GCC 16.2.1 & Clang 23.1.7 strict binary32, glibc/libm 2.44, single thread CPU 2, stories260K (non-portable profile; not a universal hardware claim)"
+    evidence_receipts = ["rcpt-protocol-v1", "rcpt-001a-witnesses", "rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "results/witnesses.json, scripts/witnesses.py, docs/REPORT.md; independently reproduced in NOETOME-001B (vs 200-bit MPFR + 253 fresh strict breaches) and NOETOME-AEL-AUDIT-001 (full 25-step portable suite exit 1)"
+    remaining_uncertainty = "Exact behavior on untested glibc/musl/non-Linux libm implementations; pre-inference timing of private freeze commit d1a8aa2 is author-attested only (absent from public Git history)."
+    historical_falsification = "This historical FAIL would be overturned only if verified plain upstream R1 and independent high-precision R2/MPFR on the identical recorded profile failed to reproduce all six witness excesses."
+    prospective_supersession = "A future release requires a separately preregistered prospective protocol (e.g., Protocol v2 splitting implementation-fidelity and mathematical-accuracy profiles) tested on untouched confirmation splits while preserving v1 FAIL and the 6 witnesses."
 }
 
 ext.AcceptanceDecision("bounded_research_interventions_gate") {
-    title = "Bounded full-recomputation interventions & scientific claims: PASS"
-    statement = "The merged instrument is authorized for bounded, explicitly labelled research on stories260K where upstream R1 fidelity, 48/48 intervention contracts, and readout-only V-suffix replay (480/480) are independently verified."
-    rationale = "NOETOME-001B independently reproduced R1 == R3 bit identity across 161 trajectories, 48/48 interventions + 24 auditor negative + 4 no-effect controls, 480/480 readout-only V replays, pilot-3 sign reversal, and final-RMSNorm convexity closure."
+    title = "Bounded full-recomputation interventions & audited V replay: PASS"
+    statement = "The merged instrument is authorized for bounded, explicitly non-portable fixed-ID research on stories260K where upstream R1 fidelity, 48/48 intervention contracts, and 480/480 audited readout-only V-suffix replays are independently reproduced."
+    rationale = "NOETOME-001B and NOETOME-AEL-AUDIT-001 independently reproduced R1 == R3 bit identity across all 97 primary trajectories, 48/48 interventions + 5 isolated fault controls (+ 001B's 24 auditor negative + 4 no-effect controls), 480/480 bit-exact readout-only V replays, pilot-3 sign reversal, and final-RMSNorm convexity closure."
     motivated_by = [
         ref.requirement("upstream_bit_fidelity")
         ref.requirement("single_write_interventions")
@@ -503,10 +687,29 @@ ext.AcceptanceDecision("bounded_research_interventions_gate") {
     governs = [ref.component("strict_c_core"), ref.component("r3_host"), ref.component("suffix_replay"), ref.component("scientific_experiments")]
     disposition = "pass"
     independent_audit = "pass"
-    profile_scope = "Bounded stories260K fixed-ID research on verified Arch x86-64 strict profile; non-portable release label required"
-    evidence_authority = "docs/ACCEPTANCE.md, tests/test_{arithmetic,contract,inference}.py, NOETOME-001B independent audit"
-    remaining_uncertainty = "Hardcoded host.threads=1 metadata field in noetome/experiment.py:243; cross-host libm portability; natural activation reachability and held-out generalization remain untested."
-    falsification_criterion = "Any R1-vs-R3 bit mismatch on strict profile, undetected fault control, suffix-vs-full logit mismatch, or causal prefix leak."
+    profile_scope = "Bounded stories260K fixed-ID research on verified Arch x86-64 GCC 16.2.1 / glibc 2.44 strict profile; non-portable label required"
+    evidence_receipts = ["rcpt-001a-measurements", "rcpt-001b-audit", "rcpt-ael-audit-001"]
+    evidence_authority = "docs/ACCEPTANCE.md, tests/test_{arithmetic,contract,inference,numerical_contracts}.py, NOETOME-001B independent audit, NOETOME-AEL-AUDIT-001 full reproduction"
+    remaining_uncertainty = "Hardcoded host.threads=1 metadata field in noetome/experiment.py:243; untested cross-host libm portability; natural activation reachability and held-out language generalization remain untested."
+    historical_falsification = "Any R1-vs-R3 bit mismatch on strict profile, undetected fault control, suffix-vs-full logit mismatch, or causal prefix leak."
+    prospective_supersession = "Extending scope beyond fixed-ID stories260K research (new models, multi-write edits, or continuation) requires separate preregistered verification."
+}
+
+ext.AcceptanceDecision("native_direct_encoding_subtrial") {
+    title = "Isolated native direct-encoding subtrial: Historical PASS / Static PASS / Fresh BLOCKED"
+    statement = "The optional guest-only length-64 FP32 dot subtrial (native/) passed historical 001A guest execution (attested local archive) and 001B independent static/disassembly review, while fresh guest VM execution remains BLOCKED/out-of-scope and direct encoding is retired as a prerequisite."
+    rationale = "Preserves the three distinct evidential scopes identified in NOETOME-001B and NOETOME-AEL-AUDIT-001: historical author guest logs (2 boots, 4,096 calls), independent static review of encode.py/dot.S/disassembly/W^X, and prohibited host / unrun fresh guest execution."
+    motivated_by = [ref.constraint("no_host_execution_of_native_trial")]
+    governs = [ref.component("native_substrate")]
+    disposition = "pass"
+    independent_audit = "pass"
+    fresh_execution_status = "blocked"
+    profile_scope = "Disposable offline unprivileged KVM/QEMU guest (Arch kernel, 1 vCPU, 384 MiB, UID/GID 65534); never executed on host"
+    evidence_receipts = ["rcpt-001a-native-guest", "rcpt-001b-native-static", "rcpt-native-fresh-blocked"]
+    evidence_authority = "docs/NATIVE.md & private 001A archive evidence/native-02 (attested_local_only); NOETOME-001B static review G29 PASS / fresh execution G30 BLOCKED; NOETOME-AEL-AUDIT-001 kept native guest execution out of scope"
+    remaining_uncertainty = "No fresh independent KVM/QEMU guest boot has been commissioned in 001B or AEL-AUDIT-001; archived guest logs are local-only outside public Git."
+    historical_falsification = "Static byte mismatch between encode.py and native/dot.S, W+X ELF segment, or ABI/register corruption in static review or a commissioned offline guest boot."
+    prospective_supersession = "A separately commissioned offline KVM/QEMU audit boot could resolve fresh_execution_status; direct encoding remains retired as a prerequisite regardless."
 }
 
 ext.AcceptanceDecision("original_founding_archive_validation") {
@@ -517,9 +720,11 @@ ext.AcceptanceDecision("original_founding_archive_validation") {
     disposition = "blocked"
     independent_audit = "blocked"
     profile_scope = "Historical founding study (Noetome.md §§20-23, EPYC dual-Python pilot)"
+    evidence_receipts = ["rcpt-founding-archive", "rcpt-001b-audit"]
     evidence_authority = "docs/founding.sha256, docs/ACCEPTANCE.md, docs/001B.md, NOETOME-001B audit"
     remaining_uncertainty = "Whether the unrecovered founding Python implementation used different RoPE/reduction ordering explaining why short-prompt maxima (3.10e-6 / 9.36e-6) were not numerically reproduced."
-    falsification_criterion = "Recovery and hash-verified archival inspection of the original EPYC founding scripts and raw rotation artifacts."
+    historical_falsification = "Not applicable while artifacts are absent; remains BLOCKED until original archive is located."
+    prospective_supersession = "Recovery and hash-verified archival inspection of the original EPYC founding scripts and raw rotation artifacts."
 }
 
 ext.AcceptanceDecision("general_continuation_and_natural_mechanisms") {
@@ -529,10 +734,12 @@ ext.AcceptanceDecision("general_continuation_and_natural_mechanisms") {
     governs = [ref.component("r3_host"), ref.component("suffix_replay"), ref.component("scientific_experiments")]
     disposition = "untested"
     independent_audit = "untested"
-    profile_scope = "Out-of-scope capabilities beyond 001A/001B measured envelope"
+    profile_scope = "Out-of-scope capabilities beyond 001A/001B/AEL-AUDIT-001 measured envelope"
+    evidence_receipts = ["rcpt-untested-scope", "rcpt-protocol-v1"]
     evidence_authority = "docs/PROTOCOL.md, docs/ACCEPTANCE.md, docs/PERFORMANCE.md"
     remaining_uncertainty = "No evidence exists for unchecked cache continuation, dedicated hardware L3 residency counters, or out-of-distribution language behavior."
-    falsification_criterion = "A separately preregistered study with dedicated hardware counter verification, held-out templates, and audited continuation semantics."
+    historical_falsification = "Not applicable; these capabilities have no positive claim to falsify."
+    prospective_supersession = "A separately preregistered study with dedicated hardware counter verification, held-out templates, and audited continuation semantics."
 }
 
 # ==============================================================================
@@ -541,8 +748,8 @@ ext.AcceptanceDecision("general_continuation_and_natural_mechanisms") {
 
 ael.Tradeoff("upstream_fidelity_vs_fp64_envelope") {
     title = "Upstream R1 bit fidelity vs FP64 mathematical closeness"
-    statement = "Matching pinned upstream llama2.c FP32 arithmetic (including runtime FP32 powf/cosf/sinf RoPE phases) necessarily conflicts with the frozen protocol v1 FP64 distance envelopes at context lengths up to 512."
-    rationale = "Upstream R1 itself lies outside the R2 FP64 interval on 6 documented witnesses and 253 fresh 001B 512-token entries; improving phase precision (phase64) lowers RMS error on 16/16 prospective strings but breaks upstream R1 bit identity by construction."
+    statement = "Matching pinned upstream llama2.c FP32 arithmetic (including runtime FP32 powf/cosf/sinf RoPE phases) necessarily conflicts with the frozen Protocol v1 FP64 distance envelopes at context lengths up to 512."
+    rationale = "Upstream R1 itself lies outside the R2 FP64 interval on 6 independently reproduced witnesses and 253 fresh 001B 512-token entries; improving phase precision (phase64) lowers RMS error on 16/16 prospective strings but breaks upstream R1 bit identity by construction."
     via = [ref.component("strict_c_core"), ref.component("upstream_r1"), ref.component("fp64_r2")]
     assumes = [ref.assumption("host_libm_transcendentals_stable")]
     sides = [
@@ -555,7 +762,7 @@ ael.Tradeoff("upstream_fidelity_vs_fp64_envelope") {
             item = ref.invariant("v1_logit_envelope_enforcement")
             direction = "degrades"
             explanation = "Accumulated FP32 phase and propagation rounding exceeds the frozen v1 logit (5e-5 + 2e-5|y|) and RMS (2e-5 + 2e-5|y|) limits on 511/512-token strings."
-            measures = [ref.measure("logit_abs_floor"), ref.measure("rms_residual_abs_floor")]
+            measures = [ref.measure("logit_abs_floor"), ref.measure("rms_residual_abs_floor"), ref.measure("v1_relative_slope_coeff")]
         }
     ]
 }
@@ -636,7 +843,7 @@ ael.Flow("audited_suffix_replay_pipeline") {
 }
 
 # ==============================================================================
-# System-level Interface & Verifier Bindings
+# System-level Interface & Verifier Bindings (scoped to actual assertions)
 # ==============================================================================
 
 impl.Bind(ref.interface("legacy_checkpoint_format")) {
@@ -701,6 +908,7 @@ impl.Bind(ref.invariant("observation_neutrality")) {
     verified_by = [
         impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")
         impl.symbol("upstream", file="scripts/witnesses.py")
+        impl.symbol("NumericalContracts::test_r1_plain_vs_traced_equality", file="tests/test_numerical_contracts.py")
     ]
 }
 
@@ -758,6 +966,8 @@ impl.Bind(ref.invariant("fp_environment_and_overflow_guard")) {
 
 impl.Bind(ref.invariant("v1_logit_envelope_enforcement")) {
     verified_by = [
+        impl.symbol("NumericalContracts::test_v1_logit_and_rms_affine_envelopes", file="tests/test_numerical_contracts.py")
+        impl.symbol("NumericalContracts::test_spec_and_witness_envelope_consistency", file="tests/test_numerical_contracts.py")
         impl.symbol("Arithmetic::test_all_competitors", file="tests/test_arithmetic.py")
         impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")
         impl.symbol("main", file="scripts/witnesses.py")
@@ -766,20 +976,37 @@ impl.Bind(ref.invariant("v1_logit_envelope_enforcement")) {
 
 impl.Bind(ref.invariant("v1_rms_residual_envelope_enforcement")) {
     verified_by = [
+        impl.symbol("NumericalContracts::test_v1_logit_and_rms_affine_envelopes", file="tests/test_numerical_contracts.py")
+        impl.symbol("NumericalContracts::test_spec_and_witness_envelope_consistency", file="tests/test_numerical_contracts.py")
         impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")
         impl.symbol("main", file="scripts/witnesses.py")
     ]
 }
 
-impl.Bind(ref.invariant("v1_probability_envelope")) {
+impl.Bind(ref.invariant("v1_probability_row_sum_envelope")) {
     verified_by = [
+        impl.symbol("NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated", file="tests/test_numerical_contracts.py")
         impl.symbol("Arithmetic::test_softmax", file="tests/test_arithmetic.py")
+    ]
+}
+
+impl.Bind(ref.invariant("v1_pilot_probability_distance_envelope")) {
+    verified_by = [
+        impl.symbol("NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated", file="tests/test_numerical_contracts.py")
         impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")
     ]
 }
 
-impl.Bind(ref.invariant("fp64_suffix_diagnostic_envelope")) {
+impl.Bind(ref.invariant("fp64_suffix_full_identity_envelope")) {
     verified_by = [
+        impl.symbol("NumericalContracts::test_fp64_replay_and_stale_thresholds", file="tests/test_numerical_contracts.py")
+        impl.symbol("main", file="experiments/stale.py")
+    ]
+}
+
+impl.Bind(ref.invariant("fp64_last_row_value_identity_envelope")) {
+    verified_by = [
+        impl.symbol("NumericalContracts::test_fp64_replay_and_stale_thresholds", file="tests/test_numerical_contracts.py")
         impl.symbol("main", file="experiments/stale.py")
     ]
 }
@@ -802,31 +1029,54 @@ impl.Bind(ref.invariant("no_effect_controls")) {
     verified_by = [
         impl.symbol("Contracts::test_branch_isolation_and_noop", file="tests/test_contract.py")
         impl.symbol("Contracts::test_outside_cone", file="tests/test_contract.py")
+        impl.symbol("NumericalContracts::test_add_zero_no_effect_controls", file="tests/test_numerical_contracts.py")
     ]
 }
 
 impl.Bind(ref.measure("logit_abs_floor")) {
     verified_by = [
-        impl.symbol("Arithmetic::test_all_competitors", file="tests/test_arithmetic.py")
+        impl.symbol("NumericalContracts::test_v1_logit_and_rms_affine_envelopes", file="tests/test_numerical_contracts.py")
         impl.symbol("main", file="scripts/witnesses.py")
     ]
 }
 
 impl.Bind(ref.measure("rms_residual_abs_floor")) {
     verified_by = [
+        impl.symbol("NumericalContracts::test_v1_logit_and_rms_affine_envelopes", file="tests/test_numerical_contracts.py")
         impl.symbol("main", file="scripts/witnesses.py")
+    ]
+}
+
+impl.Bind(ref.measure("v1_relative_slope_coeff")) {
+    verified_by = [
+        impl.symbol("NumericalContracts::test_v1_logit_and_rms_affine_envelopes", file="tests/test_numerical_contracts.py")
+        impl.symbol("NumericalContracts::test_spec_and_witness_envelope_consistency", file="tests/test_numerical_contracts.py")
+    ]
+}
+
+impl.Bind(ref.measure("probability_row_sum_limit")) {
+    verified_by = [
+        impl.symbol("NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated", file="tests/test_numerical_contracts.py")
     ]
 }
 
 impl.Bind(ref.measure("pilot_probability_max_error")) {
     verified_by = [
-        impl.symbol("Arithmetic::test_softmax", file="tests/test_arithmetic.py")
+        impl.symbol("NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated", file="tests/test_numerical_contracts.py")
         impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")
     ]
 }
 
-impl.Bind(ref.measure("fp64_suffix_replay_error")) {
+impl.Bind(ref.measure("fp64_suffix_full_logit_error")) {
     verified_by = [
+        impl.symbol("NumericalContracts::test_fp64_replay_and_stale_thresholds", file="tests/test_numerical_contracts.py")
+        impl.symbol("main", file="experiments/stale.py")
+    ]
+}
+
+impl.Bind(ref.measure("fp64_last_row_logit_error")) {
+    verified_by = [
+        impl.symbol("NumericalContracts::test_fp64_replay_and_stale_thresholds", file="tests/test_numerical_contracts.py")
         impl.symbol("main", file="experiments/stale.py")
     ]
 }

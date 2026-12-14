@@ -161,7 +161,8 @@ ael.Component("r3_host") {
         ref.invariant("trace_shape_provenance_integrity")
         ref.invariant("v1_logit_envelope_enforcement")
         ref.invariant("v1_rms_residual_envelope_enforcement")
-        ref.invariant("v1_probability_envelope")
+        ref.invariant("v1_probability_row_sum_envelope")
+        ref.invariant("v1_pilot_probability_distance_envelope")
         ref.invariant("fault_detection_suite")
         ref.invariant("no_effect_controls")
     ]
@@ -240,7 +241,8 @@ ael.Operation(ref.component("r3_host"), "evaluate_v1_comparison") {
     preserves = [
         ref.invariant("v1_logit_envelope_enforcement")
         ref.invariant("v1_rms_residual_envelope_enforcement")
-        ref.invariant("v1_probability_envelope")
+        ref.invariant("v1_probability_row_sum_envelope")
+        ref.invariant("v1_pilot_probability_distance_envelope")
         ref.invariant("causal_prefix_invariance")
     ]
 }
@@ -351,5 +353,7 @@ impl.Bind(ref.component("r3_host").operation("evaluate_v1_comparison")) {
     verified_by = [
         impl.symbol("Arithmetic::test_all_competitors", file="tests/test_arithmetic.py")
         impl.symbol("Inference::test_negative_causal_tail", file="tests/test_inference.py")
+        impl.symbol("NumericalContracts::test_v1_logit_and_rms_affine_envelopes", file="tests/test_numerical_contracts.py")
+        impl.symbol("NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated", file="tests/test_numerical_contracts.py")
     ]
 }

@@ -40,7 +40,8 @@ ael.Component("strict_c_core") {
         ref.invariant("immutable_baseline_and_donor")
         ref.invariant("causal_prefix_invariance")
         ref.invariant("fp_environment_and_overflow_guard")
-        ref.invariant("v1_probability_envelope")
+        ref.invariant("v1_probability_row_sum_envelope")
+        ref.invariant("v1_pilot_probability_distance_envelope")
         ref.invariant("fault_detection_suite")
         ref.invariant("no_effect_controls")
     ]

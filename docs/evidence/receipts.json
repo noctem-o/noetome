@@ -1,0 +1,440 @@
+{
+  "schema_version": "noetome.evidence.receipts.v1",
+  "epistemic_warning": "A resolved SHA-256 digest binds file bytes only. Digest resolution does NOT certify factual truth, test execution, or scientific acceptance; inspect the underlying artifact, executable check, and audit report.",
+  "repository": "https://github.com/noctem-o/noetome",
+  "receipts": [
+    {
+      "receipt_id": "rcpt-protocol-v1",
+      "linked_entities": [
+        "constraint.frozen_v1_no_retrospective_relaxation",
+        "invariant.v1_logit_envelope_enforcement",
+        "invariant.v1_rms_residual_envelope_enforcement",
+        "invariant.v1_probability_row_sum_envelope",
+        "invariant.v1_pilot_probability_distance_envelope",
+        "invariant.fp64_suffix_full_identity_envelope",
+        "invariant.fp64_last_row_value_identity_envelope",
+        "decision.portable_strict_release_001a",
+        "decision.general_continuation_and_natural_mechanisms"
+      ],
+      "entity": {
+        "artifact_role": "frozen_protocol_specification",
+        "location": "docs/PROTOCOL.md",
+        "content_sha256": "4f42dccbc15ea50bcaa32850197e28fe2f9af3b8adadeaeca602bbd8a23cc003",
+        "public_introduced_revision": "19371cba950cb188c10caba86cb564ece13875de",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A",
+        "protocol_version": "v1",
+        "computational_profile": "Single-thread strict binary32 CPU profile + named .pt CPU FP64 evaluator",
+        "recorded_outcome": "Authoritative v1 comparison rules and bounds"
+      },
+      "agent": {
+        "producer": "NOETOME-001A implementation lead",
+        "producer_role": "implementation_author",
+        "reviewer": "NOETOME-001B (Gemini 4 Neon) & NOETOME-AEL-AUDIT-001 (GPT-6.2 Sol)",
+        "reviewer_role": "independent_auditors"
+      },
+      "resolution_state": "verified_in_checkout",
+      "chronology_note": "Public Git history first introduces docs/PROTOCOL.md in 19371cba950cb188c10caba86cb564ece13875de alongside completed reports. Private pre-inference freeze commit d1a8aa2 cited in docs/REPORT.md is absent from public Git history and is therefore author-attested only (attested_unverified_in_public_git).",
+      "scope_and_limitations": "Governs Protocol v1 comparisons on stories260K. Follow-ups may never relax v1 bounds.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Immutable historical protocol; any future profile split must be a separately preregistered prospective protocol."
+      }
+    },
+    {
+      "receipt_id": "rcpt-001a-witnesses",
+      "linked_entities": [
+        "decision.portable_strict_release_001a",
+        "decision.refuted_short_pilot_v1_bounds_generalize_to_512",
+        "invariant.v1_logit_envelope_enforcement",
+        "invariant.v1_rms_residual_envelope_enforcement"
+      ],
+      "entity": {
+        "artifact_role": "recorded_conflict_witnesses",
+        "location": "results/witnesses.json",
+        "content_sha256": "22ec02dbc661100562f526c8285af651b6bba442ab81ac0ddd5fa4f57db07f63",
+        "companion_fixtures": "tests/fixtures/witnesses.json",
+        "companion_fixtures_sha256": "ac8c140331bd5e102c8eb3a20533d34098ca6354cad0f242f844ff9b25b1c6f3",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A / NOETOME-001B / NOETOME-AEL-AUDIT-001",
+        "protocol_version": "v1",
+        "computational_profile": "Arch Linux x86-64, Ryzen 7 5800X3D, GCC 16.2.1 & Clang 23.1.7, glibc/libm 2.44, single thread CPU 2",
+        "executed_command": "scripts/cpu python scripts/witnesses.py",
+        "recorded_outcome": "reproduced=True (6/6 R1-vs-R2 conflicts exceed frozen v1 limits in FP64 and 64-bit-significand long double without loading R3)"
+      },
+      "agent": {
+        "producer": "NOETOME-001A implementation lead",
+        "producer_role": "implementation_author",
+        "reviewer": "NOETOME-001B (Gemini 4 Neon) & NOETOME-AEL-AUDIT-001 (GPT-6.2 Sol)",
+        "reviewer_role": "independent_auditors"
+      },
+      "resolution_state": "verified_in_checkout",
+      "chronology_note": "Independently reproduced on clean R1-only exports (with libnoetome.so absent) in both NOETOME-001B and NOETOME-AEL-AUDIT-001.",
+      "scope_and_limitations": "Applies to the recorded workstation/libm profile; establishes mutual inconsistency of R1 bit-identity and v1 FP64 bounds on stories260K.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Must be retained as permanent regression witnesses even under any future prospective protocol."
+      }
+    },
+    {
+      "receipt_id": "rcpt-001a-measurements",
+      "linked_entities": [
+        "decision.portable_strict_release_001a",
+        "decision.bounded_research_interventions_gate",
+        "invariant.fault_detection_suite",
+        "invariant.stale_higher_kv_control",
+        "invariant.no_effect_controls",
+        "assumption.pilot3_sign_reversal_finding",
+        "assumption.fp32_rope_phase_is_major_not_sole_error_source",
+        "decision.refuted_short_pilot_v1_bounds_generalize_to_512"
+      ],
+      "entity": {
+        "artifact_role": "compact_suite_measurements",
+        "location": "results/measurements.json",
+        "content_sha256": "52dfba652e04eb9e062cd7f8c3de8ef414a6f809e0ba43e5079d10638bfa982f",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A",
+        "protocol_version": "v1",
+        "computational_profile": "Arch Linux 7.3.8 x86-64, Ryzen 7 5800X3D, GCC 16.2.1, glibc 2.44, CPU 2 single thread",
+        "executed_command": "scripts/cpu python scripts/suite.py <fresh_dir>",
+        "recorded_outcome": "portable=FAIL (boundary 24/25, replication 31/32, suite exit 1), edits=PASS (48/48 + 5 isolated faults), replay=PASS (480/480 strict, 384/384 stale, 96/96 L=4 controls)"
+      },
+      "agent": {
+        "producer": "NOETOME-001A implementation lead",
+        "producer_role": "implementation_author",
+        "reviewer": "NOETOME-001B (Gemini 4 Neon) & NOETOME-AEL-AUDIT-001 (GPT-6.2 Sol)",
+        "reviewer_role": "independent_auditors"
+      },
+      "resolution_state": "verified_in_checkout",
+      "chronology_note": "Full 25-step portable suite independently re-executed in both NOETOME-001B and NOETOME-AEL-AUDIT-001 with identical gate dispositions.",
+      "scope_and_limitations": "Bounded fixed-ID experiments on stories260K; does not establish natural reachability, held-out generalization, or L3 residency.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Retained unchanged as primary 001A measurement summary."
+      }
+    },
+    {
+      "receipt_id": "rcpt-001a-toolchain",
+      "linked_entities": [
+        "assumption.host_libm_transcendentals_stable",
+        "decision.portable_strict_release_001a"
+      ],
+      "entity": {
+        "artifact_role": "recorded_host_toolchain",
+        "location": "results/toolchain.txt",
+        "content_sha256": "6539e9c08dd1c8278b6bb0ec51283faf6cf4397778e215bcd7ed23404024761e",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A / NOETOME-001B / NOETOME-AEL-AUDIT-001",
+        "protocol_version": "v1",
+        "computational_profile": "gcc 16.2.1+r23+gd564253eb6c8-1, clang 23.1.7-1, glibc 2.44+r95+ga19add984c22-1, linux 7.3.8.arch1-1, python 3.14.10-1, numpy 2.5.5-1, torch 2.15.0+cu132 (CPU only)",
+        "recorded_outcome": "Zero toolchain drift across 001A, 001B, and NOETOME-AEL-AUDIT-001; phase table SHA-256 950af8dbee14ff6e074d748522653796b216d073c27909e120a08d656243e231"
+      },
+      "agent": {
+        "producer": "NOETOME-001A implementation lead",
+        "producer_role": "implementation_author",
+        "reviewer": "NOETOME-001B & NOETOME-AEL-AUDIT-001",
+        "reviewer_role": "independent_auditors"
+      },
+      "resolution_state": "verified_in_checkout",
+      "chronology_note": "Corrects erroneous 'GCC 15' label in PR #2 (.ael/system.k) to recorded GCC 16.2.1.",
+      "scope_and_limitations": "Exact libm behavior on untested glibc/musl/macOS/Windows toolchains remains open.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Pinned workstation inventory."
+      }
+    },
+    {
+      "receipt_id": "rcpt-001a-curvature",
+      "linked_entities": [
+        "assumption.pilot3_sign_reversal_finding",
+        "assumption.final_rmsnorm_convexity_theorem",
+        "decision.refuted_affine_residual_plus_final_rmsnorm"
+      ],
+      "entity": {
+        "artifact_role": "curvature_analysis_doc",
+        "location": "docs/CURVATURE.md",
+        "content_sha256": "103624ae7378303b5d6529463bc60dd8cb0c4b0ecd14f293968393ccb58e2b6f",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A / NOETOME-AEL-AUDIT-001",
+        "protocol_version": "v1 post-hoc diagnostic",
+        "computational_profile": "CPU FP64 single-thread (experiments/curvature.py)",
+        "executed_command": "scripts/cpu python experiments/curvature.py <fresh_dir>",
+        "recorded_outcome": "Project chain-rule curvature max closure residual 2.1481e-14 (reported 2.15e-14 in docs/CURVATURE.md), pilot-3 slope -0.113124840590, affine prediction -0.1215911537 vs measured +0.0826849431, 0/166 negative-slope heads flipped by affine+RMSNorm; reproduced by NOETOME-AEL-AUDIT-001."
+      },
+      "agent": {
+        "producer": "NOETOME-001A implementation lead",
+        "producer_role": "implementation_author",
+        "reviewer": "NOETOME-AEL-AUDIT-001 (GPT-6.2 Sol)",
+        "reviewer_role": "independent_auditor"
+      },
+      "resolution_state": "verified_in_checkout",
+      "chronology_note": "Kept distinct from NOETOME-001B's independent PyTorch FP64 autograd verification (rcpt-001b-audit: max closure 9.05e-15, max |autograd-chainrule| = 3.33e-15).",
+      "scope_and_limitations": "One-sided post-hoc FP64 mathematical identity; does not assert differentiability of rounded FP32 programs or uniquely localize a single causal block.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Project diagnostic calculation."
+      }
+    },
+    {
+      "receipt_id": "rcpt-001b-audit",
+      "linked_entities": [
+        "decision.portable_strict_release_001a",
+        "decision.bounded_research_interventions_gate",
+        "decision.original_founding_archive_validation",
+        "invariant.fault_detection_suite",
+        "invariant.stale_higher_kv_control",
+        "invariant.no_effect_controls",
+        "assumption.host_libm_transcendentals_stable",
+        "assumption.pilot3_sign_reversal_finding",
+        "assumption.final_rmsnorm_convexity_theorem",
+        "assumption.fp32_rope_phase_is_major_not_sole_error_source",
+        "decision.refuted_affine_residual_plus_final_rmsnorm",
+        "decision.refuted_short_pilot_v1_bounds_generalize_to_512"
+      ],
+      "entity": {
+        "artifact_role": "independent_scientific_audit_report",
+        "location": "private_workstation_archive:noetome-001b/runs/20261214T042713Z-neon-001b/EXECUTIVE_REPORT.md",
+        "content_sha256": null,
+        "audited_revision": "d32e71eb7c89fc22ecd64aa914171a57b49fa29d"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001B",
+        "protocol_version": "v1 + predeclared fresh 48-string challenge",
+        "computational_profile": "Arch Linux 7.3.8 x86-64, GCC 16.2.1 & Clang 23.1.7, glibc 2.44, 200-bit MPFR C oracle + PyTorch FP64 autograd",
+        "recorded_outcome": "Confirmed v1 portable FAIL (6/6 witnesses vs 200-bit MPFR, max |R2-MPFR200|=4.95e-14; 253 fresh strict breaches + 1 phase64 breach on fresh-s-pilotvoc-1); confirmed bounded research PASS (R1==R3 161 trajectories, 48/48 edits + 24 negative + 4 no-effect including add-zero, 480/480 strict replay, autograd curvature max diff 3.33e-15 & closure 9.05e-15)."
+      },
+      "agent": {
+        "producer": "Gemini 4 Neon (NOETOME-001B independent auditor)",
+        "producer_role": "independent_auditor_of_001a",
+        "reviewer": "GPT-6.2 Sol (NOETOME-AEL-AUDIT-001 checked prior 001B SHA256SUMS manifest)",
+        "reviewer_role": "subsequent_independent_auditor"
+      },
+      "resolution_state": "attested_local_only",
+      "chronology_note": "Prior 001B audit artifacts live outside public Git on the workstation; NOETOME-AEL-AUDIT-001 verified their prior SHA256SUMS manifest locally without regenerating the 001B 200-bit MPFR binary or 48-string fresh split. Note that the 001B auditor also authored NOETOME-AEL-001 (disclosed role overlap).",
+      "scope_and_limitations": "Not directly resolvable from a fresh public Git checkout without the local 001B archive; cited facts must be treated as local-only attested evidence when audited from a public clone alone.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Immutable 001B audit record; corrects prior PR #2 misattributions ('mpmath' -> 200-bit MPFR, curvature 2.15e-14 -> 9.05e-15 / 3.33e-15)."
+      }
+    },
+    {
+      "receipt_id": "rcpt-ael-audit-001",
+      "linked_entities": [
+        "decision.portable_strict_release_001a",
+        "decision.bounded_research_interventions_gate",
+        "invariant.fault_detection_suite",
+        "invariant.stale_higher_kv_control",
+        "invariant.no_effect_controls",
+        "assumption.host_libm_transcendentals_stable",
+        "assumption.pilot3_sign_reversal_finding",
+        "assumption.final_rmsnorm_convexity_theorem",
+        "assumption.fp32_rope_phase_is_major_not_sole_error_source",
+        "decision.refuted_affine_residual_plus_final_rmsnorm",
+        "decision.refuted_short_pilot_v1_bounds_generalize_to_512"
+      ],
+      "entity": {
+        "artifact_role": "independent_ael_and_scientific_audit_report",
+        "location": "private_workstation_archive:noetome-ael-audit-001/NOETOME-AEL-AUDIT-001.md",
+        "content_sha256": null,
+        "audited_revision": "1ece18780014633fb9a2e92a4115d525bfd92f61"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-AEL-AUDIT-001",
+        "protocol_version": "v1 + AEL 0.2.0 structural audit",
+        "computational_profile": "Arch Linux 7.3.8 x86-64, Ryzen 7 5800X3D, GCC 16.2.1, Clang 23.1.7, glibc 2.44, @0xff-ai/ael@0.2.0",
+        "recorded_outcome": "Independently reproduced full 25-step portable suite (exit 1, portable=FAIL, edits=PASS, replay=PASS), 6/6 R1-only witnesses, curvature closure 2.1481e-14, 16/16 phase64 RMS improvement, and 15 structural fixtures S01-S15; issued 7 findings (0 P0, 1 P1, 5 P2, 1 P3) and AEL adoption verdict RESEARCH ONLY."
+      },
+      "agent": {
+        "producer": "GPT-6.2 Sol (independent auditor)",
+        "producer_role": "independent_auditor",
+        "reviewer": "Recension Research (George & Dot)",
+        "reviewer_role": "commissioning_research_lead"
+      },
+      "resolution_state": "attested_local_only",
+      "chronology_note": "Full audit workspace is sealed locally under evidence/SHA256SUMS (939 entries verified OK on 2026-12-14) outside public Git.",
+      "scope_and_limitations": "Native guest execution and archived machine code were out of scope; fresh public checkout cannot inspect private audit logs directly.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Triggers NOETOME-AEL-REMEDIATION-001."
+      }
+    },
+    {
+      "receipt_id": "rcpt-001a-native-guest",
+      "linked_entities": [
+        "decision.native_direct_encoding_subtrial"
+      ],
+      "entity": {
+        "artifact_role": "native_guest_subtrial_doc_and_private_archive",
+        "location": "docs/NATIVE.md",
+        "content_sha256": "99432eb05472393b11cb734fd5bce72571e7afd36259394393737ba907779070",
+        "private_archive_note": "Raw guest logs evidence/native-02/* are excluded from public Git.",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A native-02",
+        "protocol_version": "v1 optional guest-only subtrial",
+        "computational_profile": "Disposable offline unprivileged KVM/QEMU guest, 1 vCPU, 384 MiB, UID/GID 65534",
+        "recorded_outcome": "Author historical guest trial PASS (2 boots x 4,096 checked calls matched exact dyadic oracle; direct encoding byte-identical to dot.S with no unique advantage; retired as prerequisite)"
+      },
+      "agent": {
+        "producer": "NOETOME-001A implementation lead",
+        "producer_role": "implementation_author",
+        "reviewer": "NOETOME-001B (static inspection of archived logs only)",
+        "reviewer_role": "independent_static_auditor"
+      },
+      "resolution_state": "attested_local_only",
+      "chronology_note": "docs/NATIVE.md is verified in checkout, while raw guest boot logs evidence/native-02/* reside in private local 001A archive only.",
+      "scope_and_limitations": "Historical author guest execution only; never executed on host; does not represent fresh independent VM execution.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Direct encoding retired as prerequisite per docs/DECISIONS.md §8."
+      }
+    },
+    {
+      "receipt_id": "rcpt-001b-native-static",
+      "linked_entities": [
+        "decision.native_direct_encoding_subtrial"
+      ],
+      "entity": {
+        "artifact_role": "independent_static_native_review",
+        "location": "private_workstation_archive:noetome-001b/runs/20261214T042713Z-neon-001b/ACCEPTANCE_MATRIX.md",
+        "content_sha256": null,
+        "audited_revision": "d32e71eb7c89fc22ecd64aa914171a57b49fa29d"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001B gate G29",
+        "protocol_version": "v1 static disassembly & archive review",
+        "computational_profile": "Static inspection only (no host or guest execution)",
+        "recorded_outcome": "PASS (static only): verified encode.py byte-equal to dot.S (1,094/1,129 B), 397 matching disassembled insns, W^X clean, ABI checks, dyadic oracle vectors, and archived native-02 logs."
+      },
+      "agent": {
+        "producer": "Gemini 4 Neon (NOETOME-001B independent auditor)",
+        "producer_role": "independent_auditor_of_001a",
+        "reviewer": "Recension Research",
+        "reviewer_role": "commissioning_research_lead"
+      },
+      "resolution_state": "attested_local_only",
+      "chronology_note": "Static verification only; explicitly distinct from fresh guest VM execution (rcpt-native-fresh-blocked).",
+      "scope_and_limitations": "Does not substitute for a fresh independent guest boot.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Independent static review record."
+      }
+    },
+    {
+      "receipt_id": "rcpt-native-fresh-blocked",
+      "linked_entities": [
+        "decision.native_direct_encoding_subtrial"
+      ],
+      "entity": {
+        "artifact_role": "blocked_execution_record",
+        "location": "docs/NATIVE.md",
+        "content_sha256": "99432eb05472393b11cb734fd5bce72571e7afd36259394393737ba907779070",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001B gate G30 / NOETOME-AEL-AUDIT-001",
+        "protocol_version": "v1 fresh native execution scope",
+        "computational_profile": "Fresh offline KVM/QEMU guest execution not commissioned",
+        "recorded_outcome": "BLOCKED (host execution prohibited; fresh guest VM execution outside both 001B and NOETOME-AEL-AUDIT-001 commissions)"
+      },
+      "agent": {
+        "producer": "NOETOME-001B & NOETOME-AEL-AUDIT-001",
+        "producer_role": "independent_auditors",
+        "reviewer": "Recension Research",
+        "reviewer_role": "commissioning_research_lead"
+      },
+      "resolution_state": "not_executed",
+      "chronology_note": "Explicitly distinguishes unexecuted fresh guest execution from historical 001A guest PASS and 001B static PASS.",
+      "scope_and_limitations": "Requires a separately commissioned offline KVM/QEMU boot if ever needed.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Remains BLOCKED until a fresh guest audit is executed."
+      }
+    },
+    {
+      "receipt_id": "rcpt-founding-archive",
+      "linked_entities": [
+        "decision.original_founding_archive_validation"
+      ],
+      "entity": {
+        "artifact_role": "missing_founding_computational_archive",
+        "location": "docs/ACCEPTANCE.md",
+        "content_sha256": "f50d2c827201a481ef8eadb1164bb1b9d8c7173261b1f7f5c7191b4908bde72f",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A / NOETOME-001B",
+        "protocol_version": "Founding study (Noetome.md §§20-23)",
+        "computational_profile": "Historical EPYC dual-Python pilot (unavailable)",
+        "recorded_outcome": "BLOCKED: original scripts, manifest, CSV, QR rotations, and hf.json absent from all searched locations."
+      },
+      "agent": {
+        "producer": "NOETOME-001A & NOETOME-001B",
+        "producer_role": "author_and_independent_auditor",
+        "reviewer": "NOETOME-AEL-AUDIT-001",
+        "reviewer_role": "independent_auditor"
+      },
+      "resolution_state": "unavailable_in_public_repo",
+      "chronology_note": "Founding text documents were hash-verified via docs/founding.sha256, but the founding computational archive was never located.",
+      "scope_and_limitations": "Prevents direct numerical auditing of founding EPYC short-prompt maxima (3.10e-6 / 9.36e-6).",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Remains BLOCKED unless original archive is recovered."
+      }
+    },
+    {
+      "receipt_id": "rcpt-untested-scope",
+      "linked_entities": [
+        "decision.general_continuation_and_natural_mechanisms"
+      ],
+      "entity": {
+        "artifact_role": "untested_scope_declaration",
+        "location": "docs/ACCEPTANCE.md",
+        "content_sha256": "f50d2c827201a481ef8eadb1164bb1b9d8c7173261b1f7f5c7191b4908bde72f",
+        "audited_revision": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c"
+      },
+      "activity": {
+        "experiment_id": "NOETOME-001A / NOETOME-001B / NOETOME-AEL-AUDIT-001",
+        "protocol_version": "v1 out-of-scope boundary",
+        "computational_profile": "None executed",
+        "recorded_outcome": "UNTESTED: general session continuation, persisted cache import, guaranteed L3 residency/end-to-end speedup, natural semantic circuits, and held-out language generalization."
+      },
+      "agent": {
+        "producer": "NOETOME-001A",
+        "producer_role": "implementation_author",
+        "reviewer": "NOETOME-001B & NOETOME-AEL-AUDIT-001",
+        "reviewer_role": "independent_auditors"
+      },
+      "resolution_state": "not_executed",
+      "chronology_note": "Explicitly kept UNTESTED across all audits.",
+      "scope_and_limitations": "Must never be claimed from existing fixed-ID stories260K measurements.",
+      "supersession": {
+        "supersedes": null,
+        "superseded_by": null,
+        "historical_immutability_note": "Excluded from 001A/001B release claims."
+      }
+    }
+  ]
+}
