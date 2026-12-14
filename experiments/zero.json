@@ -1,0 +1,6 @@
+{
+  "fixture":"pilot-3",
+  "trace":{"sites":["residual.pre","attention.rms.output"],"position":20,"layer":2},
+  "edit":{"site":"residual.pre","position":20,"layer":2,"operation":"zero"},
+  "readout":{"position":20,"logit_ids":[346,385]}
+}

@@ -1,0 +1,11 @@
+/build/
+/data/
+/evidence/
+/.venv/
+__pycache__/
+*.pyc
+/docs/Noetome.md
+/docs/Noetome.pdf
+/docs/NOETOME-001A.md
+/.ruff_cache/
+/handoff/

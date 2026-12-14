@@ -1,0 +1,91 @@
+--- run.c
++++ observed.c
+@@ -245,4 +245,5 @@
+     float* content_row = w->token_embedding_table + token * dim;
+     memcpy(x, content_row, dim*sizeof(*x));
++    SNAP(-1, 0, -1, x, dim);
+
+     // forward all the layers
+@@ -250,5 +251,7 @@
+
+         // attention rmsnorm
++        SNAP(l, 1, -1, x, dim);
+         rmsnorm(s->xb, x, w->rms_att_weight + l*dim, dim);
++        SNAP(l, 2, -1, s->xb, dim);
+
+         // key and value point to the kv cache
+@@ -259,6 +262,9 @@
+         // qkv matmuls for this position
+         matmul(s->q, s->xb, w->wq + l*dim*dim, dim, dim);
++        SNAP(l, 3, -1, s->q, dim);
+         matmul(s->k, s->xb, w->wk + l*dim*kv_dim, dim, kv_dim);
++        SNAP(l, 4, -1, s->k, kv_dim);
+         matmul(s->v, s->xb, w->wv + l*dim*kv_dim, dim, kv_dim);
++        SNAP(l, 5, -1, s->v, kv_dim);
+
+         // RoPE relative positional encoding: complex-valued rotate q and k in each head
+@@ -280,4 +286,6 @@
+
+         // multihead attention. iterate over all heads
++        SNAP(l, 6, -1, s->q, dim);
++        SNAP(l, 7, -1, s->k, kv_dim);
+         int h;
+         #pragma omp parallel for private(h)
+@@ -302,5 +310,7 @@
+
+             // softmax the scores to get attention weights, from 0..pos inclusively
++            SNAP(l, 8, h, att, pos+1);
+             softmax(att, pos + 1);
++            SNAP(l, 9, h, att, pos+1);
+
+             // weighted sum of the values, store back into xb
+@@ -317,8 +327,10 @@
+                 }
+             }
++            SNAP(l, 10, h, xb, head_size);
+         }
+
+         // final matmul to get the output of the attention
+         matmul(s->xb2, s->xb, w->wo + l*dim*dim, dim, dim);
++        SNAP(l, 11, -1, s->xb2, dim);
+
+         // residual connection back into x
+@@ -328,10 +340,15 @@
+
+         // ffn rmsnorm
++        SNAP(l, 12, -1, x, dim);
++        SNAP(l, 13, -1, x, dim);
+         rmsnorm(s->xb, x, w->rms_ffn_weight + l*dim, dim);
++        SNAP(l, 14, -1, s->xb, dim);
+
+         // Now for FFN in PyTorch we have: self.w2(F.silu(self.w1(x)) * self.w3(x))
+         // first calculate self.w1(x) and self.w3(x)
+         matmul(s->hb, s->xb, w->w1 + l*dim*hidden_dim, dim, hidden_dim);
++        SNAP(l, 15, -1, s->hb, hidden_dim);
+         matmul(s->hb2, s->xb, w->w3 + l*dim*hidden_dim, dim, hidden_dim);
++        SNAP(l, 16, -1, s->hb2, hidden_dim);
+
+         // SwiGLU non-linearity
+@@ -346,5 +363,7 @@
+
+         // final matmul to get the output of the ffn
++        SNAP(l, 17, -1, s->hb, hidden_dim);
+         matmul(s->xb, s->hb, w->w2 + l*dim*hidden_dim, hidden_dim, dim);
++        SNAP(l, 18, -1, s->xb, dim);
+
+         // residual connection
+@@ -352,11 +371,14 @@
+             x[i] += s->xb[i];
+         }
++        SNAP(l, 19, -1, x, dim);
+     }
+
+     // final rmsnorm
+     rmsnorm(x, x, w->rms_final_weight, dim);
++    SNAP(-1, 20, -1, x, dim);
+
+     // classifier into logits
+     matmul(s->logits, x, w->wcls, p->dim, p->vocab_size);
++    SNAP(-1, 21, -1, s->logits, p->vocab_size);
+     return s->logits;
+ }
