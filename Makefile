@@ -51,3 +51,16 @@ sanitize-suffix: build/suffix-safety
 	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 build/suffix-safety
 build/bench: scripts/bench.c src/core.h build/libnoetome.so Makefile
 	$(CC) -O2 $(BASE) -Werror -Isrc $< -Lbuild -lnoetome -Wl,-rpath,'$$ORIGIN' -lm -o $@
+
+# Optional local architectural check (not a runtime dependency of the instrument).
+AEL ?= ael
+.PHONY: ael-check ael-map ael-workbench
+ael-check:
+	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-001.md)" >&2; exit 1; }
+	$(AEL) --no-daemon check --strict --depth
+ael-map:
+	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-001.md)" >&2; exit 1; }
+	$(AEL) --no-daemon map
+ael-workbench:
+	@command -v $(AEL) >/dev/null 2>&1 || { echo "ael CLI not found; install pinned @0xff-ai/ael@0.2.0 (see docs/AEL-001.md)" >&2; exit 1; }
+	$(AEL) serve --host 127.0.0.1 --port 5273

@@ -1,0 +1,321 @@
+{
+  "experiment": "NOETOME-AEL-001",
+  "date_utc": "2026-12-14",
+  "baseline_commit": "d32e71eb7c89fc22ecd64aa914171a57b49fa29d",
+  "ael_spec_commit": "40f47af2428628e0f98757737ebd4b176d2821ac",
+  "ael_version": "0.2.0",
+  "ael_binary_sha256": "ff46000f92a5188876b5d4d02f449a98fd42a89a87098cfb3cbc1aa3c8c669f8",
+  "verdict": "ADOPT WITH LIMITATIONS",
+  "offline_check_passed": true,
+  "check_json_sha256_deterministic": "b15f3e41f8f8d570644c23b5054ef323560ecf512a5ff8f104a2a6aa1a30f3d5",
+  "noetome_existing_verification": {
+    "source_diff_lines": 0,
+    "witnesses_reproduced": 6,
+    "unit_tests_passed": 21,
+    "sanitizers_passed": true,
+    "layout_audit_bytes": 1056540
+  },
+  "challenges": [
+    {
+      "id": "C01a",
+      "title": "Rename bound C symbol (nt_phase -> nt_phase_v2)",
+      "category": "symbol_rename",
+      "check_default_exit": 1,
+      "check_strict_exit": 1,
+      "check_rules": [
+        "bind/broken-anchor:error",
+        "bind/broken-anchor:error"
+      ],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C01b",
+      "title": "Rename bound Python symbol (donor_value -> resolve_donor)",
+      "category": "symbol_rename",
+      "check_default_exit": 1,
+      "check_strict_exit": 1,
+      "check_rules": [
+        "bind/broken-anchor:error"
+      ],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C02a",
+      "title": "Static forbidden import (reference/fp64.py imports noetome.model)",
+      "category": "forbidden_dependency_static",
+      "check_default_exit": 1,
+      "check_strict_exit": 1,
+      "check_rules": [
+        "arch/forbidden-dep:error"
+      ],
+      "diff_fail_on_breaking_exit": 1,
+      "diff_drift_rules": [
+        "arch/forbidden-dep:error",
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C02b",
+      "title": "Dynamic forbidden boundary crossing (reference/fp64.py loads build/libnoetome.so via ctypes.CDLL)",
+      "category": "forbidden_dependency_dynamic",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C03a",
+      "title": "Weaken bound Python verifier (tests/test_contract.py::Contracts::test_donor_and_alias)",
+      "category": "verifier_modified",
+      "check_default_exit": 1,
+      "check_strict_exit": 1,
+      "check_rules": [
+        "drift/verifier-modified:error",
+        "drift/verifier-modified:error",
+        "drift/verifier-modified:error"
+      ],
+      "diff_fail_on_breaking_exit": 1,
+      "diff_drift_rules": [
+        "drift/verifier-modified:error"
+      ]
+    },
+    {
+      "id": "C03b",
+      "title": "Modify bound C verifier (tests/safety.c::main)",
+      "category": "verifier_modified_c",
+      "check_default_exit": 1,
+      "check_strict_exit": 1,
+      "check_rules": [
+        "drift/verifier-modified:error",
+        "drift/verifier-modified:error",
+        "drift/verifier-modified:error",
+        "drift/verifier-modified:error"
+      ],
+      "diff_fail_on_breaking_exit": 1,
+      "diff_drift_rules": [
+        "drift/verifier-modified:error"
+      ]
+    },
+    {
+      "id": "C04a",
+      "title": "Loosen numerical threshold in noetome/compare.py::allowances body (unlabeled)",
+      "category": "threshold_change_code_unlabeled",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C04b",
+      "title": "Loosen numerical bound in .ael/system.k (0.00005 -> 0.0005)",
+      "category": "threshold_change_spec",
+      "check_default_exit": 3,
+      "check_strict_exit": 3,
+      "check_rules": [
+        "model/readonly-spec:error"
+      ],
+      "diff_fail_on_breaking_exit": 1,
+      "diff_drift_rules": []
+    },
+    {
+      "id": "C04c",
+      "title": "Loosen numerical threshold in noetome/compare.py::allowances WITH @ael-label lock",
+      "category": "threshold_change_code_labeled",
+      "check_default_exit": 1,
+      "check_strict_exit": 1,
+      "check_rules": [
+        "drift/label-modified:error"
+      ],
+      "diff_fail_on_breaking_exit": 1,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning",
+        "drift/label-modified:error"
+      ]
+    },
+    {
+      "id": "C05a",
+      "title": "Remove required provenance field phase_sha256 from noetome/experiment.py::run_to",
+      "category": "provenance_field_removed_code",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C05b",
+      "title": "Remove required field from tests/fixtures/witnesses.json (bound via code=[impl.file(...)])",
+      "category": "provenance_field_removed_fixture",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": []
+    },
+    {
+      "id": "C06a",
+      "title": "Mutate single-line trace shape constant WIDTH in noetome/trace.py (512 -> 256)",
+      "category": "trace_shape_single_line_const",
+      "check_default_exit": 1,
+      "check_strict_exit": 1,
+      "check_rules": [
+        "drift/signature-changed:error"
+      ],
+      "diff_fail_on_breaking_exit": 1,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning",
+        "drift/signature-changed:error"
+      ]
+    },
+    {
+      "id": "C06b",
+      "title": "Mutate entry inside multi-line tuple SITES in noetome/trace.py",
+      "category": "trace_shape_multiline_const",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Legitimate migration via .ael/changes/*.k Change + Waiver and expiry on deletion",
+      "category": "migration_workflow",
+      "check_default_exit": 3,
+      "check_strict_exit": 3,
+      "check_rules": [
+        "model/readonly-spec:error"
+      ],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C08a",
+      "title": "Harmless comment in unanchored file (scripts/figure.py)",
+      "category": "harmless_edit_unanchored",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C08b",
+      "title": "Harmless comment inside invariant-preserving anchored symbol (src/core.c::nt_run)",
+      "category": "harmless_edit_anchored_comment",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Subtle semantic corruption in src/core.c (RMS eps 1e-5->1e-4, GQA h/2->h%4) preserving signatures",
+      "category": "semantic_bug_structure_preserving",
+      "check_default_exit": 0,
+      "check_strict_exit": 0,
+      "check_rules": [],
+      "diff_fail_on_breaking_exit": 0,
+      "diff_drift_rules": [
+        "drift/invariant-changed:warning"
+      ]
+    }
+  ],
+  "agent_benchmark_2x2": [
+    {
+      "key": "A_large",
+      "condition": "Condition A (Control)",
+      "tier": "inherit",
+      "observed_model": "gemini-4-neon-xhigh",
+      "planner_turns": 17,
+      "wall_seconds": 273.0,
+      "tool_calls_total": 66,
+      "file_read_calls": 62,
+      "unique_file_count": 62,
+      "ael_command_calls": 0,
+      "other_command_calls": 3,
+      "tool_output_chars": 327471,
+      "peak_context_tokens": 164423,
+      "sum_new_input_tokens": 166499,
+      "sum_cache_read_tokens": 1368705,
+      "sum_output_tokens": 31403
+    },
+    {
+      "key": "B_large",
+      "condition": "Condition B (AEL)",
+      "tier": "inherit",
+      "observed_model": "gemini-4-neon-xhigh",
+      "planner_turns": 15,
+      "wall_seconds": 217.0,
+      "tool_calls_total": 41,
+      "file_read_calls": 9,
+      "unique_file_count": 7,
+      "ael_command_calls": 31,
+      "other_command_calls": 0,
+      "tool_output_chars": 278059,
+      "peak_context_tokens": 116618,
+      "sum_new_input_tokens": 118690,
+      "sum_cache_read_tokens": 818832,
+      "sum_output_tokens": 26393
+    },
+    {
+      "key": "A_small",
+      "condition": "Condition A (Control)",
+      "tier": "flash_lite",
+      "observed_model": "gemini-3.5-flash-lite",
+      "planner_turns": 16,
+      "wall_seconds": 32.0,
+      "tool_calls_total": 15,
+      "file_read_calls": 12,
+      "unique_file_count": 12,
+      "ael_command_calls": 0,
+      "other_command_calls": 2,
+      "tool_output_chars": 94128,
+      "peak_context_tokens": 49114,
+      "sum_new_input_tokens": 67519,
+      "sum_cache_read_tokens": 399419,
+      "sum_output_tokens": 6600
+    },
+    {
+      "key": "B_small",
+      "condition": "Condition B (AEL)",
+      "tier": "flash_lite",
+      "observed_model": "gemini-3.5-flash-lite",
+      "planner_turns": 8,
+      "wall_seconds": 20.0,
+      "tool_calls_total": 7,
+      "file_read_calls": 0,
+      "unique_file_count": 0,
+      "ael_command_calls": 6,
+      "other_command_calls": 0,
+      "tool_output_chars": 51803,
+      "peak_context_tokens": 31653,
+      "sum_new_input_tokens": 37084,
+      "sum_cache_read_tokens": 132468,
+      "sum_output_tokens": 6339
+    }
+  ]
+}
