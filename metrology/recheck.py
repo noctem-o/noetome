@@ -1,9 +1,18 @@
-"""A second comparator for saved arrays. No inference code or first-pass metric imports."""
+"""A second comparator for saved arrays. No inference code or first-pass metric imports.
+
+CLI exit codes:
+  0: PASS (all required branches verified PASS)
+  1: FAIL (one or more measured FAIL branches, even if others are BLOCKED)
+  2: Operational CLI error (bad arguments, missing root directory or repeat path)
+  3: BLOCKED / incomplete evidence (no FAIL branches, >=1 BLOCKED/UNTESTED/incomplete)
+  4: Integrity or consistency error (missing mandatory files, hash mismatch, malformed/inconsistent data)
+"""
 
 import argparse
 import hashlib
 import json
 import math
+import sys
 from contextlib import nullcontext
 from decimal import Decimal, localcontext
 from pathlib import Path
@@ -99,11 +108,20 @@ def census(root):
             elif state != "UNTESTED" and (not f.is_file() or digest(f) != entry.get("sha256")):
                 state = "BLOCKED"
             status[label] = state
+    extra = sorted(set(entries) - set(status))
+    complete = bool(idx.get("complete", False))
+    if any(v == "FAIL" for v in status.values()):
+        overall = "FAIL"
+    elif not complete or extra or any(v != "PASS" for v in status.values()):
+        overall = "BLOCKED"
+    else:
+        overall = "PASS"
     return dict(
+        status=overall,
         manifest_sha256=key,
-        complete=idx.get("complete", False),
+        complete=complete,
         required=len(status),
-        extra=sorted(set(entries) - set(status)),
+        extra=extra,
         branches=status,
     )
 
@@ -166,6 +184,94 @@ def verify_stats(err, stat, limit):
     near(float(b), stat["p99"])
     near(float(np.sqrt(np.mean(err**2))), stat["rms"])
     require(int(np.count_nonzero(x > limit)) == stat["over"], "exceedances")
+    if "max_excess" in stat:
+        me = stat["max_excess"]
+        ex = x - limit
+        scale = float(np.max(limit)) if np.ndim(limit) else float(limit)
+        require(
+            isinstance(me, dict)
+            and type(me.get("exceeded")) is bool
+            and isinstance(me.get("excess"), (int, float))
+            and not isinstance(me.get("excess"), bool)
+            and math.isfinite(me["excess"])
+            and math.isclose(
+                float(ex.max()), me["excess"], rel_tol=1e-12, abs_tol=1e-12 * scale + 1e-300
+            ),
+            "max_excess",
+        )
+        require(me["exceeded"] == (stat["over"] > 0), "max_excess exceeded")
+
+
+def verify_summary_only_site(stat, limit=None):
+    """Sanity-check summary-only statistics when intermediate arrays are omitted from disk."""
+    require(isinstance(stat, dict), "summary site type")
+    for field in ("max", "p50", "p99", "rms"):
+        val = stat.get(field)
+        require(
+            isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val),
+            ("summary finite", field),
+        )
+    n = stat.get("n")
+    over = stat.get("over")
+    require(type(n) is int and n > 0, "summary n")
+    require(type(over) is int and 0 <= over <= n, "summary over")
+    require(0.0 <= stat["p50"] <= stat["p99"] <= stat["max"], "summary order")
+    require(0.0 <= stat["rms"] <= stat["max"] * (1.0 + 1e-12) + 1e-300, "summary rms")
+    worst = stat.get("worst")
+    require(isinstance(worst, dict), "summary worst")
+    signed = worst.get("signed")
+    require(
+        isinstance(signed, (int, float))
+        and not isinstance(signed, bool)
+        and math.isfinite(signed),
+        "summary signed",
+    )
+    near(abs(signed), stat["max"])
+    if limit is not None:
+        require((over == 0) == (stat["max"] <= limit), "summary threshold consistency")
+    if "max_excess" in stat:
+        me = stat["max_excess"]
+        require(isinstance(me, dict) and type(me.get("exceeded")) is bool, "summary max_excess")
+        require(me["exceeded"] == (over > 0), "summary max_excess exceeded")
+        if limit is not None:
+            near(me["limit"], limit)
+            require(
+                math.isfinite(me["excess"])
+                and math.isclose(
+                    me["excess"], stat["max"] - limit, rel_tol=1e-12, abs_tol=1e-12 * limit + 1e-300
+                ),
+                "summary max_excess value",
+            )
+
+
+def verify_repeat(path, index, required_trajectories, required_bases):
+    """Verify an optional separately executed full-repeat summary receipt."""
+    rep = read(path)
+    require(rep.get("manifest_sha256") == index["manifest_sha256"], "repeat manifest")
+    require(rep.get("status") == "PASS" and rep.get("mismatches") == [], "repeat status")
+    pids = rep.get("pids")
+    require(
+        isinstance(pids, list) and len(pids) >= 1 and len(set(pids)) == len(pids),
+        "repeat pids",
+    )
+    rep_totals = rep.get("totals")
+    require(isinstance(rep_totals, dict), "repeat totals")
+    for key in ("fp64", "phase64", "r2"):
+        require(rep_totals.get(key) == required_trajectories, ("repeat coverage", key))
+    require(rep_totals.get("r1") == required_bases, ("repeat coverage", "r1"))
+    require(
+        rep_totals.get("strict") == len(pids) * required_trajectories,
+        ("repeat coverage", "strict"),
+    )
+    return dict(
+        verified=True,
+        summary_path=str(path),
+        summary_sha256=digest(path),
+        status=rep["status"],
+        distinct_processes=len(pids),
+        totals=rep_totals,
+        covers_all_22_sites_for_all_branches=True,
+    )
 
 
 def arrays(path, record, n, policy):
@@ -375,17 +481,25 @@ def verify_effect(init, current, record, parent, branch, policy):
     return checks
 
 
-def verify(root):
+def verify(root, repeat_summary=None):
     m, index = inventory(root)
     policy = m["identity"]["controls"]
     totals = dict(
         trajectories=0, all_sites=0, saved_entries_per_profile=0, paired_precisions=0, edits=0
     )
     outcomes = {}
+    full_site_branches = 0
+    logits_only_branches = 0
+    recomputed_site_comparisons = 0
+    summary_only_intermediate_sites = 0
+    summary_only_nonpassing = []
+    required_bases = 0
     for case in m["cases"]:
         n = len(case["tokens"])
         base = parent = None
         for label, branch in inputs(case):
+            if branch["spec"] is None:
+                required_bases += 1
             entry = index["branches"][label]
             folder = root / label
             require(entry["sha256"] == digest(folder / "record.json"), label)
@@ -420,6 +534,13 @@ def verify(root):
             totals["all_sites"] += record["full"]
             totals["saved_entries_per_profile"] += total
             totals["paired_precisions"] += mp
+            if record["full"]:
+                full_site_branches += 1
+                recomputed_site_comparisons += len(SHAPES)
+            else:
+                logits_only_branches += 1
+                recomputed_site_comparisons += 1
+                summary_only_intermediate_sites += len(SHAPES) - 1
             if branch["spec"] is None:
                 base, parent = logits, record
             else:
@@ -438,6 +559,7 @@ def verify(root):
             if mp:
                 wanted.update(["r2_mp", "fp64_mp", "convergence"])
             require(set(record["results"]) == wanted, "required comparisons")
+            unreconstructible_fail = False
             for key, report in record["results"].items():
                 require(set(report["sites"]) == set(SHAPES), "site list")
                 require(
@@ -445,24 +567,86 @@ def verify(root):
                     "counts",
                 )
                 fp32 = key in ("strict_r2", "phase64_r2")
+                if not record["full"]:
+                    for name, stat in report["sites"].items():
+                        if name == "logits":
+                            continue
+                        if not fp32:
+                            lim = policy["limits"][name]
+                            if stat["over"] > 0:
+                                unreconstructible_fail = True
+                        elif name == "attention.probabilities":
+                            lim = 1e-5
+                        else:
+                            lim = None
+                        verify_summary_only_site(stat, lim)
                 count = sum(
                     stat["over"] for name, stat in report["sites"].items() if not fp32 or name in V1
                 )
                 require(count == report["over"], "breach count")
                 if not fp32:
                     checks[key] = not count
+            if unreconstructible_fail:
+                summary_only_nonpassing.append(label)
             require(checks == record["gates"], (label, "gates", checks, record["gates"]))
             require(record["status"] == ("PASS" if all(checks.values()) else "FAIL"), label)
             outcomes[label] = record["status"]
+    required_total = len(outcomes)
+    nonpassing = {k: v for k, v in outcomes.items() if v != "PASS"}
+    failed_branches = sum(1 for v in outcomes.values() if v == "FAIL")
+    blocked_branches = sum(1 for v in outcomes.values() if v == "BLOCKED")
+    status = "FAIL" if failed_branches else "BLOCKED" if blocked_branches else "PASS"
+    repeat_info = (
+        verify_repeat(repeat_summary, index, required_total, required_bases)
+        if repeat_summary is not None
+        else None
+    )
+    all_22_from_disk = (
+        blocked_branches == 0
+        and logits_only_branches == 0
+        and full_site_branches == required_total
+    )
+    if blocked_branches:
+        scope = "incomplete_blocked"
+    elif all_22_from_disk:
+        scope = "full_disk_22_sites"
+    elif repeat_info is not None:
+        scope = "disk_logits_plus_repeat_22_sites"
+    else:
+        scope = "partial_disk_logits_only"
     return dict(
+        status=status,
         manifest_sha256=index["manifest_sha256"],
         index_sha256=digest(root / "index.json"),
         **totals,
-        nonpassing={k: v for k, v in outcomes.items() if v != "PASS"},
+        nonpassing=nonpassing,
+        coverage=dict(
+            scope=scope,
+            artifact_hashes_verified=True,
+            raw_archives_verified=totals["trajectories"],
+            all_22_sites_recomputed_from_disk=all_22_from_disk,
+            full_site_branches=full_site_branches,
+            logits_only_branches=logits_only_branches,
+            failed_branches=failed_branches,
+            blocked_branches=blocked_branches,
+            recomputed_site_comparisons=recomputed_site_comparisons,
+            summary_only_intermediate_sites=summary_only_intermediate_sites,
+            summary_only_nonpassing_branches=sorted(summary_only_nonpassing),
+            repeat_corroboration=repeat_info,
+        ),
     )
 
 
-if __name__ == "__main__":
+def exit_code(payload):
+    status = payload["status"]
+    if status == "PASS":
+        return 0
+    if status == "FAIL":
+        return 1
+    return 3
+
+
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
     p.add_argument(
@@ -470,5 +654,31 @@ if __name__ == "__main__":
         action="store_true",
         help="Enumerate even interrupted runs without certifying results",
     )
-    args = p.parse_args()
-    print(json.dumps((census if args.census else verify)(args.root), indent=2, allow_nan=False))
+    p.add_argument(
+        "--repeat",
+        type=Path,
+        default=None,
+        help="Optional repeat summary.json receipt corroborating all 22 sites on logits-only branches",
+    )
+    args = p.parse_args(argv)
+    if not args.root.is_dir():
+        print(f"recheck operational error: not a directory: {args.root}", file=sys.stderr)
+        return 2
+    if args.repeat is not None:
+        if args.census:
+            print("recheck operational error: --repeat cannot be combined with --census", file=sys.stderr)
+            return 2
+        if not args.repeat.is_file():
+            print(f"recheck operational error: repeat summary not found: {args.repeat}", file=sys.stderr)
+            return 2
+    try:
+        out = census(args.root) if args.census else verify(args.root, repeat_summary=args.repeat)
+    except (ValueError, FileNotFoundError, KeyError, OSError, json.JSONDecodeError) as exc:
+        print(f"recheck integrity error: {exc}", file=sys.stderr)
+        return 4
+    print(json.dumps(out, indent=2, allow_nan=False))
+    return exit_code(out)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

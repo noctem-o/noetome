@@ -38,7 +38,7 @@ def execute(root):
     x = base["r2"]["residual.post"][-1, 4]
     v = tangent(base["r2"], [fp64.block_weights(w, layer) for layer in range(5)], 0, 3)[-1]
     c = w["norm.weight"] * (w["output.weight"][346] - w["output.weight"][385])
-    m0 = c @ x / rms(x)
+    m0 = float(c @ x / rms(x))
     slope = float((c - m0 * x / (64 * rms(x))) @ v / rms(x))
     affine = float(c @ (x + v) / rms(x + v) - m0)
     _, _, _, parent = oracle.evaluate(ids, PAIR)
@@ -117,17 +117,25 @@ def execute(root):
         max_precision_change=max(v["effect"]["convergence"] for v in details.values()),
     )
     tests = dict(
-        positive_baseline=m0 > 0,
-        negative_slope=slope < 0 and abs(steps[-1]["mpfr"]["slope"] - slope) < 1e-10,
-        negative_affine=affine < 0,
-        signs=all(
-            deltas[0.52][k] < 0 < deltas[0.53][k] and deltas[1.0][k] > 0 for k in (*before, "mpfr")
+        positive_baseline=bool(m0 > 0),
+        negative_slope=bool(slope < 0 and abs(steps[-1]["mpfr"]["slope"] - slope) < 1e-10),
+        negative_affine=bool(affine < 0),
+        signs=bool(
+            all(
+                deltas[0.52][k] < 0 < deltas[0.53][k] and deltas[1.0][k] > 0
+                for k in (*before, "mpfr")
+            )
         ),
-        bracket=all(
-            deltas[BRACKET[0]][k] < 0 < deltas[BRACKET[1]][k] for k in ("mpfr", "r2", "fp64")
+        bracket=bool(
+            all(
+                deltas[BRACKET[0]][k] < 0 < deltas[BRACKET[1]][k]
+                for k in ("mpfr", "r2", "fp64")
+            )
         ),
-        precision=result["max_effect_gap"] <= plan.EFFECT
-        and result["max_precision_change"] <= 4 * plan.CONVERGENCE,
+        precision=bool(
+            result["max_effect_gap"] <= plan.EFFECT
+            and result["max_precision_change"] <= 4 * plan.CONVERGENCE
+        ),
     )
     publish(root / "mpfr.json", dict(base=parent, doses=details))
     result.update(checks=tests, status="PASS" if all(tests.values()) else "FAIL")

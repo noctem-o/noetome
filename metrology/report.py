@@ -118,7 +118,12 @@ def effect_row(case, branch, r):
     row["strict_baseline_error"] = q["contrasts"]["strict"]["baseline_error"]
     row["strict_edited_error"] = q["contrasts"]["strict"]["edited_error"]
     if "realized" in q:
-        row.update(q["realized"])
+        realized = q["realized"]
+        row["requested_factor"] = branch["spec"]["factor"]
+        row["realized_factor"] = realized["factor"]
+        row["realized_fp64_delta"] = realized["fp64_delta"]
+        row["dose_component"] = realized["dose_component"]
+        row["arithmetic_component"] = realized["arithmetic_component"]
     if "mpfr" in q:
         row.update({"mp_" + k: v for k, v in q["mpfr"].items()})
     return row
@@ -221,6 +226,16 @@ def states(entries):
             )
             if key != "convergence":
                 r["signed"] = top["worst"]["signed"]
+                r["worst_criterion"] = top.get("worst_criterion", "max_abs")
+                if all("max_excess" in o for o in observations.values()):
+                    ex_case, ex_top = max(
+                        observations.items(), key=lambda kv: kv[1]["max_excess"]["excess"]
+                    )
+                    r["max_excess"] = dict(available=True, case=ex_case, **ex_top["max_excess"])
+                else:
+                    r["max_excess"] = dict(
+                        available=False, reason="not_recorded_in_historical_archive"
+                    )
             stats[name] = r
         out[key] = dict(
             trajectories=len(rows),
@@ -395,6 +410,10 @@ def responses(rows, bands):
                 a, b = (treatment[f"{sign}_{i}"][k + "_delta"] for sign in ("plus", "minus"))
                 item[k] = [clean((a - b) / (2 * h)), clean((a + b) / (h * h))]
             plus, minus = treatment[f"plus_{i}"], treatment[f"minus_{i}"]
+            if "realized_fp64_delta" in plus or "realized_fp64_delta" in minus:
+                ra = plus.get("realized_fp64_delta", plus["fp64_delta"])
+                rb = minus.get("realized_fp64_delta", minus["fp64_delta"])
+                item["fp64_realized"] = [clean((ra - rb) / (2 * h)), clean((ra + rb) / (h * h))]
             if "mp_decimal" in plus and "mp_decimal" in minus:
                 with localcontext() as ctx:
                     ctx.prec = 96
