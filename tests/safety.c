@@ -12,19 +12,24 @@
 int main(void) {
     FILE *f = fopen("data/stories260K.bin", "rb");
     assert(f && !fseek(f, 28, SEEK_SET));
-    float *w = malloc(NT_WORDS * sizeof(float));
-    assert(w && fread(w, sizeof(float), NT_WORDS, f) == NT_WORDS);
+    NtReal *w = malloc(NT_WORDS * sizeof(NtReal));
+    assert(w && nt_scalar_bytes() == sizeof(NtReal));
+    for (int i = 0; i < NT_WORDS; ++i) {
+        float stored;
+        assert(fread(&stored, sizeof(stored), 1, f) == 1);
+        w[i] = stored;
+    }
     assert(fgetc(f) == EOF);
     fclose(f);
-    float *saved = malloc(NT_WORDS * sizeof(float));
+    NtReal *saved = malloc(NT_WORDS * sizeof(NtReal));
     assert(saved);
-    memcpy(saved, w, NT_WORDS * sizeof(float));
+    memcpy(saved, w, NT_WORDS * sizeof(NtReal));
     FPState env[2];
     int32_t ids[NT_MAX];
     for (int t = 0; t < NT_MAX; t++)
         ids[t] = t % 2 ? 511 : 0;
     size_t count = NT_MAX * V;
-    float *result = malloc(count * sizeof(float));
+    NtReal *result = malloc(count * sizeof(NtReal));
     assert(result);
     size_t capacity = 128u * 1024 * 1024;
     unsigned char *bytes = malloc(capacity);
@@ -87,7 +92,7 @@ int main(void) {
     assert(nt_run(w, NT_WORDS, ids, 1, NULL, NULL, result, V, env, 0) == 2);
     _mm_setcsr(mxcsr);
 #endif
-    assert(memcmp(saved, w, NT_WORDS * sizeof(float)) == 0);
+    assert(memcmp(saved, w, NT_WORDS * sizeof(NtReal)) == 0);
     free(bytes);
     free(saved);
     free(w);

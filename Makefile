@@ -11,7 +11,7 @@ export CUDA_VISIBLE_DEVICES =
 export PYTHONPATH := $(CURDIR)
 
 .PHONY: all fetch refs
-all: refs build/libnoetome.so
+all: refs build/libnoetome.so build/fp64.so build/phase64.so
 fetch:
 	python scripts/fetch.py
 refs: build/r1 build/r1-trace
@@ -20,16 +20,22 @@ build:
 build/observed.c: reference/upstream/run.c reference/trace.patch | build
 	sha256sum -c reference/upstream.sha256
 	patch -s --fuzz=0 -o $@ $^
-build/r1: reference/driver.c reference/upstream/run.c Makefile | build
-	$(CC) $(REF) $< -o $@ -lm
-build/r1-trace: reference/driver.c build/observed.c Makefile | build
-	$(CC) $(REF) -DCAPTURE $< -o $@ -lm
-build/libnoetome.so: src/core.c src/core.h Makefile | build
-	$(CC) $(STRICT) -Werror -fPIC -shared $< -o $@ -lm
-build/test.so: src/core.c src/core.h Makefile | build
-	$(CC) $(STRICT) -Werror -DNT_TEST -fPIC -shared $< -o $@ -lm
-build/reverse.so: src/core.c src/core.h Makefile | build
-	$(CC) $(STRICT) -Werror -DNT_REVERSE -fPIC -shared $< -o $@ -lm
+build/r1: reference/driver.c reference/upstream/run.c Makefile scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(REF) $< -o $@ -lm
+build/r1-trace: reference/driver.c build/observed.c Makefile reference/upstream/run.c reference/trace.patch scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(REF) -DCAPTURE $< -o $@ -lm
+build/libnoetome.so: src/core.c src/core.h Makefile scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(STRICT) -Werror -fPIC -shared $< -o $@ -lm
+build/fp64.so: src/core.c src/core.h Makefile scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(STRICT) -DNT_FP64 -fno-builtin-pow -fno-builtin-sin -fno-builtin-cos -fno-builtin-exp -Werror -fPIC -shared $< -o $@ -lm
+build/phase64.c: src/core.c experiments/phase64.patch | build
+	patch -s --fuzz=0 -o $@ $^
+build/phase64.so: build/phase64.c src/core.h Makefile src/core.c experiments/phase64.patch scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(STRICT) -Isrc -Werror -fPIC -shared $< -o $@ -lm
+build/test.so: src/core.c src/core.h Makefile scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(STRICT) -Werror -DNT_TEST -fPIC -shared $< -o $@ -lm
+build/reverse.so: src/core.c src/core.h Makefile scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(STRICT) -Werror -DNT_REVERSE -fPIC -shared $< -o $@ -lm
 build/probe: scripts/probe.c | build
 	$(CC) -std=c11 -O2 -Wall $< -o $@
 .PHONY: sanitize test
@@ -37,13 +43,19 @@ build/safety: src/core.c src/core.h tests/safety.c Makefile | build
 	$(CC) -g -O1 $(BASE) -Werror -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer tests/safety.c src/core.c -lm -o $@
 build/attention-safety: src/core.c src/core.h tests/attention.c Makefile | build
 	$(CC) -g -O1 $(BASE) -Werror -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer tests/attention.c -lm -o $@
-sanitize: build/safety build/attention-safety
+build/safety64: src/core.c src/core.h tests/safety.c Makefile | build
+	$(CC) -g -O1 $(BASE) -DNT_FP64 -Werror -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer tests/safety.c src/core.c -lm -o $@
+build/attention-safety64: src/core.c src/core.h tests/attention.c Makefile | build
+	$(CC) -g -O1 $(BASE) -DNT_FP64 -Werror -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer tests/attention.c -lm -o $@
+sanitize: build/safety build/attention-safety build/safety64 build/attention-safety64
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 build/attention-safety64
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 build/safety64
 	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 build/attention-safety
 	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 build/safety
 test: all build/test.so build/reverse.so
 	python -m unittest discover -v -s tests
-build/suffix.so: src/suffix.c src/core.c src/core.h Makefile | build
-	$(CC) $(STRICT) -Werror -fPIC -shared $< -o $@ -lm
+build/suffix.so: src/suffix.c src/core.c src/core.h Makefile scripts/build.py | build
+	python scripts/build.py $^ -- $(CC) $(STRICT) -Werror -fPIC -shared $< -o $@ -lm
 build/suffix-safety: src/core.c src/core.h src/suffix.c tests/suffix_safety.c Makefile | build
 	$(CC) -g -O1 $(BASE) -Werror -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer tests/suffix_safety.c src/suffix.c -lm -o $@
 .PHONY: sanitize-suffix

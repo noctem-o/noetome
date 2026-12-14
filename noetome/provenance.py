@@ -9,8 +9,11 @@ import numpy as np
 from .model import sha
 
 THREAD_SETTINGS = (
-    "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-    "BLIS_NUM_THREADS", "NUMEXPR_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "BLIS_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
 )
 
 
@@ -27,13 +30,19 @@ def host(before, after):
     cpu = {}
     try:
         first = Path("/proc/cpuinfo").read_text().split("\n\n")[0]
-        cpu = {k.strip(): v.strip() for k, v in (s.split(":", 1) for s in first.splitlines() if ":" in s)}
+        cpu = {
+            k.strip(): v.strip()
+            for k, v in (s.split(":", 1) for s in first.splitlines() if ":" in s)
+        }
     except OSError:
         pass
     libm = None
     try:
-        paths = {Path(row.split()[-1]) for row in Path("/proc/self/maps").read_text().splitlines()
-                 if row.endswith("/libm.so.6")}
+        paths = {
+            Path(row.split()[-1])
+            for row in Path("/proc/self/maps").read_text().splitlines()
+            if row.endswith("/libm.so.6")
+        }
         if len(paths) == 1:
             libm = sha(paths.pop().read_bytes())
     except OSError:
@@ -55,3 +64,18 @@ def host(before, after):
         },
         "libm_sha256": libm,
     }
+
+
+def build_record(binary):
+    from .model import decode
+
+    record = decode(binary.with_name(binary.name + ".json").read_bytes())
+    if record["sha256"] != sha(binary.read_bytes()) or any(
+        sha(Path(path).read_bytes()) != expected for path, expected in record["inputs"].items()
+    ):
+        raise ValueError(f"stale build or receipt for {binary}, rebuild with make -B")
+    return record
+
+
+def sources():
+    return {str(p): sha(p.read_bytes()) for p in sorted(Path("noetome").glob("*.py"))}

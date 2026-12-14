@@ -38,6 +38,7 @@ HEADS = {3, 6, 8, 9, 10}
 GROUPS = {4, 5, 7}
 GLOBAL = {0, 20, 21}
 RECORD = Struct("<5i")
+BINARY32 = np.dtype("<f4")
 
 
 @dataclass(frozen=True)
@@ -66,13 +67,13 @@ class Selection:
     def shape(self, site, n):
         return tuple(map(len, self.axes(site, n).values()))
 
-    def capacity(self, n):
+    def capacity(self, n, itemsize=4):
         # At most one 20-byte header per leading coordinate. No hidden O(T²)
         # allocation for a single selected row or an unobserved attention site.
         total = 0
         for site in self.sites:
             shape = self.shape(site, n)
-            total += int(np.prod(shape[:-1])) * (20 + 4 * shape[-1])
+            total += int(np.prod(shape[:-1])) * (20 + itemsize * shape[-1])
         return total
 
     def events(self, n):
@@ -123,9 +124,9 @@ def select(plan, n):
     return Selection(indices, *(plan.get(k, -1) for k in ("position", "layer", "head", "group")))
 
 
-def unpack(raw, n, selection):
+def unpack(raw, n, selection, dtype=BINARY32):
     """Check every event header before assigning row data. Zero-fill only masked tails."""
-    arrays = {SITES[i]: np.zeros(selection.shape(i, n), dtype="<f4") for i in selection.sites}
+    arrays = {SITES[i]: np.zeros(selection.shape(i, n), dtype=dtype) for i in selection.sites}
     offset = 0
     events = sha256()
     for expected in selection.events(n):
@@ -134,8 +135,8 @@ def unpack(raw, n, selection):
         events.update(raw[offset : offset + RECORD.size])
         offset += RECORD.size
         t, level, i, h, count = expected
-        value = np.frombuffer(raw, dtype="<f4", count=count, offset=offset)
-        offset += 4 * count
+        value = np.frombuffer(raw, dtype=dtype, count=count, offset=offset)
+        offset += dtype.itemsize * count
         idx = (t if selection.position < 0 else 0,)
         if level >= 0:
             idx += (level if selection.layer < 0 else 0,)
