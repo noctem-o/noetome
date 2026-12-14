@@ -7,10 +7,11 @@
   <a href="docs/ACCEPTANCE.md">Acceptance matrix</a>
 </p>
 
-**What changes when you remove one attention head?** Noetome runs a small
-pretrained transformer twice on exactly the same token IDs. You choose where
-to intervene, inspect the values before and after the edit, and follow its
-effects through every layer to the logits.
+Noetome is an experimental research system for investigating the internal structure and dynamics of neural computation.
+
+Through direct observation, controlled intervention, deterministic replay and numerical metrology, Noetome aims to make neural computation a measurable and experimentally accessible phenomenon.
+
+Its research extends from the anatomy of frozen neural networks towards perturbation propagation, dynamical systems and alternative computational substrates.
 
 The first instrument targets [stories260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K).
 Its 260,032 learned scalars, five blocks and eight query heads are small enough
