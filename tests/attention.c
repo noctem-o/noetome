@@ -4,13 +4,13 @@
 #include "../src/core.c"
 
 int main(void) {
-    float q[D], k[NT_MAX * K], v[NT_MAX * K], mix[D];
+    NtReal q[D], k[NT_MAX * K], v[NT_MAX * K], mix[D];
     for (int j = 0; j < D; ++j)
-        q[j] = (float)(j + 1);
+        q[j] = (NtReal)(j + 1);
     for (int t = 0; t < NT_MAX; ++t) {
         for (int j = 0; j < K; ++j) {
-            k[t * K + j] = (float)(j - 12);
-            v[t * K + j] = (float)(j * 512 + t);
+            k[t * K + j] = (NtReal)(j - 12);
+            v[t * K + j] = (NtReal)(j * 512 + t);
         }
     }
     for (int n = 1; n <= NT_MAX; n *= 2) {
@@ -22,7 +22,7 @@ int main(void) {
         for (int h = 0; h < H; ++h)
             for (int j = 0; j < A; ++j) {
                 int channel = group[h] * A + j;
-                float expected = (float)(channel * 512) + 0.5f * (n - 1);
+                NtReal expected = (NtReal)(channel * 512) + 0.5f * (n - 1);
                 assert(mix[h * A + j] == expected);
             }
     }

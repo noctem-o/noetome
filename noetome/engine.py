@@ -7,22 +7,34 @@ from pathlib import Path
 import numpy as np
 
 from .model import Model, sha, tokens
+from .provenance import build_record
 from .trace import select, unpack
 
-F = c.c_float
 Int32 = c.c_int32
 P = c.c_void_p
 Z = c.c_size_t
 U = c.c_uint32
 
 
+PROFILES = {"strict": "libnoetome.so", "phase64": "phase64.so", "fp64": "fp64.so"}
+BINARIES = {**PROFILES, "reverse": "reverse.so", "test": "test.so"}
+
+
+def edit_fields(scalar):
+    header = [(name, Int32) for name in ("site", "layer", "pos", "unit", "op", "width")]
+    return (
+        header + [(k, scalar * 64) for k in ("operand", "before", "after")] + [("applied", Int32)]
+    )
+
+
 class Edit(c.Structure):
-    _fields_ = [(name, Int32) for name in ("site", "layer", "pos", "unit", "op", "width")] + [
-        ("operand", F * 64),
-        ("before", F * 64),
-        ("after", F * 64),
-        ("applied", Int32),
-    ]
+    _fields_ = edit_fields(c.c_float)
+    dtype = np.dtype("<f4")
+
+
+class Edit64(c.Structure):
+    _fields_ = edit_fields(c.c_double)
+    dtype = np.dtype("<f8")
 
 
 class Tape(c.Structure):
@@ -43,25 +55,49 @@ class State(c.Structure):
     _fields_ = [("rounding", U), ("mxcsr", U), ("exceptions", U)]
 
     def fields(self):
-        return {key: getattr(self, key) for key, _ in self._fields_}
+        return dict(
+            rounding=self.rounding,
+            mxcsr=self.mxcsr,
+            exceptions=self.exceptions,
+            ftz=bool(self.mxcsr & 0x8000),
+            daz=bool(self.mxcsr & 0x0040),
+        )
 
 
 class Engine:
     def __init__(self, model=None, *, profile="strict"):
         self.model = Model() if model is None else model
         self.profile = profile
-        self.binary = (
-            Path("build")
-            / {"strict": "libnoetome.so", "reverse": "reverse.so", "test": "test.so"}[profile]
-        )
-        self.binary_hash = sha(self.binary.read_bytes())
+        if profile not in BINARIES:
+            raise ValueError("unknown execution profile")
+        self.edit_type = Edit64 if profile == "fp64" else Edit
+        self.dtype = self.edit_type.dtype
+        self.binary = Path("build") / BINARIES[profile]
+        self.build = build_record(self.binary)
+        self.binary_hash = self.build["sha256"]
         self.lib = c.CDLL(str(self.binary))
+        try:
+            if profile == "fp64":
+                self.lib.nt_run = self.lib.nt_run_f64
+                self.lib.nt_phase = self.lib.nt_phase_f64
+            else:
+                getattr(self.lib, "nt_run")
+                getattr(self.lib, "nt_phase")
+        except AttributeError as exc:
+            raise ValueError("wrong scalar ABI") from exc
+        weights = self.model.flat
+        if profile == "fp64":
+            weights = np.frombuffer(weights.astype(self.dtype).tobytes(), self.dtype)
+        if weights.flags.writeable or not weights.flags.aligned or weights.dtype != self.dtype:
+            raise ValueError("incompatible weights")
+        self.weights = weights
+        self.weights_hash = sha(weights.tobytes())
         self.lib.nt_run.argtypes = [
             P,
             Z,
             P,
             Int32,
-            c.POINTER(Edit),
+            c.POINTER(self.edit_type),
             c.POINTER(Tape),
             P,
             Z,
@@ -73,7 +109,7 @@ class Engine:
         self.lib.nt_phase.restype = None
 
     def phases(self):
-        pairs = np.zeros((512, 4, 2), dtype="<f4")
+        pairs = np.zeros((512, 4, 2), dtype=self.dtype)
         for t, row in enumerate(pairs):
             self.lib.nt_phase(t, row.ctypes.data)
         return pairs
@@ -84,7 +120,7 @@ class Engine:
         s = select(trace, n)
         tape = None
         if s.sites:
-            raw = np.empty(s.capacity(n), dtype=np.uint8)
+            raw = np.empty(s.capacity(n, self.dtype.itemsize), dtype=np.uint8)
             tape = Tape(
                 raw.ctypes.data,
                 raw.size,
@@ -96,8 +132,8 @@ class Engine:
                 s.group,
                 0,
             )
-        weights = self.model.flat
-        logits = np.empty((n, 512), dtype="<f4")
+        weights = self.weights
+        logits = np.empty((n, 512), dtype=self.dtype)
         states = (State * 2)()
         start = time.perf_counter_ns()
         status = self.lib.nt_run(
@@ -134,7 +170,7 @@ class Engine:
         }
         arrays = {}
         if tape is not None:
-            arrays, order = unpack(memoryview(raw)[: tape.used], n, s)
+            arrays, order = unpack(memoryview(raw)[: tape.used], n, s, self.dtype)
             info.update(event_bytes=tape.used, order=order)
             if "logits" in arrays and arrays["logits"].tobytes() != logits.tobytes():
                 raise ValueError("R3 snapshot disagrees with returned logits")

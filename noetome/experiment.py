@@ -2,9 +2,6 @@
 
 import ctypes as c
 import json
-import math
-import os
-import platform
 import resource
 import time
 from datetime import datetime, timezone
@@ -12,8 +9,9 @@ from pathlib import Path
 
 import numpy as np
 
-from .engine import Edit, Engine
+from .engine import PROFILES, Engine
 from .model import CHECKPOINT, REVISION, integer, sha, tokens
+from .provenance import host, sources, tasks
 from .trace import SITES, numerical_digest, select
 
 SITES_EDITABLE = {
@@ -29,9 +27,11 @@ def exact(obj, keys):
         raise ValueError(f"expected fields {sorted(keys)}")
 
 
-def fp(x):
-    if type(x) not in (int, float) or not math.isfinite(x) or abs(x) > float(np.finfo("f").max):
-        raise ValueError("expected finite FP32 operand")
+def fp(x, dtype):
+    if type(x) not in (int, float) or not -float(np.finfo(dtype).max) <= x <= float(
+        np.finfo(dtype).max
+    ):
+        raise ValueError(f"expected finite {dtype} operand")
     return float(x)
 
 
@@ -62,10 +62,12 @@ def donor_value(engine, spec, donor_ids, donor_pos):
     identity = {
         "tokens": donor_ids,
         "position": donor_pos,
-        "dtype": "<f4",
+        "dtype": engine.dtype.str,
         "shape": [width],
         "sha256": sha(raw),
     }
+    if engine.profile != "strict":
+        identity["profile"] = engine.profile
     return identity, raw
 
 
@@ -81,30 +83,37 @@ def prepare(engine, ids, spec, readout):
         + ([axis] if axis else [])
         + ([arg] if arg else []),
     )
-    edit = Edit(SITES.index(spec["site"]), layer, pos, unit, list(OPERANDS).index(op) + 1, width)
+    edit = engine.edit_type(
+        SITES.index(spec["site"]), layer, pos, unit, list(OPERANDS).index(op) + 1, width
+    )
     donor = None
     if op == "replace":
         wanted = spec["donor"]
-        exact(wanted, ["tokens", "position", "dtype", "shape", "sha256"])
+        fields = ["tokens", "position", "dtype", "shape", "sha256"]
+        exact(wanted, fields if engine.profile == "strict" else fields + ["profile"])
         identity, donor = donor_value(engine, spec, wanted["tokens"], wanted["position"])
         if identity != wanted or type(wanted["shape"][0]) is not int:
             raise ValueError("donor identity, shape or dtype mismatch")
-        if type(donor) is not bytes or len(donor) != width * 4 or sha(donor) != wanted["sha256"]:
+        if (
+            type(donor) is not bytes
+            or len(donor) != width * engine.dtype.itemsize
+            or sha(donor) != wanted["sha256"]
+        ):
             raise ValueError("donor alias or mutation at snapshot")
         c.memmove(edit.operand, donor, len(donor))
     if op == "add":
         vector = spec["vector"]
         if type(vector) is not list or len(vector) != width:
             raise ValueError("wrong additive shape")
-        edit.operand[:width] = [fp(v) for v in vector]
+        edit.operand[:width] = [fp(v, engine.dtype) for v in vector]
     if op == "scale":
-        edit.operand[0] = fp(spec["factor"])
+        edit.operand[0] = fp(spec["factor"], engine.dtype)
     return edit, donor
 
 
 def check_edit(edit, donor):
-    before = bytes(edit.before)[: 4 * edit.width]
-    after = bytes(edit.after)[: 4 * edit.width]
+    before = bytes(edit.before)[: edit.dtype.itemsize * edit.width]
+    after = bytes(edit.after)[: edit.dtype.itemsize * edit.width]
     if edit.applied != 1:
         raise ValueError("edit not applied exactly once")
     if donor is not None and (
@@ -112,7 +121,7 @@ def check_edit(edit, donor):
     ):
         raise ValueError("donor alias or mutation")
     for value in (before, after):
-        if not np.isfinite(np.frombuffer(value, "<f4")).all():
+        if not np.isfinite(np.frombuffer(value, edit.dtype)).all():
             raise ValueError("nonfinite edit")
     return before, after
 
@@ -145,8 +154,8 @@ def validate(ids, plan):
 
 def describe(name, arr, axes, stage):
     return {
-        "file": name + ".f32",
-        "dtype": "<f4",
+        "file": name + (".f64" if arr.itemsize == 8 else ".f32"),
+        "dtype": arr.dtype.str,
         "byte_order": "little",
         "shape": list(arr.shape),
         "strides_bytes": list(arr.strides),
@@ -174,6 +183,8 @@ def run_to(ids, plan, output, engine=None):
     now = datetime.now(timezone.utc).isoformat()
     ids, read, sel = validate(ids, plan)
     engine = Engine() if engine is None else engine
+    if engine.profile not in PROFILES:
+        raise ValueError("unpublished profile")
     root = Path(output)
     root.mkdir(parents=True, exist_ok=False)
     edit = donor = None
@@ -190,12 +201,21 @@ def run_to(ids, plan, output, engine=None):
                     "unit": edit.unit,
                 }
             )
+    before = tasks()
     arrays, stats = engine.run(ids, plan.get("trace", "none"), edit)
+    after = tasks()
+    if (
+        sha(engine.weights.tobytes()) != engine.weights_hash
+        or sha(engine.model._image) != CHECKPOINT
+    ):
+        raise ValueError("changed model during inference")
     entries = {}
     for name, a in arrays.items():
         i = SITES.index(name)
         axes = (
-            select("full", len(ids)).axes(i, len(ids)) if name == "logits" else sel.axes(i, len(ids))
+            select("full", len(ids)).axes(i, len(ids))
+            if name == "logits"
+            else sel.axes(i, len(ids))
         )
         entries[name] = describe(
             name, a, axes, "after write" if edit and i == edit.site else "forward"
@@ -203,7 +223,7 @@ def run_to(ids, plan, output, engine=None):
         (root / entries[name]["file"]).write_bytes(a.tobytes())
     if edit:
         for key, value in zip(("edit.before", "edit.after"), check_edit(edit, donor)):
-            vector = np.frombuffer(value, "<f4")
+            vector = np.frombuffer(value, edit.dtype)
             entries[key] = describe(key, vector, {"channel": range(edit.width)}, key)
             (root / entries[key]["file"]).write_bytes(value)
     row = arrays["logits"][read["position"], read["logit_ids"]]
@@ -215,7 +235,12 @@ def run_to(ids, plan, output, engine=None):
     meta = {
         "aliases": aliases,
         "query_to_group": [0, 0, 1, 1, 2, 2, 3, 3],
-        "format": "noetome.run.v1",
+        "format": "noetome.run.v2",
+        "dtype": engine.dtype.str,
+        "diagnostic_only": engine.profile == "phase64",
+        "build": engine.build,
+        "python_sources": sources(),
+        "weights_payload_sha256": engine.weights_hash,
         "started_utc": now,
         "checkpoint": CHECKPOINT,
         "revision": REVISION,
@@ -234,17 +259,7 @@ def run_to(ids, plan, output, engine=None):
         "tensors": entries,
         "numerical_sha256": numerical_digest(arrays),
         "execution": stats,
-        "host": {
-            "os": platform.platform(),
-            "affinity": sorted(os.sched_getaffinity(0)),
-            "libc": list(platform.libc_ver()),
-            "numpy": np.__version__,
-            "python": platform.python_version(),
-            "threads": 1,
-            "libm_sha256": sha(Path("/usr/lib/libm.so.6").read_bytes())
-            if Path("/usr/lib/libm.so.6").is_file()
-            else None,
-        },
+        "host": host(before, after),
         "elapsed_ns_before_index": time.perf_counter_ns() - start,
         "process_peak_kib": peak_kib(),
     }

@@ -3,6 +3,20 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* The same schedule and edit/trace boundaries in two scalar precisions.
+   Weights arrive in working precision after lossless binary32 promotion. */
+#ifdef NT_FP64
+typedef double NtReal;
+/* Keep binary32 entry points byte-compatible. Reject precision mixups at symbol lookup. */
+#define nt_run nt_run_f64
+#define nt_phase nt_phase_f64
+#define nt_dot nt_dot_f64
+#define nt_norm nt_norm_f64
+#define nt_softmax nt_softmax_f64
+#else
+typedef float NtReal;
+#endif
+
 enum { D = 64, M = 172, H = 8, G = 4, A = 8, K = 32, L = 5, V = 512, NT_MAX = 512, NT_WORDS = 264128 };
 enum Site {
     EMBED,
@@ -32,7 +46,7 @@ enum Site {
 enum Op { REPLACE = 1, ZERO, ADD, SCALE };
 typedef struct {
     int32_t site, layer, pos, unit, op, width;
-    float operand[D], before[D], after[D];
+    NtReal operand[D], before[D], after[D];
     int32_t applied;
 } Edit;
 
@@ -49,10 +63,10 @@ typedef struct {
     uint32_t rounding, mxcsr, exceptions;
 } FPState;
 
-int nt_run(const float *weights, size_t words, const int32_t *ids, int n, Edit *edit, Tape *tape,
-           float *logits, size_t out_words, FPState env[2], int fault);
-void nt_phase(int pos, float out[A]);
-float nt_dot(const float *a, const float *b, int n);
-void nt_norm(float y[D], const float x[D], const float weights[D]);
-void nt_softmax(float *scores, int n);
+int nt_run(const NtReal *weights, size_t words, const int32_t *ids, int n, Edit *edit, Tape *tape,
+           NtReal *logits, size_t out_words, FPState env[2], int fault);
+void nt_phase(int pos, NtReal out[A]);
+NtReal nt_dot(const NtReal *a, const NtReal *b, int n);
+void nt_norm(NtReal y[D], const NtReal x[D], const NtReal weights[D]);
+void nt_softmax(NtReal *scores, int n);
 #endif

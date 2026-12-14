@@ -21,6 +21,7 @@ def command(args):
 
 
 def inventory():
+    cpudir = f"/sys/devices/system/cpu/cpu{min(os.sched_getaffinity(0))}"
     commands = [
         "git status --short --branch",
         "git rev-parse HEAD",
@@ -38,8 +39,8 @@ def inventory():
         "lsblk -d -o NAME,SIZE,ROTA,TRAN",
         "nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv",
         "free -b",
-        "cat /sys/devices/system/cpu/cpu2/cpufreq/scaling_governor",
-        "cat /sys/devices/system/cpu/cpu2/topology/thread_siblings_list",
+        f"cat {cpudir}/cpufreq/scaling_governor",
+        f"cat {cpudir}/topology/thread_siblings_list",
     ]
     reports = {key: command(key) for key in commands}
     lib_paths = [

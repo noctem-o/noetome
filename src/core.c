@@ -8,18 +8,32 @@
 #include <xmmintrin.h>
 #endif
 
+#ifdef NT_FP64
+_Static_assert(FLT_RADIX == 2 && DBL_MANT_DIG == 53 && DBL_MAX_EXP == 1024 && FLT_EVAL_METHOD == 0 &&
+                   sizeof(NtReal) == 8,
+               "binary64 operations required");
+#define NT_SQRT sqrt
+#define NT_EXP exp
+#define NT_EPS 1.e-5
+#define NT_MIN DBL_MIN
+#else
+#define NT_SQRT sqrtf
+#define NT_EXP expf
+#define NT_EPS 1.e-5f
+#define NT_MIN FLT_MIN
 _Static_assert(FLT_RADIX == 2 && FLT_MANT_DIG == 24 && FLT_MAX_EXP == 128 && FLT_EVAL_METHOD == 0 &&
-                   sizeof(float) == 4,
+                   sizeof(NtReal) == 4,
                "binary32 operations required");
+#endif
 #ifdef __FAST_MATH__
 #error fast math violates the reference contract
 #endif
 
 typedef struct {
-    const float *embedding, *att_norm, *q, *k, *v, *o, *ff_norm, *w1, *w2, *w3, *final;
+    const NtReal *embedding, *att_norm, *q, *k, *v, *o, *ff_norm, *w1, *w2, *w3, *final;
 } Weights;
 
-static Weights view(const float *p) {
+static Weights view(const NtReal *p) {
     Weights w;
     w.embedding = p;
     w.att_norm = w.embedding + V * D;
@@ -43,8 +57,8 @@ static int environment(FPState *s) {
     s->mxcsr = _mm_getcsr();
     if ((s->mxcsr & 0x1f80u) != 0x1f80u) return 0;
 #endif
-    volatile float tiny = FLT_MIN;
-    volatile float half = tiny * 0.5f;
+    volatile NtReal tiny = NT_MIN;
+    volatile NtReal half = tiny * 0.5f;
     return s->rounding == FE_TONEAREST && !(s->mxcsr & 0xe040u) && half > 0.0f && half + half == tiny;
 }
 
@@ -66,8 +80,8 @@ static int stop_fp(FPState *exit_state, const fenv_t *caller) {
     return exit_state->exceptions & (FE_OVERFLOW | FE_INVALID | FE_DIVBYZERO) ? 7 : 0;
 }
 
-float nt_dot(const float *a, const float *b, int n) {
-    float sum = 0.0f;
+NtReal nt_dot(const NtReal *a, const NtReal *b, int n) {
+    NtReal sum = 0.0f;
 #ifdef NT_REVERSE
     for (int j = n - 1; j >= 0; --j)
 #else
@@ -77,17 +91,27 @@ float nt_dot(const float *a, const float *b, int n) {
     return sum;
 }
 
-static void project(float *y, const float *w, const float *x, int rows, int cols) {
+static void project(NtReal *y, const NtReal *w, const NtReal *x, int rows, int cols) {
     for (int i = 0; i < rows; i++)
         y[i] = nt_dot(w + i * cols, x, cols);
 }
 
-void nt_norm(float y[D], const float x[D], const float weights[D]) {
-    float factor = 1.0f / sqrtf(nt_dot(x, x, D) / (float)D + 1.e-5f);
+void nt_norm(NtReal y[D], const NtReal x[D], const NtReal weights[D]) {
+    NtReal factor = 1.0f / NT_SQRT(nt_dot(x, x, D) / (NtReal)D + NT_EPS);
     for (int i = 0; i < D; i++)
         y[i] = weights[i] * (factor * x[i]);
 }
 
+#ifdef NT_FP64
+void nt_phase(int pos, double out[A]) {
+    for (int j = 0; j < A; j += 2) {
+        double frequency = 1.0 / pow(10000.0, (double)j / A);
+        double angle = (double)pos * frequency;
+        out[j] = cos(angle);
+        out[j + 1] = sin(angle);
+    }
+}
+#else
 void nt_phase(int pos, float out[A]) {
     for (int j = 0; j < A; j += 2) {
         float frequency = 1.0f / powf(10000.0f, (float)j / A);
@@ -96,23 +120,24 @@ void nt_phase(int pos, float out[A]) {
         out[j + 1] = sinf(angle);
     }
 }
+#endif
 
-static void rotate(float *x, int rows, const float phase[A]) {
+static void rotate(NtReal *x, int rows, const NtReal phase[A]) {
     for (int i = 0; i < rows; i++, x += A) {
         for (int j = 0; j < A; j += 2) {
-            float a = x[j], b = x[j + 1], c = phase[j], s = phase[j + 1];
+            NtReal a = x[j], b = x[j + 1], c = phase[j], s = phase[j + 1];
             x[j] = a * c - b * s;
             x[j + 1] = a * s + b * c;
         }
     }
 }
 
-void nt_softmax(float *x, int n) {
-    float maximum = x[0], mass = 0.0f;
+void nt_softmax(NtReal *x, int n) {
+    NtReal maximum = x[0], mass = 0.0f;
     for (int i = 1; i < n; i++)
         if (x[i] > maximum) maximum = x[i];
     for (int i = 0; i < n; i++) {
-        x[i] = expf(x[i] - maximum);
+        x[i] = NT_EXP(x[i] - maximum);
         mass += x[i];
     }
     for (int i = 0; i < n; i++)
@@ -135,7 +160,7 @@ static int valid_edit(const Edit *e, int n) {
     return 1;
 }
 
-static void edit_at(Edit *e, int site, int t, int l, int h, float *x) {
+static void edit_at(Edit *e, int site, int t, int l, int h, NtReal *x) {
     if (!e || e->site != site || e->pos != t || e->layer != l) return;
     if (site == MIX && h != e->unit) return;
     if (site == VALUE) x += A * e->unit;
@@ -160,7 +185,7 @@ static void edit_at(Edit *e, int site, int t, int l, int h, float *x) {
     e->applied++;
 }
 
-static void save(Tape *r, int t, int l, int site, int h, const float *x, int n) {
+static void save(Tape *r, int t, int l, int site, int h, const NtReal *x, int n) {
     if (!r || !(r->sites & (1u << site)) || (r->pos >= 0 && t != r->pos) ||
         (l >= 0 && r->layer >= 0 && l != r->layer) || (h >= 0 && r->head >= 0 && h != r->head))
         return;
@@ -173,30 +198,30 @@ static void save(Tape *r, int t, int l, int site, int h, const float *x, int n) 
         h = unit;
     }
     int32_t key[5] = {t, l, site, h, n};
-    size_t len = sizeof(key) + (size_t)n * sizeof(float);
+    size_t len = sizeof(key) + (size_t)n * sizeof(NtReal);
     if (r->used > r->capacity || len > r->capacity - r->used) {
         r->error = 1;
         return;
     }
     unsigned char *dst = r->data + r->used;
     memcpy(dst, key, sizeof(key));
-    memcpy(dst + sizeof(key), x, n * sizeof(float));
+    memcpy(dst + sizeof(key), x, n * sizeof(NtReal));
     r->used += len;
 }
 
-static void attention(const float *q, const float *keys, const float *values, int t, int l,
-                      float mixed[D], Tape *trace, Edit *edit, int fault) {
-    float row[NT_MAX];
+static void attention(const NtReal *q, const NtReal *keys, const NtReal *values, int t, int l,
+                      NtReal mixed[D], Tape *trace, Edit *edit, int fault) {
+    NtReal row[NT_MAX];
     for (int h = 0; h < H; h++) {
         int group = fault == 1 ? h % G : h / 2;
         for (int s = 0; s <= t; s++)
-            row[s] = nt_dot(q + A * h, keys + s * K + group * A, A) / sqrtf((float)A);
+            row[s] = nt_dot(q + A * h, keys + s * K + group * A, A) / NT_SQRT((NtReal)A);
         save(trace, t, l, SCORE, h, row, t + 1);
         nt_softmax(row, t + 1);
         save(trace, t, l, PROB, h, row, t + 1);
-        float *z = mixed + A * h;
+        NtReal *z = mixed + A * h;
         for (int j = 0; j < A; j++) {
-            float acc = 0.0f;
+            NtReal acc = 0.0f;
             for (int s = 0; s <= t; s++)
                 acc += row[s] * values[s * K + group * A + j];
             z[j] = acc;
@@ -206,10 +231,10 @@ static void attention(const float *q, const float *keys, const float *values, in
     }
 }
 
-static void block(const Weights *w, float *x, float *keys, float *values, const float phase[A], int t,
-                  int l, Edit *edit, Tape *trace, int fault) {
-    float u[D], q[D], mix[D], delta[D], gate[M], other[M];
-    float *key = keys + K * t, *value = values + K * t;
+static void block(const Weights *w, NtReal *x, NtReal *keys, NtReal *values, const NtReal phase[A],
+                  int t, int l, Edit *edit, Tape *trace, int fault) {
+    NtReal u[D], q[D], mix[D], delta[D], gate[M], other[M];
+    NtReal *key = keys + K * t, *value = values + K * t;
 #define CUT(site, array, count) save(trace, t, l, site, -1, array, count)
     edit_at(edit, PRE, t, l, -1, x);
     CUT(PRE, x, D);
@@ -240,7 +265,7 @@ static void block(const Weights *w, float *x, float *keys, float *values, const 
     project(other, (fault == 4 ? w->w1 : w->w3) + l * D * M, u, M, D);
     CUT(W3, other, M);
     for (int i = 0; i < M; i++) {
-        float sigmoid = 1.0f / (1.0f + expf(-gate[i]));
+        NtReal sigmoid = 1.0f / (1.0f + NT_EXP(-gate[i]));
         gate[i] = (gate[i] * sigmoid) * other[i];
     }
     CUT(PRODUCT, gate, M);
@@ -252,8 +277,8 @@ static void block(const Weights *w, float *x, float *keys, float *values, const 
 #undef CUT
 }
 
-int nt_run(const float *weights, size_t words, const int32_t *ids, int n, Edit *edit, Tape *tape,
-           float *logits, size_t out_words, FPState env[2], int fault) {
+int nt_run(const NtReal *weights, size_t words, const int32_t *ids, int n, Edit *edit, Tape *tape,
+           NtReal *logits, size_t out_words, FPState env[2], int fault) {
 #ifndef NT_TEST
     if (fault) return 1;
 #endif
@@ -267,7 +292,7 @@ int nt_run(const float *weights, size_t words, const int32_t *ids, int n, Edit *
                  tape->layer < -1 || tape->layer >= L || (tape->sites >> SITE_COUNT)))
         return 1;
     Weights w = view(weights);
-    float *cache = calloc(2 * L * n * K, sizeof(float));
+    NtReal *cache = calloc(2 * L * n * K, sizeof(NtReal));
     if (!cache) return 3;
     fenv_t caller;
     if (!start_fp(&env[0], &caller)) {
@@ -275,12 +300,12 @@ int nt_run(const float *weights, size_t words, const int32_t *ids, int n, Edit *
         return 2;
     }
     for (int t = 0; t < n; t++) {
-        float x[D], phase[A], final[D];
+        NtReal x[D], phase[A], final[D];
         memcpy(x, w.embedding + ids[t] * D, sizeof(x));
         save(tape, t, -1, EMBED, -1, x, D);
         nt_phase(t + (fault == 2), phase);
         for (int l = 0; l < L; l++) {
-            float *keys = cache + l * n * K;
+            NtReal *keys = cache + l * n * K;
             block(&w, x, keys, keys + L * n * K, phase, t, l, edit, tape, fault);
         }
         nt_norm(final, x, w.final);

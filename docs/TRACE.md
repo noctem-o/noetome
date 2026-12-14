@@ -1,9 +1,10 @@
-# Measurement contract · noetome.run.v1
+# Measurement contract · noetome.run.v2
 
 ## Input
 
 `scripts/cpu python -m noetome --tokens IDS.json [--request PLAN.json] --out NEW`
-runs the strict engine only. `--model` accepts another path to the exact same
+defaults to strict. Use `--profile strict`, `--profile phase64` (diagnostic) or
+`--profile fp64` (native binary64). `--model` accepts another path to the exact same
 checkpoint. Supply a JSON array with 1–512 integer token IDs in 0–511. BOS is
 ID 1 if present. No automatic insertion, padding, shifting, truncation or
 tokenization. Booleans, decimal IDs, duplicate object keys and nonfinite numbers
@@ -97,14 +98,17 @@ and operand fields below. The target position may not exceed the readout positio
 | [add](../experiments/add.json) | `vector`, exactly the target width |
 | [replace](../experiments/group-replacement.json) | `donor`, the identity below |
 
-Inputs to add and scale must be finite and within the FP32 range. They are
-converted from Python numbers to binary32 before the operation. Zeroing and
+Inputs to add and scale must be finite and within the profile range. They
+are parsed through Python numbers and converted to binary64, then to binary32
+for strict and Phase64. This is part of the treatment definition. Zeroing and
 multiplying by zero can produce different zero sign bits. Operands that cause
 internal FP overflow, division by zero or invalid arithmetic abort the run.
 
 For replacement, donor tokens and position specify a new, unedited calculation
 on the same checkpoint, profile, site, layer and owner. Donor position must be
-valid in its own sequence and no later than the write. `dtype` must be `"<f4"`,
+valid in its own sequence and no later than the write. For strict, keep the
+legacy identity. For either other profile include a `profile` field matching
+the receiving profile. The `dtype` is `"<f4"` except for FP64 (`"<f8"`),
 `shape` is `[8]` or `[64]` and `sha256` identifies the exact expected bytes. The
 resolver checks that the snapshot owns immutable bytes and copies them into the
 edit. The post-write comparison checks the operand and output again. To prepare
@@ -134,7 +138,17 @@ evaluation. `execution` records C entry and exit FP status, elapsed kernel time,
 packed byte count and ordered event-header hash. Captured exit flags precede
 restoration of the caller environment. Timing and FP sticky flags may vary.
 
-Each `tensors` entry gives a relative filename, little-endian binary32 type,
+Version 2 adds scalar dtype, diagnostic status, compiler command and build
+inputs, Python source and promoted weight hashes. Use `make -B all` for fresh
+build receipts. The host includes available CPU flags, affinity, load, mapped
+libm identity, configured thread variables, task count samples and a null
+executing thread count when unmeasured. The C engine checks nearest-even
+rounding, gradual underflow and on x86 the MXCSR controls. See entry and
+exit `rounding`, `mxcsr`, `ftz`, `daz` and exception flags. Use the original
+source and binary revision for historical v1 manifests.
+
+Each `tensors` entry gives a relative filename, little-endian binary32 or
+binary64 type (`.f32` or `.f64` respectively),
 C-order shape, axis names, strides in bytes, SHA-256, stage and half-open
 `valid_intervals` in original coordinates. `key_domain` further restricts key
 rows. `after write` denotes the site after the write opportunity. Only the exact
@@ -167,7 +181,7 @@ historical timing or authenticate the operator.
 
 R1 and R3 copy events before buffer reuse. An internal record is five little-endian
 signed 32-bit integers (position, layer, site number, unit, count) followed by
-`count` FP32 values. −1 indicates a global layer or an unsplit vector. For each
+`count` working-precision values (always FP32 for R1). −1 indicates a global layer or an unsplit vector. For each
 token, emit embedding, then layers in order with sites 1–7, sites 8–10 **per
 head**, then 11–19. Finish with 20–21. Keys and queries are normally flattened
 over all owners for the projection events. A filtered vector names its owner.
