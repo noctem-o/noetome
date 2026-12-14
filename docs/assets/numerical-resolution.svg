@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">Observed logit discrepancy from R2 on the C1 panel</title>
+  <desc id="desc">Largest absolute difference between each native engine profile and the R2 FP64 reference over every position and all 512 logits of the 162 unedited C1 trajectories, on a logarithmic axis. Strict FP32 2.4689e-04; Phase64 7.0466e-05; native FP64 1.2457e-13, inside the frozen C1 logit limit of 5e-12. Observed maxima on a finite panel, not error bounds. Data: results/001d/audit.json.</desc>
+  <rect width="960" height="560" fill="#0d1117"/>
+  <text x="48" y="54" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#cbaf88" font-weight="600" letter-spacing="2.6">NOETOME · PROSPECTIVE C1 CONFIRMATION · NUMERICAL RESOLUTION</text>
+  <text x="46" y="94" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Noto Serif', 'DejaVu Serif', serif" font-size="28" fill="#f0e5d2">How far each arithmetic profile lands from R2</text>
+  <text x="48" y="124" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="15" fill="#9d9b94">Largest absolute logit difference · 162 unedited trajectories · every position × 512 logits</text>
+  <path d="M290 168L290 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="290" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−14</tspan></text>
+  <path d="M346.36 168L346.36 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="346.36" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−13</tspan></text>
+  <path d="M402.73 168L402.73 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="402.73" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−12</tspan></text>
+  <path d="M459.09 168L459.09 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="459.09" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−11</tspan></text>
+  <path d="M515.45 168L515.45 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="515.45" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−10</tspan></text>
+  <path d="M571.82 168L571.82 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="571.82" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−9</tspan></text>
+  <path d="M628.18 168L628.18 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="628.18" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−8</tspan></text>
+  <path d="M684.55 168L684.55 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="684.55" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−7</tspan></text>
+  <path d="M740.91 168L740.91 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="740.91" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−6</tspan></text>
+  <path d="M797.27 168L797.27 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="797.27" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−5</tspan></text>
+  <path d="M853.64 168L853.64 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="853.64" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−4</tspan></text>
+  <path d="M910 168L910 404" fill="none" stroke="#262b33" stroke-width="1"/>
+  <text x="910" y="430" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">10<tspan dy="-5.13" font-size="9.45">−3</tspan></text>
+  <text x="600" y="460" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13.5" fill="#9d9b94" text-anchor="middle">Absolute difference from R2, logit units (logarithmic scale)</text>
+  <text x="284" y="460" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#8f8b82">← closer</text>
+  <text x="916" y="460" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#8f8b82" text-anchor="end">further →</text>
+  <text x="48" y="210" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="16" fill="#f0e5d2" font-weight="600">Strict FP32</text>
+  <text x="48" y="230" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">upstream-matching binary32</text>
+  <path d="M290 212L910 212" fill="none" stroke="#504f4c" stroke-width="1" stroke-dasharray="1 5"/>
+  <circle cx="875.76" cy="212" r="7.5" fill="#cbaf88" stroke="#0d1117" stroke-width="2.5"/>
+  <text x="859.76" y="197" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14.5" text-anchor="end" font-weight="600" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">2.469 × 10<tspan dy="-5.51" font-size="10.15">−4</tspan></text>
+  <text x="859.76" y="197" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14.5" fill="#f0e5d2" text-anchor="end" font-weight="600">2.469 × 10<tspan dy="-5.51" font-size="10.15">−4</tspan></text>
+  <text x="48" y="280" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="16" fill="#f0e5d2" font-weight="600">Phase64</text>
+  <text x="48" y="300" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">diagnostic binary32 variant</text>
+  <path d="M290 282L910 282" fill="none" stroke="#504f4c" stroke-width="1" stroke-dasharray="1 5"/>
+  <circle cx="845.07" cy="282" r="7.5" fill="#cbaf88" stroke="#0d1117" stroke-width="2.5"/>
+  <text x="829.07" y="267" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14.5" text-anchor="end" font-weight="600" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">7.047 × 10<tspan dy="-5.51" font-size="10.15">−5</tspan></text>
+  <text x="829.07" y="267" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14.5" fill="#f0e5d2" text-anchor="end" font-weight="600">7.047 × 10<tspan dy="-5.51" font-size="10.15">−5</tspan></text>
+  <text x="48" y="350" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="16" fill="#f0e5d2" font-weight="600">Native FP64</text>
+  <text x="48" y="370" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">binary64 engine profile</text>
+  <path d="M290 352L910 352" fill="none" stroke="#504f4c" stroke-width="1" stroke-dasharray="1 5"/>
+  <circle cx="351.74" cy="352" r="7.5" fill="#cbaf88" stroke="#0d1117" stroke-width="2.5"/>
+  <text x="367.74" y="337" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14.5" font-weight="600" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">1.246 × 10<tspan dy="-5.51" font-size="10.15">−13</tspan></text>
+  <text x="367.74" y="337" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14.5" fill="#f0e5d2" font-weight="600">1.246 × 10<tspan dy="-5.51" font-size="10.15">−13</tspan></text>
+  <path d="M442.12 344L442.12 372" fill="none" stroke="#f0e5d2" stroke-width="1.6" stroke-dasharray="3 3"/>
+  <text x="450.12" y="384" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#0d1117" stroke="#0d1117" stroke-width="6" stroke-linejoin="round" aria-hidden="true">frozen C1 logit limit, 5 × 10<tspan dy="-4.75" font-size="8.75">−12</tspan></text>
+  <text x="450.12" y="384" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#f0e5d2">frozen C1 logit limit, 5 × 10<tspan dy="-4.75" font-size="8.75">−12</tspan></text>
+  <text x="48" y="486" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">The strict FP32 and native FP64 maxima differ by a factor of about 2.0 × 10<tspan dy="-4.94" font-size="9.1">9</tspan><tspan dy="4.94">, nine orders of magnitude.</tspan></text>
+  <text x="48" y="506" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13" fill="#9d9b94">Both are maxima observed on a finite panel: not error bounds, and not guarantees for other inputs, builds or models.</text>
+  <text x="48" y="540" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12.5" fill="#8f8b82">Source: results/001d/audit.json (NOETOME-001D) · limit: docs/001C-PROTOCOL.md · drawn by docs/figures/generate.py</text>
+</svg>
