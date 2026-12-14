@@ -1,0 +1,7 @@
+{
+  "fixture":"pilot-3",
+  "trace":{"sites":["attention.mix.before_O"],"layer":1,"position":20,"head":7},
+  "edit":{"site":"attention.mix.before_O","layer":1,"position":20,"head":7,
+          "operation":"add","vector":[0.125,0,0,0,0,0,0,0]},
+  "readout":{"position":20,"logit_ids":[346,385]}
+}

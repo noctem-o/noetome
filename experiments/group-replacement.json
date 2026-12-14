@@ -1,0 +1,11 @@
+{
+  "fixture": "pilot-3",
+  "trace": {"sites":["attention.v","attention.mix.before_O"],"layer":0,"group":3},
+  "edit": {
+    "site":"attention.v","layer":0,"group":3,"position":10,"operation":"replace",
+    "donor":{"tokens":[1],"position":0,"shape":[8],"dtype":"<f4",
+             "sha256":"b80c79a14acdba4c7a18dce0f5751465faa9873d110f6f763a790a3662f53292"}
+  },
+  "readout":{"position":20,"logit_ids":[346,385]},
+  "continuation":false
+}

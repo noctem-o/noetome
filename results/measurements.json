@@ -1,0 +1,299 @@
+{
+  "scope": "reproducibility only",
+  "identical": true,
+  "runs": [
+    {
+      "source": "3ef215d9cc159a130244267eb0ca71025774207b",
+      "suite_decisions": {
+        "pilots": "PASS",
+        "boundary": "FAIL",
+        "confirmation": "PASS",
+        "replication": "FAIL",
+        "edits": "PASS",
+        "replay": "PASS",
+        "repeat": "PASS",
+        "portable": "FAIL"
+      },
+      "profiles_checked": 2910
+    },
+    {
+      "source": "95007fcece50cbbeaa4019eb7697af55989304d5",
+      "suite_decisions": {
+        "pilots": "PASS",
+        "boundary": "FAIL",
+        "confirmation": "PASS",
+        "replication": "FAIL",
+        "edits": "PASS",
+        "replay": "PASS",
+        "repeat": "PASS",
+        "repeat-edits": "PASS",
+        "portable": "FAIL"
+      },
+      "profiles_checked": 2910,
+      "edited_trajectories": 480
+    }
+  ],
+  "splits": {
+    "pilots": {
+      "cases": 8,
+      "positions": 157,
+      "checked_values": 1264580,
+      "failures": {},
+      "sum_error": 2.5948520487872884e-07,
+      "max_tiny_log_gap": 4.808105165921006e-05,
+      "underflows": 1,
+      "rank_positions": 3064,
+      "winner_changes": 0,
+      "unresolved": 0,
+      "bit_mismatches": 0,
+      "causality": 8,
+      "status": "PASS",
+      "max": {
+        "residual.post": 6.764120986435529e-06,
+        "attention.probabilities": 4.421897329742741e-06,
+        "logits": 1.6947320485627415e-05
+      },
+      "alarm_cases": 0
+    },
+    "boundary": {
+      "cases": 25,
+      "positions": 4342,
+      "checked_values": 104176840,
+      "failures": {
+        "boundary-511-0": [
+          "logits"
+        ]
+      },
+      "sum_error": 2.075694732539546e-06,
+      "max_tiny_log_gap": 1.3777698619331886,
+      "underflows": 2776676,
+      "rank_positions": 149922,
+      "winner_changes": 0,
+      "unresolved": 1,
+      "bit_mismatches": 0,
+      "causality": 21,
+      "status": "FAIL",
+      "max": {
+        "residual.post": 2.515311822226529e-05,
+        "attention.probabilities": 2.3322054294061534e-05,
+        "logits": 7.222482245339279e-05
+      },
+      "alarm_cases": 16
+    },
+    "confirmation": {
+      "cases": 32,
+      "positions": 5788,
+      "checked_values": 138892720,
+      "failures": {},
+      "sum_error": 3.7298233097615707e-06,
+      "max_tiny_log_gap": 1.3796627526632932,
+      "underflows": 1169705,
+      "rank_positions": 202991,
+      "winner_changes": 0,
+      "unresolved": 6,
+      "bit_mismatches": 0,
+      "causality": 28,
+      "status": "PASS",
+      "max": {
+        "residual.post": 2.240892803939687e-05,
+        "attention.probabilities": 3.336390733110761e-05,
+        "logits": 7.57756478488858e-05
+      },
+      "alarm_cases": 21
+    },
+    "replication": {
+      "cases": 32,
+      "positions": 5788,
+      "checked_values": 138892720,
+      "failures": {
+        "replication-511-1": [
+          "final.rms"
+        ]
+      },
+      "sum_error": 2.421275965058811e-06,
+      "max_tiny_log_gap": 1.3822781710510128,
+      "underflows": 1263642,
+      "rank_positions": 202187,
+      "winner_changes": 0,
+      "unresolved": 3,
+      "bit_mismatches": 0,
+      "causality": 28,
+      "status": "FAIL",
+      "max": {
+        "residual.post": 2.6499451316053246e-05,
+        "attention.probabilities": 2.0546401141352533e-05,
+        "logits": 5.3189304182410524e-05
+      },
+      "alarm_cases": 21
+    }
+  },
+  "all": {
+    "cases": 97,
+    "positions": 16075,
+    "checked_values": 383226860,
+    "failures": {
+      "boundary-511-0": [
+        "logits"
+      ],
+      "replication-511-1": [
+        "final.rms"
+      ]
+    },
+    "max": {
+      "embedding": 0.0,
+      "residual.pre": 2.6499451316053246e-05,
+      "attention.rms.output": 2.9400727211692512e-05,
+      "attention.q": 0.00014494252536323415,
+      "attention.k": 0.00010089192078410747,
+      "attention.v": 1.4926165490258825e-05,
+      "attention.q.rotated": 0.0001320888068718773,
+      "attention.k.rotated": 9.813945995773565e-05,
+      "attention.scores": 0.001223718498266635,
+      "attention.probabilities": 3.336390733110761e-05,
+      "attention.mix.before_O": 2.8845877438676837e-05,
+      "attention.output": 8.996483235934605e-06,
+      "residual.attention": 2.7477475235349047e-05,
+      "ffn.rms.input": 2.7477475235349047e-05,
+      "ffn.rms.output": 1.4467715719446161e-05,
+      "ffn.w1": 1.7184578289919372e-05,
+      "ffn.w3": 1.971693959162968e-05,
+      "ffn.product": 3.0404302731490418e-05,
+      "ffn.w2": 1.71889003834913e-05,
+      "residual.post": 2.6499451316053246e-05,
+      "final.rms": 3.9198895124936683e-05,
+      "logits": 7.57756478488858e-05
+    },
+    "breaches": {
+      "embedding": 0,
+      "residual.pre": 0,
+      "attention.rms.output": 0,
+      "attention.q": 6,
+      "attention.k": 0,
+      "attention.v": 0,
+      "attention.q.rotated": 99,
+      "attention.k.rotated": 38,
+      "attention.scores": 23740,
+      "attention.probabilities": 796,
+      "attention.mix.before_O": 1,
+      "attention.output": 0,
+      "residual.attention": 0,
+      "ffn.rms.input": 0,
+      "ffn.rms.output": 0,
+      "ffn.w1": 0,
+      "ffn.w3": 0,
+      "ffn.product": 0,
+      "ffn.w2": 0,
+      "residual.post": 0,
+      "final.rms": 1,
+      "logits": 1
+    },
+    "sum_error": 3.7298233097615707e-06,
+    "max_tiny_log_gap": 1.3822781710510128,
+    "underflows": 5210024,
+    "rank_positions": 558164,
+    "winner_changes": 0,
+    "unresolved": 10,
+    "bit_mismatches": 0,
+    "causality": 85,
+    "status": "FAIL",
+    "alarm_cases": 58,
+    "tiny_positive_reference": 78819054,
+    "reference_sum_error": 8.881784197001252e-16
+  },
+  "edits": {
+    "branches": 48,
+    "controls": 5,
+    "failures": {},
+    "alarms": {},
+    "max_logits": 2.106700529358463e-05,
+    "max_probability": 4.220974160529245e-06,
+    "status": "PASS"
+  },
+  "replay": {
+    "branches": 480,
+    "suffix_max": 4.263256414560601e-14,
+    "mix_max": 4.440892098500626e-16,
+    "last_max": 1.1546319456101628e-14,
+    "eligible": 384,
+    "detected": 384,
+    "min_eligible": 0.02085079712767879,
+    "final": 96,
+    "final_stale_max": 0.0,
+    "median_stale": 0.1720993197199716,
+    "max_stale": 3.1903876461868435,
+    "reversed": 480,
+    "interrupt_restore": 8,
+    "strict_bit_equal": 480,
+    "first_stale_at_write": 384,
+    "failures": [],
+    "status": "PASS"
+  },
+  "response": {
+    "strict": {
+      "baseline": 0.5549030303955078,
+      "local": -0.0762939453125,
+      "d52": -0.0008487701416015625,
+      "d53": 0.000202178955078125,
+      "full": 0.08267974853515625,
+      "first_positive": 0.53,
+      "replicated": true,
+      "binary": "2dab43208c1f8967b00ca99be3f9a986bfb8de6cbd03583a241658180a6d5cd6"
+    },
+    "FP64": {
+      "baseline": 0.5549009273541117,
+      "local": -0.11312484058834116,
+      "d52": -0.000846786364878227,
+      "d53": 0.0002051069593953514,
+      "full": 0.08268494305537288,
+      "first_positive": 0.53,
+      "replicated": true,
+      "binary": "NumPy FP64",
+      "sampled_bracket": [
+        0.5280768108088523,
+        0.5280768108181655
+      ]
+    },
+    "reverse": {
+      "baseline": 0.5548992156982422,
+      "local": -0.1239776611328125,
+      "d52": -0.000843048095703125,
+      "d53": 0.00020599365234375,
+      "full": 0.08269214630126953,
+      "first_positive": 0.53,
+      "replicated": true,
+      "binary": "a94c99ca9285f9c938640ff88148eba147f019c3ec9106f47f5ccad41aa88b0f"
+    }
+  },
+  "screen": {
+    "0.1": {
+      "cases": 320,
+      "wrong_sign": 2,
+      "wrong_sign_above_0.01": 0,
+      "median_abs_error": 0.00015395199978662788,
+      "rank_rho": 0.999011587027217,
+      "same_top": 7,
+      "top2_recall_count": 8,
+      "max_strict_effect_gap": 1.0774200493557373e-05
+    },
+    "0.5": {
+      "cases": 320,
+      "wrong_sign": 7,
+      "wrong_sign_above_0.01": 2,
+      "median_abs_error": 0.003856290443648547,
+      "rank_rho": 0.980330618463071,
+      "same_top": 4,
+      "top2_recall_count": 8,
+      "max_strict_effect_gap": 1.108650184633575e-05
+    },
+    "1.0": {
+      "cases": 320,
+      "wrong_sign": 13,
+      "wrong_sign_above_0.01": 11,
+      "median_abs_error": 0.016042398011778758,
+      "rank_rho": 0.9367214279436323,
+      "same_top": 4,
+      "top2_recall_count": 8,
+      "max_strict_effect_gap": 1.1042338730504753e-05
+    }
+  }
+}

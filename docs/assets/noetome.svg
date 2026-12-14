@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 218" width="960" height="218" role="img" aria-labelledby="title desc">
+  <title id="title">Noetome</title>
+  <desc id="desc">A single intervention splits a stream into two measured trajectories.</desc>
+  <rect width="960" height="218" rx="12" fill="#102e39"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#99d7c6">
+    <text x="49" y="46" font-size="12" letter-spacing="3.3">RECENSION RESEARCH</text>
+    <text x="44" y="132" font-family="Georgia, DejaVu Serif, serif" font-size="84" letter-spacing="-3.5" fill="#faf7ef">Noetome</text>
+    <text x="50" y="176" font-size="19" fill="#d2e5e3">An instrument for computational anatomy</text>
+  </g>
+  <g stroke="#86c3b9" stroke-width="1" opacity=".22" stroke-dasharray="2 5">
+    <path d="M512 34V184M590 34V184M668 34V184M746 34V184M824 34V184M902 34V184"/>
+  </g>
+  <g fill="none" stroke-width="2.6" stroke-linecap="round">
+    <path stroke="#90d7c6" d="M512 109C541 109 555 91 590 91S638 130 668 130S712 71 746 71S785 100 824 100S866 48 902 48"/>
+    <path stroke="#ff966f" d="M668 130C704 130 710 163 746 163S788 138 824 138S857 168 902 168"/>
+  </g>
+  <g fill="#90d7c6">
+    <circle cx="512" cy="109" r="5"/><circle cx="590" cy="91" r="5"/><circle cx="746" cy="71" r="5"/><circle cx="824" cy="100" r="5"/><circle cx="902" cy="48" r="5"/>
+  </g>
+  <g fill="#ff966f">
+    <circle cx="668" cy="130" r="12" fill="#102e39" stroke="#ff966f" stroke-width="2"/><circle cx="668" cy="130" r="5"/>
+    <circle cx="746" cy="163" r="5"/><circle cx="824" cy="138" r="5"/><circle cx="902" cy="168" r="5"/>
+  </g>
+</svg>

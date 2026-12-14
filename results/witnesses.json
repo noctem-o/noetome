@@ -1,0 +1,103 @@
+{
+  "reproduced": true,
+  "longdouble_bits": 64,
+  "witnesses": [
+    {
+      "fixture": "boundary-511-0",
+      "site": "logits",
+      "index": [
+        483,
+        310
+      ],
+      "upstream": 0.01898956298828125,
+      "fp64": 0.018938843307736486,
+      "error": 5.0719680544764056e-05,
+      "limit": 5.037877686615473e-05,
+      "excess": 3.4090367860932627e-07,
+      "extended": 0.018938843307785995,
+      "recorded_match": true,
+      "conflict": true
+    },
+    {
+      "fixture": "replication-511-1",
+      "site": "final.rms",
+      "index": [
+        405,
+        5
+      ],
+      "upstream": 0.23307114839553833,
+      "fp64": 0.23303776118929848,
+      "error": 3.338720623985436e-05,
+      "limit": 2.4660755223785972e-05,
+      "excess": 8.726451016068389e-06,
+      "extended": 0.23303776118926955,
+      "recorded_match": true,
+      "conflict": true
+    },
+    {
+      "fixture": "phase-control-10",
+      "site": "final.rms",
+      "index": [
+        305,
+        5
+      ],
+      "upstream": 0.2605450749397278,
+      "fp64": 0.26057387848024827,
+      "error": 2.8803540520483395e-05,
+      "limit": 2.521147756960497e-05,
+      "excess": 3.592062950878426e-06,
+      "extended": 0.260573878480218,
+      "recorded_match": true,
+      "conflict": true
+    },
+    {
+      "fixture": "phase-control-12",
+      "site": "final.rms",
+      "index": [
+        504,
+        5
+      ],
+      "upstream": -0.009090038947761059,
+      "fp64": -0.00911129644696372,
+      "error": 2.1257499202660332e-05,
+      "limit": 2.0182225928939275e-05,
+      "excess": 1.0752732737210576e-06,
+      "extended": -0.009111296446974382,
+      "recorded_match": true,
+      "conflict": true
+    },
+    {
+      "fixture": "phase-control-13",
+      "site": "attention.rms.output",
+      "index": [
+        421,
+        4,
+        35
+      ],
+      "upstream": 0.025547917932271957,
+      "fp64": 0.025570844897194953,
+      "error": 2.2926964922995174e-05,
+      "limit": 2.0511416897943902e-05,
+      "excess": 2.4155480250512726e-06,
+      "extended": 0.02557084489720429,
+      "recorded_match": true,
+      "conflict": true
+    },
+    {
+      "fixture": "phase-control-15",
+      "site": "final.rms",
+      "index": [
+        507,
+        5
+      ],
+      "upstream": -0.3492002487182617,
+      "fp64": -0.3491722356231583,
+      "error": 2.801309510341854e-05,
+      "limit": 2.6983444712463166e-05,
+      "excess": 1.029650390955373e-06,
+      "extended": -0.3491722356231577,
+      "recorded_match": true,
+      "conflict": true
+    }
+  ]
+}
