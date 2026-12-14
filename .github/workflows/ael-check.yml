@@ -1,0 +1,50 @@
+name: AEL Architecture Check (Informational)
+
+# Informational-only check for experimental NOETOME-AEL-001 evaluation.
+# Intentionally non-blocking (continue-on-error: true) until tool stability,
+# false-negative/false-positive rates, and maintenance costs are established.
+# A passing AEL check is NOT proof of numerical or scientific correctness.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ael-informational:
+    name: AEL structural check (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pinned @0xff-ai/ael@0.2.0
+        run: npm install -g @0xff-ai/ael@0.2.0
+
+      - name: Verify AEL version
+        run: ael --version
+
+      - name: Run offline AEL structural check
+        run: |
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
+            TARGET="$(git merge-base "origin/${GITHUB_BASE_REF}" HEAD)"
+            echo "Comparing against merge-base ${TARGET}"
+            ael --no-daemon check --yes --strict --depth --base "${TARGET}"
+            {
+              echo "## AEL Architectural Diff (Informational)"
+              echo ""
+              ael --no-daemon diff --base "${TARGET}" HEAD || true
+            } >> "${GITHUB_STEP_SUMMARY}"
+          else
+            ael --no-daemon check --strict --depth
+          fi
