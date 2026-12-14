@@ -70,8 +70,14 @@ def build_record(binary):
     from .model import decode
 
     record = decode(binary.with_name(binary.name + ".json").read_bytes())
-    if record["sha256"] != sha(binary.read_bytes()) or any(
-        sha(Path(path).read_bytes()) != expected for path, expected in record["inputs"].items()
+    command = record["command"]
+    if (
+        command.count("-o") != 1
+        or command[command.index("-o") + 1 :][:1] != [str(binary)]
+        or record["sha256"] != sha(binary.read_bytes())
+        or any(
+            sha(Path(path).read_bytes()) != expected for path, expected in record["inputs"].items()
+        )
     ):
         raise ValueError(f"stale build or receipt for {binary}, rebuild with make -B")
     return record

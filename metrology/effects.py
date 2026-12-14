@@ -49,8 +49,22 @@ def mp_effect(base_mp, edit_mp):
         return dict(
             delta=float(result["p200"]),
             decimal=str(result["p200"]),
+            decimal256=str(result["p256"]),
             convergence=float(abs(result["p200"] - result["p256"])),
         )
+
+
+def compare_logits(base, edited, before_mp, after_mp):
+    """Keep the difference of the MPFR high parts separate from the low correction."""
+    high = np.subtract(after_mp[0], before_mp[0], dtype=np.longdouble)
+    low = np.subtract(after_mp[1], before_mp[1], dtype=np.longdouble)
+    out = {}
+    for k in base:
+        effect = np.subtract(edited[k], base[k], dtype=np.float64)
+        d = (effect - high) - low
+        idx = np.unravel_index(abs(d).argmax(), d.shape)
+        out[k] = dict(index=list(map(int, idx)), signed=float(d[idx]), maximum=float(abs(d[idx])))
+    return out
 
 
 def estimate(base, edited, pair, deadband, base_mp=None, edit_mp=None):
@@ -66,6 +80,7 @@ def estimate(base, edited, pair, deadband, base_mp=None, edit_mp=None):
         e = estimates[key]["delta"] - ref
         err0 = estimates[key]["m0"] - estimates["fp64"]["m0"]
         err1 = estimates[key]["m1"] - estimates["fp64"]["m1"]
+        idx = np.unravel_index(abs(residual).argmax(), residual.shape)
         contrasts[key] = dict(
             E=e,
             absolute=abs(e),
@@ -73,12 +88,15 @@ def estimate(base, edited, pair, deadband, base_mp=None, edit_mp=None):
             edited_error=err1,
             relative=None if abs(ref) <= deadband["fp64"] else abs(e / ref),
             all_logits_abs=quantiles(residual),
-            max_index=list(map(int, np.unravel_index(abs(residual).argmax(), residual.shape))),
+            max_index=list(map(int, idx)),
+            signed_at_max=float(residual[idx]),
         )
     result = dict(pair=pair, estimates=estimates, contrasts=contrasts)
     if edit_mp is not None:
         mp = mp_effect(base_mp, edit_mp)
-        for k, r in estimates.items():
-            mp[k + "_minus_mp"] = float(Decimal.from_float(r["delta"]) - Decimal(mp["decimal"]))
+        with localcontext() as ctx:
+            ctx.prec = 96
+            for k, r in estimates.items():
+                mp[k + "_minus_mp"] = float(Decimal.from_float(r["delta"]) - Decimal(mp["decimal"]))
         result["mpfr"] = mp
     return result

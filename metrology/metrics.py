@@ -216,6 +216,8 @@ def mechanisms(strict, ref, weights):
     peak = probabilities.max(axis=-1)
     errors = np.max(np.abs(actual - probabilities), axis=-1)
     sharp = peak >= 0.9
+    small = (probabilities > 0) & (probabilities < 1e-7) & (actual > 0)
+    log_diff = np.log(actual[small].astype(np.float64)) - np.log(probabilities[small])
     observed = strict["logits"]
     discrepancy = observed - ref["logits"]
     t, i = map(int, np.unravel_index(abs(discrepancy).argmax(), discrepancy.shape))
@@ -238,6 +240,11 @@ def mechanisms(strict, ref, weights):
             for m in (~sharp, sharp)
         ],
         lost=int(np.count_nonzero((actual == 0) & (probabilities > 0))),
+        tiny_positive=dict(
+            n=log_diff.size,
+            max=float(np.max(abs(log_diff), initial=0)),
+            sse=float(log_diff @ log_diff),
+        ),
         dot=dict(
             index=[t, i],
             signed=float(discrepancy[t, i]),

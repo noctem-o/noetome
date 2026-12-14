@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import time
 import traceback
@@ -15,6 +16,7 @@ import numpy as np
 from experiments.replay import Session
 from metrology import edits, effects, fetch, metrics, oracle, plan, workload
 from noetome.engine import PROFILES, Engine
+from noetome.experiment import peak_kib
 from noetome.model import CHECKPOINT, sha
 from noetome.provenance import build_record, host, tasks
 from noetome.trace import numerical_digest
@@ -60,6 +62,7 @@ def identity(engines):
         if p.suffix in (".py", ".c", ".h", ".patch", ".mk", ".json") or p.name == "Makefile"
     }
     sources["Makefile"] = hash_file(Path("Makefile"))
+    sources["scripts/cpu"] = hash_file(Path("scripts/cpu"))
     libraries = {
         Path(line.split()[-1])
         for line in Path("/proc/self/maps").read_text().splitlines()
@@ -73,6 +76,16 @@ def identity(engines):
     for line in subprocess.check_output(["ldd", "build/oracle"], text=True).splitlines():
         if "libmpfr" in line or "libgmp" in line:
             libraries.add(Path(line.split("=>")[1].split()[0]))
+    system = host(None, None)
+    fp = {}
+    for k, e in engines.items():
+        entry = e.run([1])[1]["entry"]
+        fp[k] = dict(
+            rounding=entry["rounding"],
+            mxcsr_controls=entry["mxcsr"] & 0xFFC0,
+            ftz=entry["ftz"],
+            daz=entry["daz"],
+        )
     return dict(
         build=bins,
         sources=sources,
@@ -80,6 +93,12 @@ def identity(engines):
         weights={k: e.weights_hash for k, e in engines.items()},
         libraries={p.name: hash_file(p) for p in libraries},
         cpu_affinity=sorted(os.sched_getaffinity(0)),
+        host={k: system[k] for k in ("cpu", "os", "flags_first_cpu", "libc", "libm_sha256")},
+        fp=fp,
+        threads=system["threads"]["configured"],
+        torch_intraop=torch.get_num_threads(),
+        cuda_visible_devices=os.getenv("CUDA_VISIBLE_DEVICES"),
+        python_sha256=hash_file(Path(os.sys.executable)),
         sentencepiece=sentencepiece.__version__,
         torch=str(torch.__version__),
         numpy=np.__version__,
@@ -178,6 +197,22 @@ def edit_measure(engines, w, ids, branch, base):
     return arrays, status, checks
 
 
+def part(values, rows):
+    """Hash a slice at all sites, including the structural padding bytes."""
+    return numerical_digest({k: a[rows] for k, a in values.items()})
+
+
+def oracle_parent(raw, n, meta):
+    # Keep only readouts and comparisons. Every forward pass starts from scratch.
+    return dict(
+        readout=meta,
+        logits=(raw["mpfr/logits"], raw["low/logits"]),
+        before={p: part(raw, slice(None, p)) for p in (n // 2, n - 1)},
+        outside=part(raw, slice(n // 2 + 1, None)),
+        full=numerical_digest(raw),
+    )
+
+
 def analyze(path, engines, w, case, branch, base, pair, base_mp, initial_weights):
     ids = case["tokens"]
     n = len(ids)
@@ -210,6 +245,7 @@ def analyze(path, engines, w, case, branch, base, pair, base_mp, initial_weights
     rankings = {k: metrics.ranks(arrays[k]["logits"], arrays["r2"]["logits"]) for k in PROFILES}
     mechanisms = metrics.mechanisms(arrays["strict"], arrays["r2"], w) if ordinary else None
     mp = None
+    parent = None
     raw = {}
     if branch["oracle"]:
         high, low, gaps, mp = oracle.evaluate(ids, pair, branch["spec"])
@@ -220,11 +256,26 @@ def analyze(path, engines, w, case, branch, base, pair, base_mp, initial_weights
         for k, v in (("mpfr", high), ("low", low), ("gaps", gaps)):
             raw.update({k + "/" + name: x for name, x in v.items()})
             digests[k] = numerical_digest(v)
+        if ordinary and case["key"] in edits.PANEL:
+            parent = oracle_parent(raw, n, mp)
+        if not ordinary:
+            t = branch["spec"]["position"]
+            checks["mp_prefix"] = part(raw, slice(None, t)) == base_mp["before"][t]
+            checks["r2_prefix"] = part(arrays["r2"], slice(None, t)) == part(
+                base["r2"], slice(None, t)
+            )
+            if branch["key"] in ("add_zero", "unit"):
+                checks["mp_noop"] = numerical_digest(raw) == base_mp["full"]
+            if branch["key"] == "outside":
+                checks["mp_outside"] = part(raw, slice(t + 1, None)) == base_mp["outside"]
+                checks["mp_inside"] = not edits.bits(high["logits"][t], base_mp["logits"][0][t])
     logits = {k: a["logits"] for k, a in arrays.items()}
     effect = None
     if not ordinary:
-        effect = effects.estimate(
-            {k: a["logits"] for k, a in base.items()}, logits, pair, plan.DEADBAND, base_mp, mp
+        unedited = {k: a["logits"] for k, a in base.items()}
+        effect = effects.estimate(unedited, logits, pair, plan.DEADBAND, base_mp["readout"], mp)
+        effect["oracle_logits"] = effects.compare_logits(
+            unedited, logits, base_mp["logits"], (high["logits"], low["logits"])
         )
         if branch["spec"]["operation"] == "scale":
             realized = float(np.float32(branch["spec"]["factor"]))
@@ -253,11 +304,25 @@ def analyze(path, engines, w, case, branch, base, pair, base_mp, initial_weights
         gates["effect_r2"] = effect["contrasts"]["r2"]["absolute"] <= plan.EFFECT
         if mp:
             gates["effect_mp"] = abs(effect["mpfr"]["fp64_minus_mp"]) <= plan.EFFECT
+            gates["r2_effect_mp"] = abs(effect["mpfr"]["r2_minus_mp"]) <= plan.EFFECT
             gates["effect_convergence"] = effect["mpfr"]["convergence"] <= 4 * plan.CONVERGENCE
+            gates["logit_effects"] = (
+                max(
+                    effect["contrasts"]["r2"]["all_logits_abs"][-1],
+                    effect["oracle_logits"]["fp64"]["maximum"],
+                    effect["oracle_logits"]["r2"]["maximum"],
+                )
+                <= 2 * plan.LIMITS["logits"]
+            )
     full = bool(mp) or not all(gates.values())
     for k, a in arrays.items():
         raw.update({k + "/" + s: v for s, v in a.items() if full or s == "logits"})
-    np.savez(path / "raw.npz", **raw)
+    # Save the common prefix once. Rehydration checks all complete tensor digests.
+    # A failed comparison always gets a standalone record.
+    shared = 0 if ordinary or not all(gates.values()) else branch["spec"]["position"]
+    np.savez(
+        path / "raw.npz", **{k: a if k.endswith("/logits") else a[shared:] for k, a in raw.items()}
+    )
     record = dict(
         results=results,
         row_errors=row_errors,
@@ -273,10 +338,11 @@ def analyze(path, engines, w, case, branch, base, pair, base_mp, initial_weights
         tasks=[before, after],
         raw_sha256=hash_file(path / "raw.npz"),
         full=full,
+        shared_prefix=shared,
         load=os.getloadavg(),
         status="PASS" if all(gates.values()) else "FAIL",
     )
-    return record, arrays, pair, mp
+    return record, arrays, pair, parent
 
 
 def code_seal():
@@ -284,11 +350,7 @@ def code_seal():
     # subsequent commit so the sealed commit never has to contain its own hash.
     path = Path("docs/001C-PROTOCOL.md")
     rev = git("log", "-1", "--format=%H", "--", str(path))
-    if len(rev) != 40 or git(
-        "diff",
-        "--name-only",
-        rev,
-        "--",
+    scoped = [
         "Makefile",
         "src",
         "noetome",
@@ -298,6 +360,17 @@ def code_seal():
         "tests",
         "reference",
         str(path),
+    ]
+    if (
+        len(rev) != 40
+        or git(
+            "diff",
+            "--name-only",
+            rev,
+            "--",
+            *scoped,
+        )
+        or git("ls-files", "--others", "--exclude-standard", "--", *scoped)
     ):
         raise ValueError("unfrozen protocol or source drift")
     return dict(
@@ -310,20 +383,54 @@ def code_seal():
 
 def seal():
     engines, _ = engines_and_weights()
-    return dict(**code_seal(), identity=identity(engines))
+    ids = identity(engines)
+    if (
+        ids["cpu_affinity"] != [4]
+        or set(ids["threads"].values()) != {"1"}
+        or ids["torch_intraop"] != 1
+        or ids["cuda_visible_devices"] != ""
+        or any(
+            row["mxcsr_controls"] != 0x1F80 or row["rounding"] != 0 for row in ids["fp"].values()
+        )
+    ):
+        raise ValueError("unapproved numerical profile")
+    return dict(**code_seal(), identity=ids)
 
 
-def manifest(split, engines):
+def manifest(split, engines, replication=False):
     ids = identity(engines)
     anchor = None
+    expected = None
+    if replication and split != "confirmation":
+        raise ValueError("replication requires published confirmation")
     if split == "confirmation":
         anchor = code_seal()
         frozen = json.loads(Path("results/001c/seal.json").read_bytes())
-        if frozen != dict(**anchor, identity=ids):
+        if replication:
+            closed = json.loads(git("show", "HEAD:results/001c/confirmation/summary.json"))
+            if (
+                closed["anchor"] != anchor
+                or closed["replication"]
+                or frozen != dict(**anchor, identity=frozen["identity"])
+            ):
+                raise ValueError("replication needs the published original anchor")
+            expected = closed["inventory_sha256"]
+        elif frozen != dict(**anchor, identity=ids):
             raise ValueError("profile or artifact mismatch before generation")
+        if (
+            git("show", "HEAD:results/001c/seal.json")
+            != Path("results/001c/seal.json").read_text().strip()
+        ):
+            raise ValueError("uncommitted seal")
     cases, counts = plan.inventory(split)
+    inventory_sha256 = sha(encode(cases))
+    if replication and expected != inventory_sha256:
+        raise ValueError("generated inputs or branch schedule differ from the original")
     return dict(
-        format="noetome.panel.v1",
+        format="noetome.panel.v2",
+        trace="noetome.run.v2 numerical arrays in private NPZ, no persisted cache",
+        replication=replication,
+        inventory_sha256=inventory_sha256,
         commit=git("rev-parse", "HEAD"),
         split=split,
         seed=workload.SEEDS[split],
@@ -336,13 +443,13 @@ def manifest(split, engines):
     )
 
 
-def run(root, split):
+def run(root, split, replication=False):
     root.mkdir(exist_ok=False, parents=True)
     np.seterr(over="raise", invalid="raise", divide="raise", under="ignore")
     start = time.monotonic()
     engines, w = engines_and_weights()
     initial = check_weights(engines, w)
-    manifest_data = manifest(split, engines)
+    manifest_data = manifest(split, engines, replication)
     key = publish(root / "manifest.json", manifest_data)
     cases = manifest_data["cases"]
     inventory = {
@@ -361,8 +468,10 @@ def run(root, split):
             path.mkdir(parents=True)
             print(stamp(), label, end=" ", flush=True)
             try:
-                if time.monotonic() - start > 7200:
+                if time.monotonic() - start > 10800:
                     raise TimeoutError("panel time budget exceeded")
+                if peak_kib() > 6 * 1024**2 or shutil.disk_usage(root).free < 10 * 1024**3:
+                    raise MemoryError("resource stop, peak above 6 GiB or under 10 GiB free disk")
                 record, arrays, readout, mp = analyze(
                     path, engines, w, case, branch, base, pair, base_mp, initial
                 )
@@ -380,6 +489,7 @@ def run(root, split):
         complete=True,
         finished_utc=stamp(),
         elapsed=time.monotonic() - start,
+        process_peak_kib=peak_kib(),
         identity_stable=identity(engines) == manifest_data["identity"],
         manifest_stable=hash_file(root / "manifest.json") == key,
     )
@@ -397,5 +507,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("split", choices=workload.SEEDS)
     parser.add_argument("root", type=Path)
+    parser.add_argument(
+        "--replication",
+        action="store_true",
+        help="Reproduce published IDs on a separately recorded build/host. Ineligible for confirmation.",
+    )
     args = parser.parse_args()
-    raise SystemExit(run(args.root, args.split))
+    raise SystemExit(run(args.root, args.split, args.replication))

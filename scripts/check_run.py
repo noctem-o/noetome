@@ -19,6 +19,13 @@ def verify(directory):
         new = run_to(old["tokens"], old["request"], Path(folder) / "check", engine)
     if new.keys() != old.keys():
         raise ValueError("manifest fields")
+    # Timings, passive task samples and load can differ on a verification run.
+    # Require the numerical environment, even on a short insensitive request.
+    for key in ("cpu", "flags_first_cpu", "libc", "libm_sha256", "numpy", "python"):
+        if old["host"][key] != new["host"][key]:
+            raise ValueError(f"numerical environment differs at {key}")
+    if old["host"]["threads"]["executed"] is not None:
+        raise ValueError("executing thread count is unmeasured")
     for key in new:
         if key in {
             "started_utc",
@@ -37,6 +44,8 @@ def verify(directory):
             saved[k] != fresh[k] for k in ("ftz", "daz", "rounding")
         ):
             raise ValueError(f"FP control mismatch at {boundary}")
+    if old["execution"]["exit"]["exceptions"] != new["execution"]["exit"]["exceptions"]:
+        raise ValueError("FP exception mismatch")
     for key in ("order", "event_bytes"):
         if old["execution"][key] != new["execution"][key]:
             raise ValueError(f"event mismatch at {key}")

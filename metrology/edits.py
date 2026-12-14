@@ -80,6 +80,9 @@ def native(engine, ids, spec, base):
         changed = np.flatnonzero(np.any(a[MIX][:, layer] != base[MIX][:, layer], axis=(0, 2)))
         if any(h // 2 != idx[2] for h in changed):
             raise ArithmeticError("wrong group")
+        # The non-null V treatments are finite, appreciable and target both owners.
+        if not bits(x, y) and list(changed) != [2 * idx[2], 2 * idx[2] + 1]:
+            raise ArithmeticError("inactive V consumer")
     return a, info, spec
 
 
