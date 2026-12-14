@@ -1,0 +1,1473 @@
+{
+  "schema_version": "noetome.001d.audit.v1",
+  "assignment": "NOETOME-001D",
+  "auditor": "Gemini 4 Neon (Extra High reasoning)",
+  "audited_pr": {
+    "number": 4,
+    "url": "https://github.com/noctem-o/noetome/pull/4",
+    "branch": "noetome-001c",
+    "base_commit": "c627cfb4ab4a458e67d3d1e4f56df48edbc59a9c",
+    "protocol_freeze_commit": "bcdaf6c1f61f4e92c405066ea1f30c603ae14955",
+    "sealed_head_commit": "c08c22395f70d8cd21182ea5ea71f0f12f8efa5b",
+    "protocol_sha256": "b6fdbc2202a512778f432f892082b3cca050ddc095a9ad39a0aab4bd1f33d41f",
+    "seal_sha256": "bde342eb9fecafd78d350939b13c0de653c1f92f956fd7d322e3a952754637f9",
+    "sealed_sources_verified": "76/76",
+    "concurrent_open_prs": [
+      {
+        "number": 4,
+        "headRefName": "noetome-001c",
+        "headRefOid": "c08c22395f70d8cd21182ea5ea71f0f12f8efa5b"
+      },
+      {
+        "number": 3,
+        "headRefName": "noetome-ael-remediation-001",
+        "headRefOid": "aba419ba8dfd8606c956a0cb528f27f2552f3f71"
+      }
+    ]
+  },
+  "phase_a_preflight": {
+    "decision": "GO",
+    "chronology_001c_commands_audited": 178,
+    "premature_c1_activity": false,
+    "identity_diffs": 0,
+    "rebuilt_binaries_exact_match": true,
+    "observed_threads_after_load": 1,
+    "cpu_affinity": [
+      4
+    ],
+    "independent_challenges_a4_a5": {
+      "C1_independent_decimal100_oracle": true,
+      "C2_exact_weight_lifting": true,
+      "C3_fenv_and_mpfr_outward_rounding": true,
+      "C4_nearest_rank_percentile_audit": true,
+      "C5_boundaries_domains_ordering_hilo": true,
+      "C6_malformed_evidence_challenges": true,
+      "C7_A5_historical_v1_v2_compatibility": true
+    }
+  },
+  "phase_b_historical_and_calibration": {
+    "calibration_rehearsal": {
+      "unedited": 49,
+      "edited": 105,
+      "total_trajectories": 154,
+      "mpfr_rehearsal": 118,
+      "sites_covered": 22,
+      "strict_v1_exceedances_unedited": 354,
+      "strict_v1_failing_strings_unedited": 18,
+      "phase64_rms_improved_equal_worse": [
+        45,
+        1,
+        3
+      ],
+      "phase64_edited_breaches": [
+        [
+          "prefix-00-shuffle/v_replace",
+          1,
+          {
+            "candidate": -0.7415832877159119,
+            "index": [
+              448,
+              5
+            ],
+            "reference": -0.7415458347021943,
+            "reference_low": 0.0,
+            "signed": -3.7453013717603234e-05,
+            "site": "final.rms"
+          }
+        ]
+      ],
+      "calibration_12_triplets_ordering": {
+        "total_triplets": 12,
+        "shuffle_gt_story": 12,
+        "story_gt_uniform": 12,
+        "shuffle_gt_uniform": 12
+      },
+      "sign_recovery": {
+        "strict": {
+          "resolved_fp64": 76,
+          "complete_agrees": 46,
+          "complete_pass": false,
+          "joint_resolved": 46,
+          "joint_agrees": 46,
+          "joint_pass": true,
+          "coarse_n": 44,
+          "coarse_agrees": 44,
+          "coarse_pass": true,
+          "report_claims": {
+            "complete_signs": "FAIL",
+            "joint_signs": "PASS",
+            "coarse_signs": "PASS",
+            "empirical_ceiling": "PASS"
+          }
+        },
+        "phase64": {
+          "resolved_fp64": 76,
+          "complete_agrees": 46,
+          "complete_pass": false,
+          "joint_resolved": 46,
+          "joint_agrees": 46,
+          "joint_pass": true,
+          "coarse_n": 44,
+          "coarse_agrees": 44,
+          "coarse_pass": true,
+          "report_claims": {
+            "complete_signs": "FAIL",
+            "joint_signs": "PASS",
+            "coarse_signs": "PASS",
+            "empirical_ceiling": "PASS"
+          }
+        }
+      },
+      "recovered_fp64_mp_max": 2.3484822530125795e-12,
+      "recovered_r2_mp_max": 2.3814081112554876e-12,
+      "recovered_convergence_max": 7.908350008158077e-57
+    },
+    "witnesses_6_of_6_reproduced": true,
+    "suite_decisions": {
+      "pilots": "PASS",
+      "boundary": "FAIL",
+      "confirmation": "PASS",
+      "replication": "FAIL",
+      "edits": "PASS",
+      "replay": "PASS",
+      "repeat": "PASS",
+      "repeat-edits": "PASS",
+      "portable": "FAIL"
+    },
+    "pilot_independent_math_verified": {
+      "m0_r2": 0.5549009273541091,
+      "analytic_r2_slope": -0.11312484058980306,
+      "affine_effect": -0.12159115366352485,
+      "max_effect_gap": 1.60107058471293e-14,
+      "max_precision_change": 5.934869420322034e-59,
+      "cli_crash_bug": "TypeError: Object of type bool (np.bool_) is not JSON serializable at metrology/pilot.py:134"
+    }
+  },
+  "phase_c_single_prospective_confirmation": {
+    "seed": 260032200,
+    "inventory_sha256": "02374147709741f5faaa36b9eec53ccaf7f8b004c2046b80d4e67be654f6e27f",
+    "exclusions": {
+      "ineligible_or_full": 145
+    },
+    "cases": 162,
+    "trajectories": 267,
+    "mpfr_trajectories": 118,
+    "edits": 105,
+    "nonpassing": {},
+    "gate_counts": {
+      "controls": {
+        "PASS": 267
+      },
+      "convergence": {
+        "PASS": 118
+      },
+      "effect_convergence": {
+        "PASS": 105
+      },
+      "effect_mp": {
+        "PASS": 105
+      },
+      "effect_r2": {
+        "PASS": 105
+      },
+      "fp64_mp": {
+        "PASS": 118
+      },
+      "fp64_r2": {
+        "PASS": 267
+      },
+      "logit_effects": {
+        "PASS": 105
+      },
+      "probability": {
+        "PASS": 267
+      },
+      "r2_effect_mp": {
+        "PASS": 105
+      },
+      "r2_mp": {
+        "PASS": 118
+      }
+    },
+    "controls": {
+      "fp64_causal": 161,
+      "fp64_neutral": 162,
+      "fp64_order": 162,
+      "phase64_causal": 161,
+      "phase64_neutral": 162,
+      "phase64_order": 162,
+      "r1_identity": 162,
+      "r1_neutral": 162,
+      "strict_causal": 161,
+      "strict_neutral": 162,
+      "strict_order": 162,
+      "fp64_noop": 14,
+      "mp_noop": 14,
+      "mp_prefix": 105,
+      "phase64_noop": 14,
+      "r2_noop": 14,
+      "r2_prefix": 105,
+      "strict_noop": 14,
+      "checked_replay": 21,
+      "fp64_inside": 7,
+      "fp64_outside": 7,
+      "mp_inside": 7,
+      "mp_outside": 7,
+      "phase64_inside": 7,
+      "phase64_outside": 7,
+      "r2_inside": 7,
+      "r2_outside": 7,
+      "strict_inside": 7,
+      "strict_outside": 7
+    },
+    "mass_max": {
+      "strict": 3.772793000456076e-06,
+      "phase64": 3.562875822149536e-06,
+      "fp64": 5.551115123125783e-15,
+      "r2": 1.2212453270876722e-15,
+      "mpfr": 4.440892098500626e-16
+    },
+    "states_summary": {
+      "strict_r2": {
+        "trajectories": 267,
+        "entries": 2883531800,
+        "max": 0.0014171253200743195,
+        "over": 3009
+      },
+      "phase64_r2": {
+        "trajectories": 267,
+        "entries": 2883531800,
+        "max": 0.0007976950487602608,
+        "over": 5
+      },
+      "fp64_r2": {
+        "trajectories": 267,
+        "entries": 2883531800,
+        "max": 1.1937117960769683e-12,
+        "over": 0
+      },
+      "fp64_mp": {
+        "trajectories": 118,
+        "entries": 1109883700,
+        "max": 1.4211948829857857e-12,
+        "over": 0
+      },
+      "r2_mp": {
+        "trajectories": 118,
+        "entries": 1109883700,
+        "max": 1.243378005925157e-12,
+        "over": 0
+      },
+      "convergence": {
+        "trajectories": 118,
+        "entries": 1109883700,
+        "max": 9.352463415226795e-57,
+        "over": 0
+      }
+    },
+    "host": {
+      "affinity": [
+        4
+      ],
+      "configured": {
+        "BLIS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "process_task_samples": [
+        1
+      ],
+      "executed": null,
+      "load_1m": [
+        1.0166016,
+        1.2050781,
+        1.5244141
+      ],
+      "process_peak_kib": 2698572
+    },
+    "repeat": {
+      "manifest_sha256": "9ed268feac691e80037fadfff8d87bfc889e1df3bbdf87574f87a2da905b78b5",
+      "mismatches": [],
+      "pids": [
+        540273,
+        542784,
+        543281,
+        543768,
+        544202,
+        544636,
+        545056,
+        545560,
+        545921,
+        546285
+      ],
+      "status": "PASS",
+      "totals": {
+        "fp64": 267,
+        "phase64": 267,
+        "r1": 162,
+        "r2": 267,
+        "strict": 2670
+      }
+    }
+  },
+  "phase_d_interventions": {
+    "strict": {
+      "claims": {
+        "complete_signs": "FAIL",
+        "joint_signs": "PASS",
+        "coarse_signs": "PASS",
+        "empirical_ceiling": "PASS"
+      },
+      "jointly_resolved": 53,
+      "over_empirical_ceiling": 0,
+      "abs_E": [
+        1.5599966e-11,
+        3.1352796e-06,
+        1.6492671e-05
+      ],
+      "resolved_fp64": 70,
+      "agreement": {
+        "correct": 53,
+        "unresolved": 17
+      },
+      "coarse_n": 48,
+      "coarse": {
+        "correct": 48
+      },
+      "raw_opposite": 4,
+      "raw_zero": 2,
+      "by_type": {
+        "add_zero": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "half": [
+          9.7417118e-07,
+          6.2594952e-06,
+          1.2751257e-05
+        ],
+        "head_add": [
+          4.5288827e-07,
+          2.8642888e-06,
+          9.1220428e-06
+        ],
+        "minus_0": [
+          4.4834945e-06,
+          6.1501898e-06,
+          1.2275763e-05
+        ],
+        "minus_1": [
+          6.1654909e-08,
+          2.185328e-06,
+          6.6917024e-06
+        ],
+        "minus_2": [
+          1.5605295e-11,
+          9.1585406e-11,
+          8.7110585e-10
+        ],
+        "outside": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plus_0": [
+          2.1456619e-06,
+          4.6171416e-06,
+          9.0530487e-06
+        ],
+        "plus_1": [
+          2.7797939e-07,
+          1.8726813e-06,
+          6.659738e-06
+        ],
+        "plus_2": [
+          1.5599966e-11,
+          9.1610275e-11,
+          8.7112006e-10
+        ],
+        "pre_zero": [
+          2.0313019e-06,
+          5.2261477e-06,
+          1.6492671e-05
+        ],
+        "remove": [
+          4.6620732e-08,
+          2.5401925e-06,
+          6.2909779e-06
+        ],
+        "unit": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "v_add": [
+          1.2466416e-06,
+          2.6162547e-06,
+          6.0706195e-06
+        ],
+        "v_replace": [
+          1.3251054e-06,
+          4.6129672e-06,
+          9.9453318e-06
+        ]
+      }
+    },
+    "phase64": {
+      "claims": {
+        "complete_signs": "FAIL",
+        "joint_signs": "PASS",
+        "coarse_signs": "PASS",
+        "empirical_ceiling": "PASS"
+      },
+      "jointly_resolved": 53,
+      "over_empirical_ceiling": 0,
+      "abs_E": [
+        1.5599966e-11,
+        2.6890472e-06,
+        1.557962e-05
+      ],
+      "resolved_fp64": 70,
+      "agreement": {
+        "correct": 53,
+        "unresolved": 17
+      },
+      "coarse_n": 48,
+      "coarse": {
+        "correct": 48
+      },
+      "raw_opposite": 5,
+      "raw_zero": 1,
+      "by_type": {
+        "add_zero": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "half": [
+          1.6669101e-06,
+          4.7700018e-06,
+          1.0074192e-05
+        ],
+        "head_add": [
+          2.1119398e-07,
+          3.3999969e-06,
+          4.8041561e-06
+        ],
+        "minus_0": [
+          1.5539315e-07,
+          1.3818182e-06,
+          3.6712392e-06
+        ],
+        "minus_1": [
+          8.9201941e-07,
+          2.185328e-06,
+          5.8310929e-06
+        ],
+        "minus_2": [
+          1.5605295e-11,
+          9.1585406e-11,
+          8.7110585e-10
+        ],
+        "outside": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "plus_0": [
+          4.6413565e-08,
+          4.0530105e-06,
+          1.2246536e-05
+        ],
+        "plus_1": [
+          9.8834161e-07,
+          3.5367179e-06,
+          1.2381784e-05
+        ],
+        "plus_2": [
+          1.5599966e-11,
+          9.1610275e-11,
+          8.7112006e-10
+        ],
+        "pre_zero": [
+          3.3256954e-07,
+          2.8802942e-06,
+          1.4419416e-05
+        ],
+        "remove": [
+          9.4521363e-08,
+          2.8144022e-06,
+          1.557962e-05
+        ],
+        "unit": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "v_add": [
+          8.614198e-07,
+          4.4197979e-06,
+          8.9695608e-06
+        ],
+        "v_replace": [
+          5.4508563e-07,
+          1.6034196e-06,
+          7.6443913e-06
+        ]
+      }
+    },
+    "rank_changes": {
+      "strict": {
+        "changed_winner": 7,
+        "disagreement_with_native": 0,
+        "slots": 10952
+      },
+      "phase64": {
+        "changed_winner": 7,
+        "disagreement_with_native": 0,
+        "slots": 10951
+      },
+      "fp64": {
+        "changed_winner": 7,
+        "disagreement_with_native": 0,
+        "slots": 9741
+      },
+      "r2": {
+        "changed_winner": 7,
+        "disagreement_with_native": 0,
+        "slots": 9741
+      }
+    },
+    "max_mp_error": {
+      "fp64": 3.8644281046274283e-14,
+      "strict": 1.6492670915060098e-05,
+      "phase64": 1.5579619496225824e-05,
+      "r2": 5.451737799989242e-14
+    },
+    "max_mp_change": 4.884613951864608e-58,
+    "fp64_delta_h2m30_bug_audit": {
+      "boundary-31": {
+        "reported_fp64": [
+          0.0,
+          0.0
+        ],
+        "true_fp64": [
+          0.036347389,
+          2048.0
+        ],
+        "reported_r2": [
+          0.036346436,
+          -12288.0
+        ],
+        "reported_mpfr": [
+          0.03635129535759094,
+          -0.009762923014923965
+        ],
+        "recomputed_mpfr": [
+          0.03635129535759094,
+          -0.009762923014923965
+        ]
+      },
+      "medium-00-story": {
+        "reported_fp64": [
+          0.0,
+          0.0
+        ],
+        "true_fp64": [
+          0.29147816,
+          26624.0
+        ],
+        "reported_r2": [
+          0.2914772,
+          16384.0
+        ],
+        "reported_mpfr": [
+          0.2914824865465004,
+          0.05824905013644997
+        ],
+        "recomputed_mpfr": [
+          0.2914824865465004,
+          0.05824905013644997
+        ]
+      },
+      "prefix-00-shuffle": {
+        "reported_fp64": [
+          0.0,
+          0.0
+        ],
+        "true_fp64": [
+          -0.086949348,
+          22528.0
+        ],
+        "reported_r2": [
+          -0.086958885,
+          -34816.0
+        ],
+        "reported_mpfr": [
+          -0.0869586782993731,
+          0.20946596098398365
+        ],
+        "recomputed_mpfr": [
+          -0.0869586782993731,
+          0.20946596098398365
+        ]
+      },
+      "prefix-00-story": {
+        "reported_fp64": [
+          0.0,
+          0.0
+        ],
+        "true_fp64": [
+          -0.016753197,
+          6144.0
+        ],
+        "reported_r2": [
+          -0.016750336,
+          28672.0
+        ],
+        "reported_mpfr": [
+          -0.016758553335347596,
+          0.00436535011331327
+        ],
+        "recomputed_mpfr": [
+          -0.016758553335347596,
+          0.00436535011331327
+        ]
+      },
+      "prefix-00-uniform": {
+        "reported_fp64": [
+          0.0,
+          0.0
+        ],
+        "true_fp64": [
+          0.93535042,
+          16384.0
+        ],
+        "reported_r2": [
+          0.93534565,
+          10240.0
+        ],
+        "reported_mpfr": [
+          0.9353501132403066,
+          -0.09679252330489033
+        ],
+        "recomputed_mpfr": [
+          0.9353501132403066,
+          -0.09679252330489033
+        ]
+      },
+      "sensitive-0": {
+        "reported_fp64": [
+          0.0,
+          0.0
+        ],
+        "true_fp64": [
+          0.88564873,
+          -4096.0
+        ],
+        "reported_r2": [
+          0.88565063,
+          -4096.0
+        ],
+        "reported_mpfr": [
+          0.8856559909289988,
+          0.07926147265692926
+        ],
+        "recomputed_mpfr": [
+          0.8856559909289988,
+          0.07926147265692926
+        ]
+      },
+      "short-00-story": {
+        "reported_fp64": [
+          0.0,
+          0.0
+        ],
+        "true_fp64": [
+          -0.098352432,
+          -28672.0
+        ],
+        "reported_r2": [
+          -0.098350525,
+          -24576.0
+        ],
+        "reported_mpfr": [
+          -0.09835331267902545,
+          -0.025014643903061302
+        ],
+        "recomputed_mpfr": [
+          -0.09835331267902545,
+          -0.025014643903061302
+        ]
+      }
+    }
+  },
+  "phase_e_distributional_and_mechanisms": {
+    "groups_all": {
+      "n": 162,
+      "strict_over": 1511,
+      "strict_strings": 90,
+      "phase_over": 5,
+      "phase_strings": 4,
+      "lower": 158,
+      "equal": 1,
+      "higher": 3,
+      "strict_rms": [
+        1.7995269e-06,
+        4.7911479e-06,
+        8.138243e-06
+      ],
+      "phase_rms": [
+        1.7962424e-06,
+        3.3069021e-06,
+        4.5041577e-06
+      ],
+      "strict_max": 0.00024689436843816637,
+      "phase_max": 7.046552914857784e-05
+    },
+    "phase_v1_events": [
+      {
+        "branch": "long-04-shuffle/base",
+        "unedited": true,
+        "site": "final.rms",
+        "over": 1,
+        "index": [
+          421,
+          5
+        ],
+        "signed": -3.5328923293720393e-05,
+        "abs": 3.5328923293720393e-05,
+        "v1_limit": 5.9579919909266064e-05,
+        "v1_excess": -2.425099661554567e-05,
+        "candidate": -1.9790313243865967,
+        "reference": -1.978995995463303
+      },
+      {
+        "branch": "prefix-13-shuffle/base",
+        "unedited": true,
+        "site": "final.rms",
+        "over": 1,
+        "index": [
+          491,
+          5
+        ],
+        "signed": -2.461176399926046e-05,
+        "abs": 2.461176399926046e-05,
+        "v1_limit": 3.766774763689132e-05,
+        "v1_excess": -1.3055983637630856e-05,
+        "candidate": 0.8833627700805664,
+        "reference": 0.8833873818445657
+      },
+      {
+        "branch": "prefix-22-shuffle/base",
+        "unedited": true,
+        "site": "attention.rms.output",
+        "over": 1,
+        "index": [
+          471,
+          3,
+          5
+        ],
+        "signed": 2.473239680471362e-05,
+        "abs": 2.473239680471362e-05,
+        "v1_limit": 2.1395419169382324e-05,
+        "v1_excess": 3.3369776353312948e-06,
+        "candidate": -0.0697462260723114,
+        "reference": -0.06977095846911611
+      },
+      {
+        "branch": "prefix-22-shuffle/base",
+        "unedited": true,
+        "site": "final.rms",
+        "over": 1,
+        "index": [
+          471,
+          5
+        ],
+        "signed": 5.609851670873578e-05,
+        "abs": 5.609851670873578e-05,
+        "v1_limit": 3.2800539942898875e-05,
+        "v1_excess": 2.3297976765836905e-05,
+        "candidate": -0.6399708986282349,
+        "reference": -0.6400269971449436
+      },
+      {
+        "branch": "sensitive-5/base",
+        "unedited": true,
+        "site": "final.rms",
+        "over": 1,
+        "index": [
+          445,
+          5
+        ],
+        "signed": -3.553284863436201e-05,
+        "abs": 3.553284863436201e-05,
+        "v1_limit": 2.4158675501016818e-05,
+        "v1_excess": 1.1374173133345195e-05,
+        "candidate": -0.2079693078994751,
+        "reference": -0.20793377505084074
+      }
+    ],
+    "phase64_worse_or_equal_unedited": [
+      {
+        "case": "short-02-story",
+        "length": 189,
+        "strict_rms": 3.485085035341599e-06,
+        "phase_rms": 3.5495157486167006e-06,
+        "diff": 6.443071327510158e-08
+      },
+      {
+        "case": "short-03-uniform",
+        "length": 200,
+        "strict_rms": 2.635648047903067e-06,
+        "phase_rms": 2.6862848358933717e-06,
+        "diff": 5.063678799030489e-08
+      },
+      {
+        "case": "boundary-1",
+        "length": 1,
+        "strict_rms": 2.4555757018849445e-06,
+        "phase_rms": 2.4555757018849445e-06,
+        "diff": 0.0
+      },
+      {
+        "case": "boundary-127",
+        "length": 127,
+        "strict_rms": 2.189644353817678e-06,
+        "phase_rms": 2.2237638045990617e-06,
+        "diff": 3.411945078138351e-08
+      }
+    ],
+    "paired_all": {
+      "story_minus_shuffle": {
+        "n": 48,
+        "up": 0,
+        "down": 48,
+        "flat": 0,
+        "median": -1.2203816e-06,
+        "interval": [
+          -1.4337739e-06,
+          -1.1049332e-06
+        ],
+        "outcome": "lower"
+      },
+      "story_minus_uniform": {
+        "n": 48,
+        "up": 48,
+        "down": 0,
+        "flat": 0,
+        "median": 1.4303395e-06,
+        "interval": [
+          1.1988486e-06,
+          1.5946655e-06
+        ],
+        "outcome": "higher"
+      },
+      "shuffle_minus_uniform": {
+        "n": 48,
+        "up": 48,
+        "down": 0,
+        "flat": 0,
+        "median": 2.7996775e-06,
+        "interval": [
+          2.6601268e-06,
+          2.9345431e-06
+        ],
+        "outcome": "higher"
+      },
+      "story_phase_minus_strict": {
+        "n": 48,
+        "up": 1,
+        "down": 47,
+        "flat": 0,
+        "median": -1.8066472e-06,
+        "interval": [
+          -1.9712512e-06,
+          -1.7075163e-06
+        ],
+        "outcome": "lower"
+      },
+      "shuffle_phase_minus_strict": {
+        "n": 48,
+        "up": 0,
+        "down": 48,
+        "flat": 0,
+        "median": -2.6388381e-06,
+        "interval": [
+          -2.7770817e-06,
+          -2.5355292e-06
+        ],
+        "outcome": "lower"
+      },
+      "uniform_phase_minus_strict": {
+        "n": 48,
+        "up": 1,
+        "down": 47,
+        "flat": 0,
+        "median": -6.5493152e-07,
+        "interval": [
+          -7.2541143e-07,
+          -5.8316711e-07
+        ],
+        "outcome": "lower"
+      }
+    },
+    "paired_prefix": {
+      "story_minus_shuffle": {
+        "n": 32,
+        "up": 0,
+        "down": 32,
+        "flat": 0,
+        "median": -1.3481821e-06,
+        "interval": [
+          -1.6053137e-06,
+          -1.1178641e-06
+        ],
+        "outcome": "lower"
+      },
+      "story_minus_uniform": {
+        "n": 32,
+        "up": 32,
+        "down": 0,
+        "flat": 0,
+        "median": 1.506914e-06,
+        "interval": [
+          1.3864026e-06,
+          1.7932712e-06
+        ],
+        "outcome": "higher"
+      },
+      "shuffle_minus_uniform": {
+        "n": 32,
+        "up": 32,
+        "down": 0,
+        "flat": 0,
+        "median": 2.9059038e-06,
+        "interval": [
+          2.732379e-06,
+          3.0176865e-06
+        ],
+        "outcome": "higher"
+      },
+      "story_phase_minus_strict": {
+        "n": 32,
+        "up": 0,
+        "down": 32,
+        "flat": 0,
+        "median": -1.9927047e-06,
+        "interval": [
+          -2.0952888e-06,
+          -1.867724e-06
+        ],
+        "outcome": "lower"
+      },
+      "shuffle_phase_minus_strict": {
+        "n": 32,
+        "up": 0,
+        "down": 32,
+        "flat": 0,
+        "median": -2.8094884e-06,
+        "interval": [
+          -2.9209548e-06,
+          -2.6682537e-06
+        ],
+        "outcome": "lower"
+      },
+      "uniform_phase_minus_strict": {
+        "n": 32,
+        "up": 0,
+        "down": 32,
+        "flat": 0,
+        "median": -7.2864563e-07,
+        "interval": [
+          -7.7856242e-07,
+          -6.7025926e-07
+        ],
+        "outcome": "lower"
+      }
+    },
+    "paired_complete": {
+      "story_minus_shuffle": {
+        "n": 16,
+        "up": 0,
+        "down": 16,
+        "flat": 0,
+        "median": -1.1330297e-06,
+        "interval": [
+          -1.2765139e-06,
+          -9.554502e-07
+        ],
+        "outcome": "lower"
+      },
+      "story_minus_uniform": {
+        "n": 16,
+        "up": 16,
+        "down": 0,
+        "flat": 0,
+        "median": 1.0278333e-06,
+        "interval": [
+          8.4950205e-07,
+          1.3414401e-06
+        ],
+        "outcome": "higher"
+      },
+      "shuffle_minus_uniform": {
+        "n": 16,
+        "up": 16,
+        "down": 0,
+        "flat": 0,
+        "median": 2.1029894e-06,
+        "interval": [
+          1.7489342e-06,
+          2.547804e-06
+        ],
+        "outcome": "higher"
+      },
+      "story_phase_minus_strict": {
+        "n": 16,
+        "up": 1,
+        "down": 15,
+        "flat": 0,
+        "median": -8.642587e-07,
+        "interval": [
+          -1.1509915e-06,
+          -4.5550646e-07
+        ],
+        "outcome": "lower"
+      },
+      "shuffle_phase_minus_strict": {
+        "n": 16,
+        "up": 0,
+        "down": 16,
+        "flat": 0,
+        "median": -1.316232e-06,
+        "interval": [
+          -1.6104352e-06,
+          -9.373735e-07
+        ],
+        "outcome": "lower"
+      },
+      "uniform_phase_minus_strict": {
+        "n": 16,
+        "up": 1,
+        "down": 15,
+        "flat": 0,
+        "median": -3.2058011e-07,
+        "interval": [
+          -3.7102942e-07,
+          -2.2021028e-07
+        ],
+        "outcome": "lower"
+      }
+    },
+    "mechanisms": {
+      "gain_pearson_input": 0.0080607776,
+      "gain_pearson_output": 0.90749439,
+      "peak_gain": 5,
+      "peak_output": 5,
+      "rms_parts": {
+        "input": 2.5837219e-06,
+        "scale": 6.1410834e-07,
+        "local": 1.6612437e-07
+      },
+      "closure": 4.081877183806891e-15,
+      "lost_probabilities": 11658618,
+      "tiny_positive_log_error": {
+        "count": 373974335,
+        "max": 1.3827141726249579,
+        "rms": 0.018938899
+      },
+      "attention": [
+        [
+          2495659,
+          1.267816e-06
+        ],
+        [
+          366941,
+          4.9862179e-07
+        ]
+      ],
+      "peak_dot_condition": [
+        1.1700763,
+        4.8180631,
+        354.03776
+      ],
+      "peak_local_abs": [
+        1.5569619e-09,
+        3.7858318e-07,
+        7.5054382e-06
+      ],
+      "peak_propagated_abs": [
+        2.0228121e-06,
+        6.0804969e-05,
+        0.00024663194
+      ]
+    },
+    "phase_substitution_medians": {
+      "boundary": {
+        "conditional_rms": 3.364602656213241e-07,
+        "observed_rms": 2.120052237663212e-06,
+        "phase64_matched": 2.4597182400117293e-06,
+        "phase64_phase_alone": 1.8456431778628594e-07,
+        "residual_rms": 2.0634724491926366e-06,
+        "strict_matched": 2.4730307341631544e-06,
+        "strict_phase_alone": 3.750438780576922e-07
+      },
+      "pattern": {
+        "conditional_rms": 3.154087024899471e-07,
+        "observed_rms": 1.7860564655885774e-06,
+        "phase64_matched": 1.8998634603806765e-06,
+        "phase64_phase_alone": 8.256737020372703e-08,
+        "residual_rms": 1.7313978680148527e-06,
+        "strict_matched": 1.884166440464741e-06,
+        "strict_phase_alone": 3.099829487458192e-07
+      },
+      "sensitive": {
+        "conditional_rms": 6.213536570530683e-06,
+        "observed_rms": 8.000769580151786e-06,
+        "phase64_matched": 4.117114331467963e-06,
+        "phase64_phase_alone": 9.62625704271793e-07,
+        "residual_rms": 4.983350940227072e-06,
+        "strict_matched": 4.1817287327808565e-06,
+        "strict_phase_alone": 6.1706880412539805e-06
+      },
+      "shuffle": {
+        "conditional_rms": 5.299297957899595e-06,
+        "observed_rms": 6.7911161256982415e-06,
+        "phase64_matched": 3.7122102713811397e-06,
+        "phase64_phase_alone": 7.898661325488182e-07,
+        "residual_rms": 4.316350243246305e-06,
+        "strict_matched": 3.6602568087069552e-06,
+        "strict_phase_alone": 5.2742709110244594e-06
+      },
+      "story": {
+        "conditional_rms": 4.022815615913425e-06,
+        "observed_rms": 5.495104445367623e-06,
+        "phase64_matched": 3.2378386242750016e-06,
+        "phase64_phase_alone": 6.151534071911666e-07,
+        "residual_rms": 3.729931699091451e-06,
+        "strict_matched": 3.1926922453644873e-06,
+        "strict_phase_alone": 3.968860634152908e-06
+      },
+      "uniform": {
+        "conditional_rms": 2.116002992755154e-06,
+        "observed_rms": 3.4772595177845653e-06,
+        "phase64_matched": 2.824124498911003e-06,
+        "phase64_phase_alone": 3.573143762311746e-07,
+        "residual_rms": 2.8154716067761055e-06,
+        "strict_matched": 2.808300880777188e-06,
+        "strict_phase_alone": 2.1063185948403117e-06
+      }
+    },
+    "prefix_curve": {
+      "shuffle": [
+        [
+          1,
+          2.0238342595529595e-06,
+          2.0238342595529595e-06
+        ],
+        [
+          2,
+          2.6374959030182042e-06,
+          2.53172777483106e-06
+        ],
+        [
+          8,
+          3.880654917748479e-06,
+          3.909986374024185e-06
+        ],
+        [
+          31,
+          3.965496905697414e-06,
+          3.8622087109484835e-06
+        ],
+        [
+          127,
+          3.936004566765673e-06,
+          3.747943493861534e-06
+        ],
+        [
+          255,
+          4.4033025829673846e-06,
+          3.6164971290050382e-06
+        ],
+        [
+          511,
+          6.555051975322302e-06,
+          3.7569107905445075e-06
+        ],
+        [
+          512,
+          6.5562140387379015e-06,
+          3.7596112994097234e-06
+        ]
+      ],
+      "story": [
+        [
+          1,
+          2.0238342595529595e-06,
+          2.0238342595529595e-06
+        ],
+        [
+          2,
+          1.983889804306523e-06,
+          2.294892832312353e-06
+        ],
+        [
+          8,
+          3.5196672438116962e-06,
+          3.398606926077932e-06
+        ],
+        [
+          31,
+          3.336670562203202e-06,
+          3.4719486109901863e-06
+        ],
+        [
+          127,
+          3.3041965903520165e-06,
+          3.2542047475488584e-06
+        ],
+        [
+          255,
+          3.659158642265014e-06,
+          3.195279085227071e-06
+        ],
+        [
+          511,
+          5.218262231806899e-06,
+          3.2753303680087937e-06
+        ],
+        [
+          512,
+          5.23856909588726e-06,
+          3.2742527064090397e-06
+        ]
+      ],
+      "uniform": [
+        [
+          1,
+          2.0238342595529595e-06,
+          2.0238342595529595e-06
+        ],
+        [
+          2,
+          2.2857206455640395e-06,
+          2.234236429464902e-06
+        ],
+        [
+          8,
+          2.7990143534209166e-06,
+          2.742198270262135e-06
+        ],
+        [
+          31,
+          2.7055520181104605e-06,
+          2.7648066260445864e-06
+        ],
+        [
+          127,
+          2.671479964048032e-06,
+          2.604895347856858e-06
+        ],
+        [
+          255,
+          2.882014851386139e-06,
+          2.656772419339118e-06
+        ],
+        [
+          511,
+          3.6721488502086762e-06,
+          2.9120826524967626e-06
+        ],
+        [
+          512,
+          3.6733373081961507e-06,
+          2.9107817695950597e-06
+        ]
+      ]
+    }
+  },
+  "phase_f_independent_reconciliation": {
+    "total_saved_entries_per_profile_npz": 473515492,
+    "recheck_verified_causal_entries_per_profile": 1144343860,
+    "total_all_entries_per_profile_square": 4960486600,
+    "raw_maxes_from_disk": {
+      "fp64_r2_logits": [
+        1.2456702336294256e-13,
+        "prefix-29-shuffle/base"
+      ],
+      "fp64_r2_all": [
+        8.810729923425242e-13,
+        "prefix-00-uniform/plus_1/attention.scores"
+      ],
+      "fp64_mp_all": [
+        1.4211948829857857e-12,
+        "boundary-511/base/attention.scores"
+      ],
+      "r2_mp_all": [
+        1.243378005925157e-12,
+        "sensitive-0/v_replace/attention.scores"
+      ],
+      "convergence_all": [
+        9.352463415226795e-57,
+        "boundary-512/base/attention.scores"
+      ]
+    },
+    "prob_causal_bad": 0,
+    "prob_nonfinite_or_neg": 0,
+    "boot_all_match": true,
+    "malformed_extra": {
+      "mini_rc": 1,
+      "mini_base_full_flag": false,
+      "duplicate_branch_caught": "ValueError: inconsistent measurement at inventory",
+      "tamper_nonlogit_full_false_caught_by_recheck": false,
+      "tamper_nonlogit_recheck_nonpassing": {
+        "toy/unit": "BLOCKED"
+      },
+      "blocked_branch_verify_nonpassing": {
+        "toy/base": "BLOCKED",
+        "toy/unit": "BLOCKED"
+      },
+      "recheck_cli_exit_on_nonpassing_blocked_branch": 0
+    }
+  },
+  "ael_readonly_status_at_c08c2239": {
+    "entities": 78,
+    "diagnostics_count": 37
+  },
+  "phase_g_dyn001_implications": {
+    "currently_qualified": [
+      "Exact binary32->binary64 weight widening across 260,032 scalars",
+      "Pointwise arithmetic verification against MPFR200/256 with outward-rounded bounds",
+      "Single-step causal prefix isolation and finite-difference collapse detection"
+    ],
+    "required_before_dyn001": [
+      "Analytic JVPs / continuous adjoints validated against precision-convergent refined finite differences",
+      "Orthogonal (precision p, step size dt) refinement sweeps",
+      "Pre-dispatch realized perturbation checks flagging binary32 dose collapse",
+      "Step Jacobian conditioning and finite-time perturbation growth monitors distinct from attractor collapse",
+      "Deterministic trajectory checkpoints with solver step counts and MPFR cross-checks"
+    ],
+    "references": [
+      "Higham, N. J. (1993), 'The Accuracy of Floating Point Summation', SIAM J. Sci. Comput. 14(4):783-799, doi:10.1137/0914050",
+      "GNU MPFR Documentation, https://www.mpfr.org/mpfr-current/mpfr.html"
+    ]
+  },
+  "findings": [
+    {
+      "id": "001D-F01",
+      "severity": "P2",
+      "title": "Dictionary key collision in report.py overwrites true FP64 delta at h=2^-30 with 0.0",
+      "location": [
+        "metrology/report.py#L104",
+        "metrology/report.py#L120-L121",
+        "metrology/run.py#L288-L294",
+        "metrology/report.py#L394-L396"
+      ],
+      "reproduction": "python -m metrology.report c1_confirmation c1_report c1_recheck.json",
+      "expected": "effects.csv fp64_delta and summary.json responses.differences[*][2].fp64 should report estimates['fp64']['delta'] (~\u00b11.56e-11..\u00b18.71e-10) and non-zero FP64 first finite differences matching R2/MPFR to ~1e-5.",
+      "observed": "row.update(q['realized']) overwrites row['fp64_delta'] with realized['fp64_delta'] (0.0 whenever float32(factor)==1.0), corrupting all 14 plus_2/minus_2 rows in effects.csv and all 7 responses.differences[*][2].fp64 entries to [0.0, 0.0] in C1 and Astra's prior calibration/rehearsal reports.",
+      "impact": "Misrepresents native FP64 as suffering the same h=2^-30 finite-difference first-derivative zero collapse as binary32; per-branch C1 pass/fail gates and record.json values are unaffected.",
+      "confidence": "HIGH (14/14 rows verified in f1_independent_reconciliation.json)",
+      "alternative_explanation": "Realized binary32 dose effect was intentionally recorded under q['realized']['fp64_delta'] without prefixing realized_ during row construction.",
+      "discriminating_test": "Inspect record.json effect.estimates.fp64.delta vs effects.csv fp64_delta for prefix-00-story/plus_2."
+    },
+    {
+      "id": "001D-F02",
+      "severity": "P2",
+      "title": "metrology.pilot CLI crashes with TypeError serializing numpy.bool_ to pilot.json",
+      "location": [
+        "metrology/pilot.py#L120",
+        "metrology/pilot.py#L134"
+      ],
+      "reproduction": "NOETOME_CPU=4 scripts/cpu env PYTHONPATH=.:deps python -m metrology.pilot scratch/hist_pilot",
+      "expected": "Standalone metrology.pilot completes and writes pilot.csv, mpfr.json, and pilot.json with exit code 0.",
+      "observed": "Writes pilot.csv (116 grid rows) and mpfr.json, then crashes at line 134 with TypeError: Object of type bool is not JSON serializable (positive_baseline=m0 > 0 is numpy.bool_).",
+      "impact": "Blocks frozen Phase D2 standalone CLI command python -m metrology.pilot; does not affect metrology.run, metrology.recheck, C1 confirmation, or scripts/suite.py (which invokes experiments/pilots.py).",
+      "confidence": "HIGH (observed directly in evidence/b2_pilot.log; underlying CSV/MPFR math verified independently in evidence/b2_pilot_independent.json)",
+      "alternative_explanation": "Standard json.dumps handles Python bool cleanly, and tests/test_profiles.py / metrology/test_lab.py did not invoke metrology.pilot end-to-end.",
+      "discriminating_test": "Run python -m metrology.pilot on a fresh output directory; compare m0 > 0 type vs Python bool(m0 > 0)."
+    },
+    {
+      "id": "001D-F03",
+      "severity": "P3",
+      "title": "Non-oracle passing raw archives omit 21 non-logit sites and recheck CLI exits 0 on nonpassing runs",
+      "location": [
+        "metrology/run.py#L317-L325",
+        "metrology/recheck.py#L418-L474"
+      ],
+      "reproduction": "Tamper record['results']['fp64_r2']['sites']['attention.scores']['max']=999.0 on a full=False branch (evidence/f2_malformed_extra.json); run python -m metrology.recheck on BLOCKED run.",
+      "expected": "Disk verifier alone either validates all reported sites from archived arrays or documents that non-logit sites on full=False branches depend on fresh repeat.py re-execution; CLI exits non-zero when nonpassing is non-empty.",
+      "observed": "149/267 C1 branches have full=False (473,515,492 saved elements/profile vs 2,883,531,800 full valid entries); recheck.verify() accepts tampered non-logit stats on full=False and CLI exits 0 even with BLOCKED branches (mitigated by report.py withholding aggregates and repeat.py --sample 0 recomputing all 267 branches x 22 sites).",
+      "impact": "Disk-only recheck without repeat --sample 0 cannot audit non-logit counts on non-oracle unedited branches, and scripting against recheck CLI returncode alone misses BLOCKED/FAIL unless JSON nonpassing is checked.",
+      "confidence": "HIGH (verified experimentally in evidence/f2_malformed_extra.json)",
+      "alternative_explanation": "full=False was an intentional disk-space trade-off paired with mandatory repeat.py --sample 0 full recomputation.",
+      "discriminating_test": "Compare disk raw.npz keys for full=False vs repeat.py --sample 0 checking all 22 sites across all 267 branches."
+    },
+    {
+      "id": "001D-F04",
+      "severity": "P3",
+      "title": "Affine-tolerance worst coordinate tracks max absolute error rather than max positive excess",
+      "location": [
+        "metrology/metrics.py#L121-L133",
+        "metrology/metrics.py#L145"
+      ],
+      "reproduction": "Inspect results.phase64_r2.sites['final.rms'] in c1_confirmation/long-04-shuffle/base/record.json and prefix-13-shuffle/base/record.json.",
+      "expected": "When an affine rule 2e-5 + 2e-5*|ref| fails (over >= 1), diagnostic coordinate summaries should unambiguously identify the breaching coordinate separately from max absolute error.",
+      "observed": "On long-04-shuffle/base and prefix-13-shuffle/base, sites['final.rms']['worst'] points to [421,5] and [491,5] where |signed| <= limit, while the actual exceedance (first.mandatory) occurred at [421,50] (+2.927e-5 > 2.488e-5) and [259,31] (+2.424e-5 > 2.279e-5).",
+      "impact": "Reporting or post-hoc readers inspecting worst instead of first.mandatory can misidentify which coordinate caused a Protocol v1 exceedance; over counts remain exact.",
+      "confidence": "HIGH (verified directly on C1 raw records in f1_independent_reconciliation.json)",
+      "alternative_explanation": "worst strictly reports argmax(|delta|) as documented in metrics.py, while first.mandatory reports first threshold breach in execution order.",
+      "discriminating_test": "Compare worst vs first.mandatory on long-04-shuffle/base final.rms."
+    },
+    {
+      "id": "001D-F05",
+      "severity": "P3",
+      "title": "AEL specification is stale against 001C additions and PyTorch wheel passively maps CUDA libraries",
+      "location": [
+        ".ael/",
+        "src/core.c#L106-L115",
+        "results/001c/seal.json"
+      ],
+      "reproduction": "ael --no-daemon --root detached check --json",
+      "expected": "Either AEL is excluded from PR #4 merge scope pending PR #3 integration or updated after 001C settles; CPU-only provenance clarifies passive .so mappings.",
+      "observed": "Read-only AEL check exits 1 with 37 errors (1 bind/broken-anchor on dual nt_phase defs, 17 drift/* in C/trace/tests, 19 bind/unowned-file in metrology/*, noetome/provenance.py, scripts/build.py); torch 2.15.0+cu132 passively maps libcublas.so.13/libcublasLt.so.13 with CUDA_VISIBLE_DEVICES='' and zero GPU execution.",
+      "impact": "No impact on Noetome numerical computation or C1 validity; informational AEL CI will report drift until PR #3 and post-001C AEL updates are reconciled.",
+      "confidence": "HIGH (observed in evidence/ael_readonly_check.json and results/001c/seal.json)",
+      "alternative_explanation": "Expected concurrency isolation between NOETOME-001C (PR #4) and NOETOME-AEL-REMEDIATION-001 (PR #3).",
+      "discriminating_test": "Run ael --no-daemon check --json at c08c22395f70d8cd21182ea5ea71f0f12f8efa5b."
+    }
+  ],
+  "verdicts": {
+    "engineering_readiness": "READY AFTER SPECIFIED REMEDIATION",
+    "engineering_readiness_rationale": "Zero P0/P1 defects; all 7 sealed binaries, 118 MPFR200/256 oracles, 267 FP64 vs R2 comparisons, and all C1 controls pass cleanly. Two P2 reporting/CLI defects (report.py:121 fp64_delta collision at h=2^-30 and pilot.py:134 np.bool_ JSON crash) should be patched before merging.",
+    "itemized_scientific_dispositions": {
+      "01_original_protocol_v1_portable_strict": "FAIL",
+      "02_historical_001a_001b_failure_reproduction": "PASS",
+      "03_strict_fp32_upstream_r1_fidelity": "PASS",
+      "04_diagnostic_phase64_protocol_v1": "FAIL",
+      "05_native_fp64_vs_r2": "PASS",
+      "06_native_fp64_vs_mpfr200": "PASS",
+      "07_r2_vs_mpfr200": "PASS",
+      "08_mpfr200_vs_mpfr256_convergence": "PASS",
+      "09_probability_mass_and_causal_tail": "PASS",
+      "10_intervention_structural_and_causal_controls": "PASS",
+      "11_c1_fresh_process_repeatability_10x": "PASS",
+      "12_calibration_and_interrupted_rehearsal_recovery": "PASS",
+      "13_historical_readout_only_v_suffix_replay": "PASS",
+      "14_intervention_effect_fidelity_fp64_r2_mpfr": "PASS",
+      "15_intervention_complete_sign_recovery_binary32": "FAIL",
+      "16_intervention_joint_coarse_signs_and_empirical_ceiling": "PASS",
+      "17_finite_difference_conditioning_d1": "PASS",
+      "18_historical_nonlinear_pilot_3_d2": "PASS",
+      "19_distribution_ordering_shuffle_gt_story_gt_uniform": "PASS",
+      "20_founding_001a_computational_archive": "BLOCKED",
+      "21_fresh_host_native_encoded_trial": "BLOCKED",
+      "22_general_continuation_dyn001_and_semantic_circuits": "UNTESTED"
+    }
+  }
+}
