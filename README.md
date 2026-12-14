@@ -1,4 +1,4 @@
-![Noetome — An instrument for computational anatomy](docs/assets/noetome.svg)
+![Noetome — An instrument for computational anatomy](docs/assets/noetome-layered-emblem.svg)
 
 <p align="center">
   <a href="#reproduce-the-experiment">Quick start</a> ·
