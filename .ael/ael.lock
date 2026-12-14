@@ -33,12 +33,31 @@
         }
       }
     },
-    "invariant.fp64_suffix_diagnostic_envelope": {
+    "invariant.fp64_last_row_value_identity_envelope": {
       "verifier_symbols": {
         "experiments::stale::main": {
           "file": "experiments/stale.py",
           "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
           "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_fp64_replay_and_stale_thresholds": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "cb2226a14f2f1e0834733d1d785e2cda67a676305314e119db5dc34e21fe9ec8",
+          "body_hash": "7e9d205b6f2bc2a202c9152cab7b028a138ca64f31362d267203e1a87c39591e"
+        }
+      }
+    },
+    "invariant.fp64_suffix_full_identity_envelope": {
+      "verifier_symbols": {
+        "experiments::stale::main": {
+          "file": "experiments/stale.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
+          "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_fp64_replay_and_stale_thresholds": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "cb2226a14f2f1e0834733d1d785e2cda67a676305314e119db5dc34e21fe9ec8",
+          "body_hash": "7e9d205b6f2bc2a202c9152cab7b028a138ca64f31362d267203e1a87c39591e"
         }
       }
     },
@@ -105,6 +124,11 @@
           "file": "tests/test_contract.py",
           "signature_hash": "7e845e87e6acf8ca4c67c40008980d0741d996ebe5b65d6f4b2486d82b2d5720",
           "body_hash": "049ae0570d63c621522188abc16514a93a71475b9ff988adadb69ce375d3427a"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_add_zero_no_effect_controls": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "a65394554d28b564989029902b397cc6b56db7a6533c1d61ff603b09085c69b5",
+          "body_hash": "d560bb1262ec848e53ccd79997dec55a96d5075d6c40fbaf3b1df3a6eeb40d68"
         }
       }
     },
@@ -119,6 +143,11 @@
           "file": "tests/test_inference.py",
           "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
           "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_r1_plain_vs_traced_equality": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "78daff44942c1886b24d7b81a1ab8b44a5757a4f6c72384a9b92cfe9bcb80386",
+          "body_hash": "1e4cb85b3828d17a324b08253da6667a1f89adf0f0c50160b927b1344ba0de24"
         }
       }
     },
@@ -194,20 +223,44 @@
           "file": "tests/test_inference.py",
           "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
           "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_spec_and_witness_envelope_consistency": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "4eabb7fd13870325d6c4e1910141daa5bbf0b3186256f6ba2f302daaa257b062",
+          "body_hash": "a556a82e754620197539cd0c7c4c67e884b659f878178cfbc3309f56436d56d2"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_logit_and_rms_affine_envelopes": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "038cb2bfd4b8986dafcbff50b3a7c6058bb4de042c0265524ac51b8c1ae8ed38",
+          "body_hash": "04a911986d151b8c6ce51928c1ca1b23ef38f935cec11b030332eaa6655db5d7"
         }
       }
     },
-    "invariant.v1_probability_envelope": {
+    "invariant.v1_pilot_probability_distance_envelope": {
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "c8012ea0528e7a0802c5765f3771230be0da9322b3a1c8164a396839f30253d0",
+          "body_hash": "1c18ccc8ae5349b3c80e5b1077526da17a955addbd4a7bc362ece7a045853460"
+        }
+      }
+    },
+    "invariant.v1_probability_row_sum_envelope": {
       "verifier_symbols": {
         "tests::test_arithmetic::Arithmetic::test_softmax": {
           "file": "tests/test_arithmetic.py",
           "signature_hash": "b900476c36d74db34b9ae7c6eb8460b9bd87f536401047baa6029331e949e6ca",
           "body_hash": "14cdec673cc81762a8610b0163056146360349215998337cff88ac9f87df14de"
         },
-        "tests::test_inference::Inference::test_reference_chain": {
-          "file": "tests/test_inference.py",
-          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
-          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "c8012ea0528e7a0802c5765f3771230be0da9322b3a1c8164a396839f30253d0",
+          "body_hash": "1c18ccc8ae5349b3c80e5b1077526da17a955addbd4a7bc362ece7a045853460"
         }
       }
     },
@@ -222,15 +275,44 @@
           "file": "tests/test_inference.py",
           "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
           "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_spec_and_witness_envelope_consistency": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "4eabb7fd13870325d6c4e1910141daa5bbf0b3186256f6ba2f302daaa257b062",
+          "body_hash": "a556a82e754620197539cd0c7c4c67e884b659f878178cfbc3309f56436d56d2"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_logit_and_rms_affine_envelopes": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "038cb2bfd4b8986dafcbff50b3a7c6058bb4de042c0265524ac51b8c1ae8ed38",
+          "body_hash": "04a911986d151b8c6ce51928c1ca1b23ef38f935cec11b030332eaa6655db5d7"
         }
       }
     },
-    "measure.fp64_suffix_replay_error": {
+    "measure.fp64_last_row_logit_error": {
       "verifier_symbols": {
         "experiments::stale::main": {
           "file": "experiments/stale.py",
           "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
           "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_fp64_replay_and_stale_thresholds": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "cb2226a14f2f1e0834733d1d785e2cda67a676305314e119db5dc34e21fe9ec8",
+          "body_hash": "7e9d205b6f2bc2a202c9152cab7b028a138ca64f31362d267203e1a87c39591e"
+        }
+      }
+    },
+    "measure.fp64_suffix_full_logit_error": {
+      "verifier_symbols": {
+        "experiments::stale::main": {
+          "file": "experiments/stale.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
+          "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_fp64_replay_and_stale_thresholds": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "cb2226a14f2f1e0834733d1d785e2cda67a676305314e119db5dc34e21fe9ec8",
+          "body_hash": "7e9d205b6f2bc2a202c9152cab7b028a138ca64f31362d267203e1a87c39591e"
         }
       }
     },
@@ -241,24 +323,33 @@
           "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
           "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
         },
-        "tests::test_arithmetic::Arithmetic::test_all_competitors": {
-          "file": "tests/test_arithmetic.py",
-          "signature_hash": "c01239978f98517f39594714cdc308c2f552aaa2f692fe02379b0dfc23503110",
-          "body_hash": "37959076f4abcf4c7137595a93e8ddc31e86d22d6406544089f9d5868e15aa1a"
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_logit_and_rms_affine_envelopes": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "038cb2bfd4b8986dafcbff50b3a7c6058bb4de042c0265524ac51b8c1ae8ed38",
+          "body_hash": "04a911986d151b8c6ce51928c1ca1b23ef38f935cec11b030332eaa6655db5d7"
         }
       }
     },
     "measure.pilot_probability_max_error": {
       "verifier_symbols": {
-        "tests::test_arithmetic::Arithmetic::test_softmax": {
-          "file": "tests/test_arithmetic.py",
-          "signature_hash": "b900476c36d74db34b9ae7c6eb8460b9bd87f536401047baa6029331e949e6ca",
-          "body_hash": "14cdec673cc81762a8610b0163056146360349215998337cff88ac9f87df14de"
-        },
         "tests::test_inference::Inference::test_reference_chain": {
           "file": "tests/test_inference.py",
           "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
           "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "c8012ea0528e7a0802c5765f3771230be0da9322b3a1c8164a396839f30253d0",
+          "body_hash": "1c18ccc8ae5349b3c80e5b1077526da17a955addbd4a7bc362ece7a045853460"
+        }
+      }
+    },
+    "measure.probability_row_sum_limit": {
+      "verifier_symbols": {
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "c8012ea0528e7a0802c5765f3771230be0da9322b3a1c8164a396839f30253d0",
+          "body_hash": "1c18ccc8ae5349b3c80e5b1077526da17a955addbd4a7bc362ece7a045853460"
         }
       }
     },
@@ -268,6 +359,25 @@
           "file": "scripts/witnesses.py",
           "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
           "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_logit_and_rms_affine_envelopes": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "038cb2bfd4b8986dafcbff50b3a7c6058bb4de042c0265524ac51b8c1ae8ed38",
+          "body_hash": "04a911986d151b8c6ce51928c1ca1b23ef38f935cec11b030332eaa6655db5d7"
+        }
+      }
+    },
+    "measure.v1_relative_slope_coeff": {
+      "verifier_symbols": {
+        "tests::test_numerical_contracts::NumericalContracts::test_spec_and_witness_envelope_consistency": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "4eabb7fd13870325d6c4e1910141daa5bbf0b3186256f6ba2f302daaa257b062",
+          "body_hash": "a556a82e754620197539cd0c7c4c67e884b659f878178cfbc3309f56436d56d2"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_logit_and_rms_affine_envelopes": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "038cb2bfd4b8986dafcbff50b3a7c6058bb4de042c0265524ac51b8c1ae8ed38",
+          "body_hash": "04a911986d151b8c6ce51928c1ca1b23ef38f935cec11b030332eaa6655db5d7"
         }
       }
     },
@@ -605,6 +715,11 @@
           "file": "tests/test_inference.py",
           "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
           "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_r1_plain_vs_traced_equality": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "78daff44942c1886b24d7b81a1ab8b44a5757a4f6c72384a9b92cfe9bcb80386",
+          "body_hash": "1e4cb85b3828d17a324b08253da6667a1f89adf0f0c50160b927b1344ba0de24"
         }
       }
     },
@@ -651,6 +766,11 @@
           "file": "scripts/witnesses.py",
           "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
           "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_spec_and_witness_envelope_consistency": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "4eabb7fd13870325d6c4e1910141daa5bbf0b3186256f6ba2f302daaa257b062",
+          "body_hash": "a556a82e754620197539cd0c7c4c67e884b659f878178cfbc3309f56436d56d2"
         }
       }
     },
@@ -873,6 +993,16 @@
           "file": "tests/test_inference.py",
           "signature_hash": "90d56dd06379e2d1a8e484371c558859115e08f09310013f22235f014555eaeb",
           "body_hash": "de743d6fc523ab650390f7444d8d7cbfd861c1c5c8255976823f09bd5eee2b1c"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_logit_and_rms_affine_envelopes": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "038cb2bfd4b8986dafcbff50b3a7c6058bb4de042c0265524ac51b8c1ae8ed38",
+          "body_hash": "04a911986d151b8c6ce51928c1ca1b23ef38f935cec11b030332eaa6655db5d7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_v1_probability_row_sum_and_pilot_distance_separated": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "c8012ea0528e7a0802c5765f3771230be0da9322b3a1c8164a396839f30253d0",
+          "body_hash": "1c18ccc8ae5349b3c80e5b1077526da17a955addbd4a7bc362ece7a045853460"
         }
       }
     },
@@ -1030,6 +1160,11 @@
           "file": "tests/test_inference.py",
           "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
           "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        },
+        "tests::test_numerical_contracts::NumericalContracts::test_r1_plain_vs_traced_equality": {
+          "file": "tests/test_numerical_contracts.py",
+          "signature_hash": "78daff44942c1886b24d7b81a1ab8b44a5757a4f6c72384a9b92cfe9bcb80386",
+          "body_hash": "1e4cb85b3828d17a324b08253da6667a1f89adf0f0c50160b927b1344ba0de24"
         }
       }
     },

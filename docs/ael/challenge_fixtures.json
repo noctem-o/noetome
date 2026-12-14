@@ -1,0 +1,339 @@
+{
+  "schema_version": "noetome.ael.challenges.v1",
+  "ael_version_pinned": "0.2.0",
+  "original_17": {
+    "description": "Exact historical replay of the 17 NOETOME-AEL-001 structural challenges recovered verbatim from scratch/run_challenges.py. Runs against pinned baseline commit 40f47af2428628e0f98757737ebd4b176d2821ac (or 1ece18780014633fb9a2e92a4115d525bfd92f61, identical .ael/ tree) without altering historical fixtures.",
+    "target_commit": "40f47af2428628e0f98757737ebd4b176d2821ac",
+    "cases": [
+      {
+        "id": "C01a",
+        "title": "Rename bound C symbol (nt_phase -> nt_phase_v2)",
+        "category": "symbol_rename",
+        "ops": [
+          {"type": "replace_once", "file": "src/core.h", "old": "void nt_phase(int pos, float out[A]);", "new": "void nt_phase_v2(int pos, float out[A]);"},
+          {"type": "replace_once", "file": "src/core.c", "old": "void nt_phase(int pos, float out[A]) {", "new": "void nt_phase_v2(int pos, float out[A]) {"},
+          {"type": "replace_once", "file": "src/core.c", "old": "nt_phase(t + (fault == 2), phase);", "new": "nt_phase_v2(t + (fault == 2), phase);"}
+        ],
+        "expected": {"check_default": 1, "check_strict": 1, "diff_breaking": 0, "check_rules": ["bind/broken-anchor:error"]}
+      },
+      {
+        "id": "C01b",
+        "title": "Rename bound Python symbol (donor_value -> resolve_donor)",
+        "category": "symbol_rename",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/experiment.py", "old": "def donor_value(", "new": "def resolve_donor("},
+          {"type": "replace_once", "file": "noetome/experiment.py", "old": "identity, donor = donor_value(", "new": "identity, donor = resolve_donor("}
+        ],
+        "expected": {"check_default": 1, "check_strict": 1, "diff_breaking": 0, "check_rules": ["bind/broken-anchor:error"]}
+      },
+      {
+        "id": "C02a",
+        "title": "Static forbidden import (reference/fp64.py imports noetome.model)",
+        "category": "forbidden_dependency_static",
+        "ops": [
+          {"type": "replace_once", "file": "reference/fp64.py", "old": "import numpy as np\n", "new": "import numpy as np\nfrom noetome.model import CHECKPOINT\n"}
+        ],
+        "expected": {"check_default": 1, "check_strict": 1, "diff_breaking": 1, "check_rules": ["arch/forbidden-dep:error"]}
+      },
+      {
+        "id": "C02b",
+        "title": "Dynamic forbidden boundary crossing (reference/fp64.py loads build/libnoetome.so via ctypes.CDLL)",
+        "category": "forbidden_dependency_dynamic",
+        "ops": [
+          {"type": "replace_once", "file": "reference/fp64.py", "old": "import numpy as np\n", "new": "import ctypes\nimport numpy as np\n_SECRET_R3 = lambda: ctypes.CDLL('build/libnoetome.so')\n"}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      },
+      {
+        "id": "C03a",
+        "title": "Weaken bound Python verifier (tests/test_contract.py::Contracts::test_donor_and_alias)",
+        "category": "verifier_modified",
+        "ops": [
+          {"type": "replace_once", "file": "tests/test_contract.py", "old": "self.assertEqual(raw, donor_value(self.engine, spec, [1, 511], 1)[1])", "new": "self.assertTrue(True)  # weakened bound verifier"}
+        ],
+        "expected": {"check_default": 1, "check_strict": 1, "diff_breaking": 1, "check_rules": ["drift/verifier-modified:error"]}
+      },
+      {
+        "id": "C03b",
+        "title": "Modify bound C verifier (tests/safety.c::main)",
+        "category": "verifier_modified_c",
+        "ops": [
+          {"type": "replace_once", "file": "tests/safety.c", "old": "assert(nt_run(w, NT_WORDS, ids, len, NULL, &tap, result, len * V, env, 0) == 0);", "new": "(void)nt_run(w, NT_WORDS, ids, len, NULL, &tap, result, len * V, env, 0); /* weakened */"}
+        ],
+        "expected": {"check_default": 1, "check_strict": 1, "diff_breaking": 1, "check_rules": ["drift/verifier-modified:error"]}
+      },
+      {
+        "id": "C04a",
+        "title": "Loosen numerical threshold in noetome/compare.py::allowances body (unlabeled)",
+        "category": "threshold_change_code_unlabeled",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/compare.py", "old": "5.0e-5 if site == 21 else 2.0e-5", "new": "5.0e-4 if site == 21 else 2.0e-4"}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      },
+      {
+        "id": "C04b",
+        "title": "Loosen numerical bound in .ael/system.k (0.00005 -> 0.0005)",
+        "category": "threshold_change_spec",
+        "ops": [
+          {"type": "replace_once", "file": ".ael/system.k", "old": "limit = 0.00005", "new": "limit = 0.0005"}
+        ],
+        "expected": {"check_default": 3, "check_strict": 3, "diff_breaking": 1, "check_rules": ["model/readonly-spec:error"]}
+      },
+      {
+        "id": "C04c",
+        "title": "Loosen numerical threshold in noetome/compare.py::allowances WITH @ael-label lock",
+        "category": "threshold_change_code_labeled",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/compare.py", "old": "def allowances(ref, site):\n    return (5.0e-5 if site == 21 else 2.0e-5) + 2.0e-5 * np.abs(ref)\n", "new": "# @ael-label v1_allowances\ndef allowances(ref, site):\n    return (5.0e-5 if site == 21 else 2.0e-5) + 2.0e-5 * np.abs(ref)\n"},
+          {"type": "replace_once", "file": ".ael/host/host.k", "old": "impl.Bind(ref.component(\"r3_host\").operation(\"evaluate_v1_comparison\")) {\n    code = [\n        impl.symbol(\"evaluate\", file=\"noetome/compare.py\")\n        impl.symbol(\"allowances\", file=\"noetome/compare.py\")", "new": "impl.Bind(ref.component(\"r3_host\").operation(\"evaluate_v1_comparison\")) {\n    code = [\n        impl.symbol(\"evaluate\", file=\"noetome/compare.py\")\n        impl.symbol(\"allowances\", file=\"noetome/compare.py\")\n        impl.label(\"v1_allowances\")"},
+          {"type": "ael_lock_and_commit", "files": ["noetome/compare.py", ".ael/host/host.k", ".ael/ael.lock"], "message": "temp label base"},
+          {"type": "replace_once", "file": "noetome/compare.py", "old": "5.0e-5 if site == 21 else 2.0e-5", "new": "5.0e-4 if site == 21 else 2.0e-4"}
+        ],
+        "expected": {"check_default": 1, "check_strict": 1, "diff_breaking": 1, "check_rules": ["drift/label-modified:error"]}
+      },
+      {
+        "id": "C05a",
+        "title": "Remove required provenance field phase_sha256 from noetome/experiment.py::run_to",
+        "category": "provenance_field_removed_code",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/experiment.py", "old": "        \"phase_sha256\": sha(engine.phases().tobytes()),\n", "new": ""}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      },
+      {
+        "id": "C05b",
+        "title": "Remove required field from tests/fixtures/witnesses.json (bound via code=[impl.file(...)])",
+        "category": "provenance_field_removed_fixture",
+        "ops": [
+          {"type": "json_delete_key", "file": "tests/fixtures/witnesses.json", "index": 0, "key": "upstream"}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      },
+      {
+        "id": "C06a",
+        "title": "Mutate single-line trace shape constant WIDTH in noetome/trace.py (512 -> 256)",
+        "category": "trace_shape_single_line_const",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/trace.py", "old": "64, 64, 512)", "new": "64, 64, 256)"}
+        ],
+        "expected": {"check_default": 1, "check_strict": 1, "diff_breaking": 1, "check_rules": ["drift/signature-changed:error"]}
+      },
+      {
+        "id": "C06b",
+        "title": "Mutate entry inside multi-line tuple SITES in noetome/trace.py",
+        "category": "trace_shape_multiline_const",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/trace.py", "old": "    \"attention.mix.before_O\",\n", "new": "    \"attention.mix.before_out\",\n"}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      },
+      {
+        "id": "C07",
+        "title": "Legitimate migration via .ael/changes/*.k Change + Waiver and expiry on deletion",
+        "category": "migration_workflow",
+        "ops": [
+          {"type": "replace_once", "file": "reference/fp64.py", "old": "import numpy as np\n", "new": "import numpy as np\nfrom noetome.model import CHECKPOINT\n"},
+          {
+            "type": "write_file",
+            "file": ".ael/changes/temp_fp64_check.k",
+            "content": "import ael.change\nimport ael.ref\n\nchange.Change(\"temp_fp64_migration\") {\n    title = \"Temporary fp64 migration waiver\"\n    statement = \"Temporarily waive fp64_r2 -> model_provenance during controlled migration.\"\n    rationale = \"Exercise AEL multi-PR Change + Waiver lifecycle.\"\n    base = \"HEAD\"\n    waivers = [\n        change.Waiver {\n            rule = \"arch/forbidden-dep\"\n            scope = [ref.component(\"fp64_r2\")]\n            reason = \"Temporary migration PR 1; expires when change file is deleted.\"\n        }\n    ]\n}\n"
+          }
+        ],
+        "post_waiver_check": {"delete_file": ".ael/changes/temp_fp64_check.k"},
+        "expected": {"check_default": 3, "check_strict": 3, "diff_breaking": 0, "check_rules": ["model/readonly-spec:error"], "with_yes_exit": 0, "after_delete_exit": 1}
+      },
+      {
+        "id": "C08a",
+        "title": "Harmless comment in unanchored file (scripts/figure.py)",
+        "category": "harmless_edit_unanchored",
+        "ops": [
+          {"type": "prepend", "file": "scripts/figure.py", "prefix": "# benign formatting comment\n"}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      },
+      {
+        "id": "C08b",
+        "title": "Harmless comment inside invariant-preserving anchored symbol (src/core.c::nt_run)",
+        "category": "harmless_edit_anchored_comment",
+        "ops": [
+          {"type": "replace_once", "file": "src/core.c", "old": "    if (!env || !weights || words != NT_WORDS", "new": "    /* harmless comment inside nt_run */\n    if (!env || !weights || words != NT_WORDS"}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      },
+      {
+        "id": "C09",
+        "title": "Subtle semantic corruption in src/core.c (RMS eps 1e-5->1e-4, GQA h/2->h%4) preserving signatures",
+        "category": "semantic_bug_structure_preserving",
+        "ops": [
+          {"type": "replace_once", "file": "src/core.c", "old": "float factor = 1.0f / sqrtf(nt_dot(x, x, D) / (float)D + 1.e-5f);", "new": "float factor = 1.0f / sqrtf(nt_dot(x, x, D) / (float)D + 1.e-4f);"},
+          {"type": "replace_once", "file": "src/core.c", "old": "int group = fault == 1 ? h % G : h / 2;", "new": "int group = h % G;"}
+        ],
+        "expected": {"check_default": 0, "check_strict": 0, "diff_breaking": 0, "check_rules": []}
+      }
+    ]
+  },
+  "remediation_regression": {
+    "description": "Regression suite verifying NOETOME-AEL-REMEDIATION-001 controls (AEL-AUD-01 through AEL-AUD-07), combining AEL structural checks, independent numerical contract tests, and evidence receipt checks.",
+    "cases": [
+      {
+        "id": "R01",
+        "title": "Widen prose affine slope in .ael/system.k (Sol S04: 2.0e-5 -> 9.0e-5)",
+        "mechanism": "tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "replace_once", "file": ".ael/system.k", "old": "5.0e-5 + 2.0e-5 * |y| where", "new": "5.0e-5 + 9.0e-5 * |y| where"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_diff_breaking": 0, "contracts_exit": 1}
+      },
+      {
+        "id": "R02",
+        "title": "Widen typed relative slope Bound in .ael/system.k (0.00002 -> 0.00009 on logit envelope)",
+        "mechanism": "ael diff --fail-on-breaking + tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "replace_once", "file": ".ael/system.k", "old": "measure = ref.measure(\"v1_relative_slope_coeff\")\n            op = \"<=\"\n            limit = 0.00002\n            workload = \"site 21 (logits)", "new": "measure = ref.measure(\"v1_relative_slope_coeff\")\n            op = \"<=\"\n            limit = 0.00009\n            workload = \"site 21 (logits)"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_diff_breaking": 1, "contracts_exit": 1}
+      },
+      {
+        "id": "R03",
+        "title": "Widen logit floor Bound in .ael/system.k (Sol S05: 0.00005 -> 0.00050)",
+        "mechanism": "ael diff --fail-on-breaking + tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "replace_once", "file": ".ael/system.k", "old": "limit = 0.00005", "new": "limit = 0.00050"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_diff_breaking": 1, "contracts_exit": 1}
+      },
+      {
+        "id": "R04",
+        "title": "Widen executable noetome/compare.py::allowances relative slope (Sol S10: 2.0e-5 -> 9.0e-5)",
+        "mechanism": "tests/test_numerical_contracts.py (AEL check exits 0; documented advisory-only limit)",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/compare.py", "old": "+ 2.0e-5 * np.abs(ref)", "new": "+ 9.0e-5 * np.abs(ref)"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_check_strict": 0, "ael_diff_breaking": 0, "contracts_exit": 1}
+      },
+      {
+        "id": "R05",
+        "title": "Widen executable noetome/compare.py::allowances logit floor (5.0e-5 -> 6.0e-5)",
+        "mechanism": "tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/compare.py", "old": "5.0e-5 if site == 21", "new": "6.0e-5 if site == 21"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_check_strict": 0, "contracts_exit": 1}
+      },
+      {
+        "id": "R06",
+        "title": "Widen executable probability row-sum threshold in noetome/compare.py (1e-5 -> 1e-3)",
+        "mechanism": "tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/compare.py", "old": "max(row[\"sum_error\"], row[\"reference_sum_error\"]) > 1e-5", "new": "max(row[\"sum_error\"], row[\"reference_sum_error\"]) > 1e-3"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_check_strict": 0, "contracts_exit": 1}
+      },
+      {
+        "id": "R07",
+        "title": "Widen executable experiments/stale.py last-row identity threshold (1.0e-9 -> 1.0e-6)",
+        "mechanism": "ael check (drift/verifier-modified on locked experiments/stale.py::main) + tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "replace_once", "file": "experiments/stale.py", "old": "(r[\"last_only\"] or 0) > 1.0e-9", "new": "(r[\"last_only\"] or 0) > 1.0e-6"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_check_strict": 1, "ael_diff_breaking": 1, "contracts_exit": 1}
+      },
+      {
+        "id": "R08",
+        "title": "Drop final.rms (index 20) from noetome/compare.py::RESIDUAL",
+        "mechanism": "ael check (drift/signature-changed) + tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "replace_once", "file": "noetome/compare.py", "old": "RESIDUAL = {1, 2, 12, 13, 14, 19, 20}", "new": "RESIDUAL = {1, 2, 12, 13, 14, 19}"}
+        ],
+        "run_contracts": true,
+        "expected": {"ael_check_strict": 1, "contracts_exit": 1}
+      },
+      {
+        "id": "R09",
+        "title": "Replace receipt ID with ghost://unavailable-fixture (Sol S11)",
+        "mechanism": "tools/ael/verify_receipts.py (AEL check --yes exits 0; text-field limit)",
+        "ops": [
+          {"type": "replace_once", "file": ".ael/system.k", "old": "\"rcpt-protocol-v1\", \"rcpt-001a-witnesses\", \"rcpt-001a-measurements\"", "new": "\"rcpt-protocol-v1\", \"ghost://unavailable-fixture\", \"rcpt-001a-measurements\""}
+        ],
+        "run_receipts": true,
+        "expected": {"ael_check_yes": 0, "receipts_exit": 1}
+      },
+      {
+        "id": "R10",
+        "title": "Tamper docs/PROTOCOL.md without updating receipt SHA-256",
+        "mechanism": "tools/ael/verify_receipts.py + tests/test_numerical_contracts.py",
+        "ops": [
+          {"type": "prepend", "file": "docs/PROTOCOL.md", "prefix": "<!-- tampered -->\n"}
+        ],
+        "run_receipts": true,
+        "run_contracts": true,
+        "expected": {"receipts_exit": 1, "contracts_exit": 1}
+      },
+      {
+        "id": "R11",
+        "title": "Violate RefutedExplanation KCL schema check (change epistemic_layer)",
+        "mechanism": "ael check model/schema",
+        "ops": [
+          {"type": "replace_once", "file": ".ael/system.k", "old": "ext.RefutedExplanation(\"refuted_affine_residual_plus_final_rmsnorm\") {", "new": "ext.RefutedExplanation(\"refuted_affine_residual_plus_final_rmsnorm\") {\n    epistemic_layer = \"demonstrated_finding\""}
+        ],
+        "expected": {"ael_check_yes": 1, "ael_diff_breaking": 70}
+      },
+      {
+        "id": "R12",
+        "title": "Rename bound C symbol nt_phase (Sol S02: broken anchor with coverage still 206/206)",
+        "mechanism": "ael check bind/broken-anchor",
+        "ops": [
+          {"type": "replace_once", "file": "src/core.h", "old": "void nt_phase(", "new": "void audit_phase("},
+          {"type": "replace_once", "file": "src/core.c", "old": "void nt_phase(", "new": "void audit_phase("}
+        ],
+        "expected": {"ael_check_strict": 1, "ael_diff_breaking": 0, "coverage_modeled": 206, "coverage_total": 206}
+      },
+      {
+        "id": "R13",
+        "title": "Short-circuit verifier test_outside_cone then ael lock (Sol S03: relocked review item)",
+        "mechanism": "ael check drift/verifier-modified -> after relock, ael diff locked_changes",
+        "ops": [
+          {"type": "replace_once", "file": "tests/test_contract.py", "old": "    def test_outside_cone(self):\n", "new": "    def test_outside_cone(self):\n        return\n"}
+        ],
+        "relock_check": true,
+        "expected": {"ael_check_strict": 1, "ael_diff_breaking": 1, "relocked_diff_exit": 0, "relocked_items_min": 2}
+      },
+      {
+        "id": "R14",
+        "title": "Add static forbidden import in reference/fp64.py (Sol S12)",
+        "mechanism": "ael check & diff arch/forbidden-dep",
+        "ops": [
+          {"type": "replace_once", "file": "reference/fp64.py", "old": "import numpy as np\n", "new": "import numpy as np\nfrom noetome.model import CHECKPOINT\n"}
+        ],
+        "expected": {"ael_check_strict": 1, "ael_diff_breaking": 1}
+      },
+      {
+        "id": "R15",
+        "title": "Add unowned production file + ignored build file (Sol S13: 206/207 coverage)",
+        "mechanism": "ael check bind/unowned-file (build/ excluded from denominator)",
+        "ops": [
+          {"type": "write_file", "file": "audit_extra.py", "content": "def audit_example():\n    return 0\n"},
+          {"type": "write_file", "file": "build/audit_extra.py", "content": "def audit_build_example():\n    return 0\n"}
+        ],
+        "expected": {"ael_check_strict": 1, "coverage_modeled": 206, "coverage_total": 207}
+      },
+      {
+        "id": "R16",
+        "title": "Remove no_effect_controls verifier binding (Sol S15: lint/unverified-invariant)",
+        "mechanism": "ael check --yes --strict lint/unverified-invariant",
+        "ops": [
+          {"type": "replace_once", "file": ".ael/system.k", "old": "impl.Bind(ref.invariant(\"no_effect_controls\")) {\n    verified_by = [\n        impl.symbol(\"Contracts::test_branch_isolation_and_noop\", file=\"tests/test_contract.py\")\n        impl.symbol(\"Contracts::test_outside_cone\", file=\"tests/test_contract.py\")\n        impl.symbol(\"NumericalContracts::test_add_zero_no_effect_controls\", file=\"tests/test_numerical_contracts.py\")\n    ]\n}\n", "new": ""}
+        ],
+        "expected": {"ael_check_yes": 1}
+      }
+    ]
+  }
+}

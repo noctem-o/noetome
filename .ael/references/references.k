@@ -15,19 +15,21 @@ ext.ReferenceOracle("upstream_r1") {
     oracle_role = "upstream_pinned_impl"
     pinned_source = "https://github.com/karpathy/llama2.c @ 350e04fe35433e6d2941dce5a1f53308f87058eb (verified by reference/upstream.sha256)"
     shared_assumptions = [
-        "Shares host compiler, glibc libm, and CPU profile with R3."
+        "Shares host compiler (GCC 16.2.1 / Clang 23.1.7), glibc 2.44 libm (powf/cosf/sinf for RoPE phases; expf for softmax/SiLU), and CPU profile with R3."
         "reference/r1.py imports noetome.trace.unpack for full 22-site decoding (DECISIONS §4)."
     ]
     mitigations = [
         "Plain unobserved build/r1 writes raw logits directly to stdout without trace.patch or noetome.trace."
+        "Separate dual-mode verifiers (tests/test_inference.py::test_reference_chain, scripts/witnesses.py::upstream, and tests/test_numerical_contracts.py::test_r1_plain_vs_traced_equality) invoke BOTH build/r1 and build/r1-trace and assert exact logit byte equality."
         "scripts/witnesses.py parses raw SNAP records directly without importing noetome.trace."
-        "Clang cross-check reproduced all 97 GCC trajectories."
+        "Clang 23.1.7 cross-check reproduced all 97 GCC 16.2.1 trajectories."
     ]
+    static_check_limitation = "AEL static forbids inspect C #include and Python import statements only; they do not inspect Makefile patch/build inputs or subprocess calls to build/r1*."
     consumes = [ref.interface("trace_event_stream")]
     uses = [
         ael.Use(ref.component("trace_codec")) {
             via = [ref.interface("trace_event_stream")]
-            purpose = "Decodes 22-site trace stream in reference/r1.py (documented correlated risk in DECISIONS §4, mitigated by unobserved logits and scripts/witnesses.py)."
+            purpose = "Decodes 22-site trace stream in reference/r1.py (documented correlated risk in DECISIONS §4, mitigated by separate dual-mode plain-vs-traced verifiers and scripts/witnesses.py)."
         }
     ]
     forbids = [
@@ -60,13 +62,16 @@ ext.ReferenceOracle("upstream_r1") {
 
 ael.Operation(ref.component("upstream_r1"), "run_upstream") {
     title = "Execute authenticated upstream R1 (reference/r1.py::run)"
-    statement = "Verifies token domain and SHA-256 of stories260K.bin before copying into a temporary directory, executes build/r1 or build/r1-trace subprocess, and checks snapshot logits match stdout."
+    statement = "Verifies token domain and SHA-256 of stories260K.bin before copying into a temporary directory, executes a single mode (build/r1 when trace=False, or build/r1-trace when trace=True), and when trace=True checks unpacked trace logits equal that traced process's stdout."
     calls = [ref.component("trace_codec").operation("unpack_trace")]
     effects = ["io"]
     pre = ["ids has length 1..512 with integers in 0..511; stories260K.bin matches pinned SHA-256."]
-    post = ["Returns upstream logits (and 22 unpacked sites when trace=True) guaranteed to match plain stdout."]
+    post = [
+        "When trace=False, returns raw logits from unmodified build/r1 stdout."
+        "When trace=True, verifies unpacked SNAP logits equal build/r1-trace stdout bytes. Dual-mode plain-vs-traced equality requires invoking both modes separately (asserted in test_reference_chain, scripts/witnesses.py::upstream, and test_r1_plain_vs_traced_equality)."
+    ]
     errors = {
-        ValueError = "Invalid token domain, wrong checkpoint SHA-256, or traced-vs-stdout logit mismatch."
+        ValueError = "Invalid token domain, wrong checkpoint SHA-256, or traced-snapshot vs build/r1-trace stdout logit mismatch."
     }
     preserves = [ref.invariant("observation_neutrality"), ref.invariant("reference_oracle_separation")]
 }
@@ -82,14 +87,15 @@ ext.ReferenceOracle("fp64_r2") {
     oracle_role = "independent_math_evaluator"
     pinned_source = "stories260K.pt @ revision 0bd21da7698eaf29a0d7de3992de8a46ef624add (SHA-256 eec953f9d0f139e894ef8996302680e64b24813c7a98425424f5c85f7cf4abb1)"
     shared_assumptions = [
-        "Shares canonical site names, token fixtures, and host workstation with R1/R3."
-        "Uses NumPy/OpenBLAS float64 linear algebra (single-threaded)."
+        "Shares canonical site names, token fixtures, intended mathematical specification, and host workstation with R1/R3."
+        "Uses single-threaded NumPy/OpenBLAS float64 linear algebra; long-double witness check shares R2's algorithmic implementation."
     ]
     mitigations = [
         "Loads separately distributed named .pt archive independently of legacy stories260K.bin offsets."
-        "80-bit long double extended-precision control in scripts/witnesses.py corroborates all 6 conflicts."
-        "NOETOME-001B independently re-implemented FP64 + mpmath high-precision checks."
+        "80-bit (64-bit significand) long double control in scripts/witnesses.py checks precision sensitivity across all 6 conflicts."
+        "Prior NOETOME-001B audit independently wrote a separate sequential FP64 evaluator and a 200-bit MPFR C oracle (auditor_mpfr_oracle.c, max |R2 - MPFR200| = 4.95e-14; attested local archive rcpt-001b-audit)."
     ]
+    static_check_limitation = "AEL static forbids verify absence of Python imports from R1/R3/noetome; they cannot detect dynamic ctypes.CDLL loads, subprocess calls, or shared mathematical-equation assumptions."
     forbids = [
         ael.Forbid(ref.component("strict_c_core")) {
             per = [ref.decision("keep_references_separate")]
@@ -148,22 +154,23 @@ ext.ReferenceOracle("witness_oracle") {
     title = "R3-free witness conflict oracle (scripts/witnesses.py)"
     statement = "Reproduces all six protocol v1 R1-vs-R2 conflicts directly from build/r1, build/r1-trace, and reference/fp64 (plus 80-bit long double) with its own minimal raw event scanner, without ever loading libnoetome.so or importing noetome."
     oracle_role = "independent_witness_harness"
-    pinned_source = "tests/fixtures/witnesses.json + results/witnesses.json (commit d32e71eb)"
+    pinned_source = "tests/fixtures/witnesses.json + results/witnesses.json (baseline d32e71eb)"
     shared_assumptions = [
         "Reads raw SNAP binary events emitted by reference/trace.patch for the 5 RMS witnesses."
-        "Uses reference/fp64.py equations (corroborated with 80-bit long double)."
+        "Uses reference/fp64.py equations (corroborated with 64-bit-significand long double, which tests precision sensitivity while sharing much of the algorithm)."
     ]
     mitigations = [
         "Reads the logit witness (boundary-511-0) directly from plain unmodified build/r1 stdout."
-        "Checks build/r1-trace stdout equals plain build/r1 stdout before reading any event."
-        "Imports zero modules from noetome/ or src/."
+        "Checks build/r1-trace stdout equals plain build/r1 stdout before reading any SNAP event."
+        "Imports zero modules from noetome/ or src/; NOETOME-001B and NOETOME-AEL-AUDIT-001 verified execution with build/libnoetome.so absent."
     ]
+    static_check_limitation = "AEL checks static imports only; absence of build/libnoetome.so and subprocess binary provenance are verified externally at execution time."
     uses = [
         ael.Use(ref.component("fp64_r2")) {
-            purpose = "Evaluates FP64 and 80-bit longdouble reference values for the six witness inputs."
+            purpose = "Evaluates FP64 and 64-bit-significand longdouble reference values for the six witness inputs."
         }
         ael.Use(ref.component("upstream_r1")) {
-            purpose = "Invokes compiled build/r1 and build/r1-trace binaries via subprocess."
+            purpose = "Invokes compiled build/r1 and build/r1-trace binaries via subprocess (dynamic runtime edge invisible to static AST imports)."
         }
     ]
     forbids = [
@@ -223,12 +230,16 @@ impl.Bind(ref.component("upstream_r1")) {
     verified_by = [
         impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")
         impl.symbol("upstream", file="scripts/witnesses.py")
+        impl.symbol("NumericalContracts::test_r1_plain_vs_traced_equality", file="tests/test_numerical_contracts.py")
     ]
 }
 
 impl.Bind(ref.component("upstream_r1").operation("run_upstream")) {
     code = [impl.symbol("run", file="reference/r1.py")]
-    verified_by = [impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")]
+    verified_by = [
+        impl.symbol("Inference::test_reference_chain", file="tests/test_inference.py")
+        impl.symbol("NumericalContracts::test_r1_plain_vs_traced_equality", file="tests/test_numerical_contracts.py")
+    ]
 }
 
 impl.Bind(ref.component("fp64_r2")) {
@@ -258,7 +269,10 @@ impl.Bind(ref.component("witness_oracle")) {
         impl.symbol("upstream", file="scripts/witnesses.py")
         impl.file("tests/fixtures/witnesses.json")
     ]
-    verified_by = [impl.symbol("main", file="scripts/witnesses.py")]
+    verified_by = [
+        impl.symbol("main", file="scripts/witnesses.py")
+        impl.symbol("NumericalContracts::test_spec_and_witness_envelope_consistency", file="tests/test_numerical_contracts.py")
+    ]
 }
 
 impl.Bind(ref.component("witness_oracle").operation("reproduce_witnesses")) {
