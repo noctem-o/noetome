@@ -1084,5 +1084,76 @@ class TestR2VerifierRemediation(unittest.TestCase):
             )
 
 
+class TestR301ExceptionHandling(unittest.TestCase):
+    """Regression tests for NOETOME-001F / R3-01 discriminating exit-code handling."""
+
+    def _run_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, "-m", "metrology.recheck", *map(str, args)],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_r3_01_malformed_npz_and_deeply_nested_json_return_exit_4(self):
+        helper = TestR2VerifierRemediation()
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            # 1. Truncated rehashed raw.npz (zipfile.BadZipFile) -> exit 4
+            trunc = helper._make_archive(base / "trunc_npz", dict(x="PASS"))
+            raw = trunc / "x/base/raw.npz"
+            blob = raw.read_bytes()
+            raw.write_bytes(blob[: len(blob) // 2])
+            helper._mutate(trunc, "x/base", lambda r: r.update(raw_sha256=run.hash_file(raw)))
+            cp_trunc = self._run_cli(trunc)
+            self.assertEqual(cp_trunc.returncode, 4, (cp_trunc.stdout, cp_trunc.stderr))
+            self.assertIn("integrity error", cp_trunc.stderr)
+
+            # 2. Empty rehashed raw.npz (EOFError) -> exit 4
+            empty = helper._make_archive(base / "empty_npz", dict(x="PASS"))
+            raw_e = empty / "x/base/raw.npz"
+            raw_e.write_bytes(b"")
+            helper._mutate(empty, "x/base", lambda r: r.update(raw_sha256=run.hash_file(raw_e)))
+            cp_empty = self._run_cli(empty)
+            self.assertEqual(cp_empty.returncode, 4, (cp_empty.stdout, cp_empty.stderr))
+
+            # 3. Excessively nested index.json (RecursionError inside json.loads) -> exit 4 in verify & census
+            deep = helper._make_archive(base / "deep_json", dict(x="PASS"))
+            (deep / "index.json").write_text("[" * 100000 + "]" * 100000)
+            cp_deep_v = self._run_cli(deep)
+            cp_deep_c = self._run_cli("--census", deep)
+            self.assertEqual(cp_deep_v.returncode, 4, (cp_deep_v.stdout, cp_deep_v.stderr))
+            self.assertEqual(cp_deep_c.returncode, 4, (cp_deep_c.stdout, cp_deep_c.stderr))
+            self.assertIn("RecursionError", cp_deep_v.stderr)
+
+    def test_r3_01_internal_and_serialization_errors_return_exit_2_and_keep_interrupts(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # Unexpected internal software exception -> exit 2 with traceback (never 1 or 4)
+            err_buf = io.StringIO()
+            with (
+                patch.object(recheck, "verify", side_effect=RuntimeError("synthetic internal bug")),
+                patch("sys.stderr", err_buf),
+            ):
+                rc = recheck.main([str(root)])
+            self.assertEqual(rc, 2)
+            self.assertIn("RuntimeError", err_buf.getvalue())
+            self.assertIn("Traceback", err_buf.getvalue())
+
+            # Output serialization failure (e.g. NaN / non-serializable output) -> exit 2 (never 1)
+            ser_buf = io.StringIO()
+            with (
+                patch.object(recheck, "verify", return_value={"status": "PASS", "bad": float("nan")}),
+                patch("sys.stderr", ser_buf),
+            ):
+                rc_ser = recheck.main([str(root)])
+            self.assertEqual(rc_ser, 2)
+            self.assertIn("recheck internal error", ser_buf.getvalue())
+
+            # BaseException / KeyboardInterrupt must NOT be suppressed
+            with patch.object(recheck, "verify", side_effect=KeyboardInterrupt()):
+                with self.assertRaises(KeyboardInterrupt):
+                    recheck.main([str(root)])
+
+
 if __name__ == "__main__":
     unittest.main()

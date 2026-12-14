@@ -1,11 +1,11 @@
 """A second comparator for saved arrays. No inference code or first-pass metric imports.
 
 CLI exit codes:
-  0: Successful requested check (PASS within the declared mode and coverage scope)
+  0: Successful verification within the declared mode and coverage scope
   1: Measured numerical failure (one or more FAIL branches, even if others are BLOCKED/UNTESTED)
-  2: Operational or invocation error (bad CLI arguments, missing root directory or repeat path)
+  2: Operational or unexpected internal verifier error
   3: BLOCKED or incomplete required evidence (no FAIL branches, >=1 BLOCKED/UNTESTED/incomplete)
-  4: Artifact integrity or consistency error (missing completed files, hash mismatch, malformed/inconsistent data)
+  4: Artifact integrity or consistency failure (missing completed files, hash mismatch, malformed/inconsistent data)
 """
 
 import argparse
@@ -13,9 +13,13 @@ from collections import Counter
 import hashlib
 import json
 import math
+import struct
 import sys
+import traceback
+import zipfile
+import zlib
 from contextlib import nullcontext
-from decimal import Decimal, localcontext
+from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +65,23 @@ ORACLE = ("mpfr", "low", "gaps")
 REPEAT_PROFILES = frozenset(("fp64", "phase64", "r2", "r1", "strict"))
 REPEAT_SUMMARY_KEYS = frozenset(("manifest_sha256", "status", "mismatches", "pids", "totals"))
 REPEAT_PROCESSES = 10
+ARCHIVE_DECODE_ERRORS = (
+    zipfile.BadZipFile,
+    zipfile.LargeZipFile,
+    EOFError,
+    zlib.error,
+    struct.error,
+)
+INTEGRITY_ERRORS = (
+    ValueError,
+    FileNotFoundError,
+    KeyError,
+    IndexError,
+    OSError,
+    json.JSONDecodeError,
+    InvalidOperation,
+    *ARCHIVE_DECODE_ERRORS,
+)
 
 
 def require(ok, where):
@@ -82,7 +103,10 @@ def digest(path):
 
 
 def read(path):
-    return json.loads(path.read_bytes(), parse_constant=lambda k: require(False, k))
+    try:
+        return json.loads(path.read_bytes(), parse_constant=lambda k: require(False, k))
+    except (json.JSONDecodeError, UnicodeDecodeError, RecursionError) as exc:
+        raise ValueError(f"malformed JSON at {path}: {type(exc).__name__}: {exc}") from exc
 
 
 def near(x, y):
@@ -689,70 +713,78 @@ def arrays(path, record, n, policy):
     require(digest(file) == record["raw_sha256"], "tensor archive")
     total = 0
     shared = record.get("shared_prefix", 0)
-    inherited = (
-        np.load(path.parent / "base" / "raw.npz", allow_pickle=False) if shared else nullcontext()
-    )
-    with np.load(file, allow_pickle=False) as z, inherited as parent:
-        require(
-            sorted(z.files) == sorted(k + "/" + name for name in names for k in profiles),
-            "archive members",
+    try:
+        inherited = (
+            np.load(path.parent / "base" / "raw.npz", allow_pickle=False)
+            if shared
+            else nullcontext()
         )
-        for name in names:
-            r = trace_rows(z, name, n, profiles, hashers, parent, shared)
-            total += r["fp64"].size
-            if name == "attention.probabilities":
-                for p in (*EVALUATORS, *(("mpfr",) if mp else ())):
-                    require((r[p] >= 0).all(), (p, "negative probability"))
-                    # Check the padded rows here before any causal flattening.
-                    source = z[p + "/" + name]
-                    peak = float(np.max(abs(np.sum(source, axis=-1, dtype=float) - 1)))
-                    if shared:
-                        prefix = parent[p + "/" + name][:shared]
-                        peak = max(
-                            peak, float(np.max(abs(np.sum(prefix, axis=-1, dtype=float) - 1)))
-                        )
-                    require(peak == record["row_errors"][p], (p, "probability mass"))
-            for key in NATIVE:
-                if key == "fp64":
-                    limit = policy["limits"][name]
-                elif name == "attention.probabilities":
-                    limit = 1e-5
-                else:
-                    limit = (5e-5 if name == "logits" else 2e-5) + 2e-5 * np.abs(r["r2"])
-                verify_stats(
-                    r[key] - r["r2"],
-                    results[key + "_r2"]["sites"][name],
-                    limit,
-                    site=name,
-                    n_tokens=n,
-                    candidate=r[key],
-                    reference=r["r2"],
-                )
-            if mp:
-                require((r["gaps"] >= 0).all(), "MPFR convergence sign")
-                verify_stats(
-                    r["gaps"],
-                    results["convergence"]["sites"][name],
-                    policy["convergence"],
-                    site=name,
-                    n_tokens=n,
-                )
-                for key in ("fp64", "r2"):
-                    # Subtract the high part first, avoiding cancellation of the low part.
-                    err = np.subtract(r[key], r["mpfr"], dtype=np.longdouble)
-                    err -= r["low"]
+        with np.load(file, allow_pickle=False) as z, inherited as parent:
+            require(hasattr(z, "files"), "tensor archive format")
+            if shared:
+                require(hasattr(parent, "files"), "parent tensor archive format")
+            require(
+                sorted(z.files) == sorted(k + "/" + name for name in names for k in profiles),
+                "archive members",
+            )
+            for name in names:
+                r = trace_rows(z, name, n, profiles, hashers, parent, shared)
+                total += r["fp64"].size
+                if name == "attention.probabilities":
+                    for p in (*EVALUATORS, *(("mpfr",) if mp else ())):
+                        require((r[p] >= 0).all(), (p, "negative probability"))
+                        # Check the padded rows here before any causal flattening.
+                        source = z[p + "/" + name]
+                        peak = float(np.max(abs(np.sum(source, axis=-1, dtype=float) - 1)))
+                        if shared:
+                            prefix = parent[p + "/" + name][:shared]
+                            peak = max(
+                                peak, float(np.max(abs(np.sum(prefix, axis=-1, dtype=float) - 1)))
+                            )
+                        require(peak == record["row_errors"][p], (p, "probability mass"))
+                for key in NATIVE:
+                    if key == "fp64":
+                        limit = policy["limits"][name]
+                    elif name == "attention.probabilities":
+                        limit = 1e-5
+                    else:
+                        limit = (5e-5 if name == "logits" else 2e-5) + 2e-5 * np.abs(r["r2"])
                     verify_stats(
-                        err,
-                        results[key + "_mp"]["sites"][name],
-                        policy["limits"][name],
+                        r[key] - r["r2"],
+                        results[key + "_r2"]["sites"][name],
+                        limit,
                         site=name,
                         n_tokens=n,
                         candidate=r[key],
-                        reference=r["mpfr"],
-                        reference_low=r["low"],
+                        reference=r["r2"],
                     )
-            if name == "logits":
-                logits = r
+                if mp:
+                    require((r["gaps"] >= 0).all(), "MPFR convergence sign")
+                    verify_stats(
+                        r["gaps"],
+                        results["convergence"]["sites"][name],
+                        policy["convergence"],
+                        site=name,
+                        n_tokens=n,
+                    )
+                    for key in ("fp64", "r2"):
+                        # Subtract the high part first, avoiding cancellation of the low part.
+                        err = np.subtract(r[key], r["mpfr"], dtype=np.longdouble)
+                        err -= r["low"]
+                        verify_stats(
+                            err,
+                            results[key + "_mp"]["sites"][name],
+                            policy["limits"][name],
+                            site=name,
+                            n_tokens=n,
+                            candidate=r[key],
+                            reference=r["mpfr"],
+                            reference_low=r["low"],
+                        )
+                if name == "logits":
+                    logits = r
+    except ARCHIVE_DECODE_ERRORS as exc:
+        raise ValueError(f"malformed tensor archive at {file}: {type(exc).__name__}: {exc}") from exc
     if full:
         require(total == 7220 * n + 40 * n * (n + 1), "valid entries")
         for k, h in hashers.items():
@@ -1167,12 +1199,17 @@ def main(argv=None):
             print(f"recheck operational error: repeat summary not found: {args.repeat}", file=sys.stderr)
             return 2
     try:
-        out = census(args.root) if args.census else verify(args.root, repeat_summary=args.repeat)
-    except (ValueError, FileNotFoundError, KeyError, OSError, json.JSONDecodeError, TypeError, AttributeError) as exc:
-        print(f"recheck integrity error: {exc}", file=sys.stderr)
-        return 4
-    print(json.dumps(out, indent=2, allow_nan=False))
-    return exit_code(out)
+        try:
+            out = census(args.root) if args.census else verify(args.root, repeat_summary=args.repeat)
+        except INTEGRITY_ERRORS as exc:
+            print(f"recheck integrity error ({type(exc).__name__}): {exc}", file=sys.stderr)
+            return 4
+        print(json.dumps(out, indent=2, allow_nan=False))
+        return exit_code(out)
+    except Exception as exc:
+        print(f"recheck internal error ({type(exc).__name__}): {exc}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
