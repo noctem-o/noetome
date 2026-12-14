@@ -1,0 +1,487 @@
+{
+  "schema": "noetome.remediation.r2.v1",
+  "assignment": "NOETOME-001E-R2",
+  "generated_utc": "2026-12-14T20:59:32Z",
+  "verdict": "READY FOR FINAL TARGETED INDEPENDENT REVIEW",
+  "authority_note": "Author-verified targeted verifier remediation only; not independently accepted until final targeted independent review completes.",
+  "model_provenance": {
+    "assigned_model": "Gemini 4 Neon \u2014 High reasoning",
+    "observed_harness_configuration": "Gemini 4 Neon \u2014 Extra High reasoning",
+    "session_id": "f041f835-d5aa-4c40-aefe-8b77699d2457",
+    "single_agent_execution": true,
+    "subagents_spawned_in_001e_r2": 0,
+    "external_harnesses_invoked": 0,
+    "server_restart_note": "Transient API stream timeout / harness server restart occurred between 20:33:28Z and 20:48:23Z; transcript verified continuous Gemini 4 Neon (Extra High) execution with zero model substitution. Local transcript telemetry only; no cryptographic provider attestation."
+  },
+  "revisions": {
+    "pr4_sealed_head": "c08c22395f70d8cd21182ea5ea71f0f12f8efa5b",
+    "pr5_audit_base": "8e4f23b2f5f8e43edc5b0a0a2af9344aa8a3b577",
+    "pr6_audited_head": "22bd0345b2698e073a9f4cbad0f4912391497abf",
+    "remediation_branch": "noetome-001e",
+    "target_pr": "https://github.com/noctem-o/noetome/pull/6",
+    "pr_state": "OPEN (DRAFT)",
+    "prior_001e_doc_sha256": "430c575af1c2e45d465fded8d8532ad1dd0caa9c8cefce1793618cf4094b5474",
+    "prior_001e_receipt_sha256": "72ef16cecd5676a2816358bcfe677067a9b1294f70a161b3141dcd38c9510ee1"
+  },
+  "sol_audit_inputs": {
+    "workspace": "/home/noctem/Documents/Codex/2026-12-14/noetome-001e-r/artifacts",
+    "manifest_verified_30_of_30": true,
+    "report_sha256": "af90a53a5d83dd1aad616ef34c32303374e58fd96bcb48705381a45b80ba0670",
+    "audit_json_sha256": "4ae4f8e2584cd804fea74211bd057a53d22063d93566949a5ac161e7081710f9",
+    "fixture_hashes": {
+      "coverage_fixtures.py": "2f9763adcd9cd96fe5a6041a102e13b10796853e125eded1bc84624fec59b2b1",
+      "coordinate_fixtures.py": "f8c0be98507fad366532401eaf4f654fe3690a8d2ae3dbc11bd5cfb72e2c5dcc",
+      "preservation.py": "1f6507a5b9977dc0c5215884d88c66f588a021fda1b8e8d6b74b071e818da92a"
+    }
+  },
+  "protected_diff": {
+    "incremental_vs_22bd0345_code_files": {
+      "metrology/recheck.py": "a68030b8e1875dd0cd018b601de40616fb1763e647a81eccbef85d3961c61e28",
+      "metrology/test_remediation.py": "329eae3ec4b6a23d5f6b569286d38c98d82a4c18b79dcb5b7c846460b967d85d"
+    },
+    "incremental_protected_violations": [],
+    "complete_pr6_vs_8e4f23b2_code_and_prior_files": [
+      "docs/001E.md",
+      "metrology/metrics.py",
+      "metrology/pilot.py",
+      "metrology/recheck.py",
+      "metrology/report.py",
+      "metrology/test_remediation.py",
+      "results/001e/remediation.json"
+    ],
+    "computational_sources_unchanged": true,
+    "verifier_semantics_intentionally_updated": true,
+    "note": "Only metrology/recheck.py (production) and metrology/test_remediation.py (tests) changed in the incremental code delta vs 22bd0345; docs/001E.md and results/001e/remediation.json are preserved untouched. Computational sources and binaries are unchanged, while verifier semantics are intentionally tightened."
+  },
+  "closure_matrix": [
+    {
+      "finding": "001E-R-01",
+      "severity": "P3",
+      "parent": "001D-F03",
+      "status": "IMPLEMENTED \u2014 AUTHOR VERIFIED",
+      "root_cause": "inventory() rejected complete=False interrupted indices as closure errors (exit 4), non-dict JSON roots and non-int/non-bool fields raised uncaught TypeError/AttributeError (exit 1) or passed truthy string checks ('false'), and census lacked explicit non-numerical scope while accepting duplicate manifest branches, conflicting index/record statuses, and missing raw.npz.",
+      "changed_code": [
+        "metrology/recheck.py::validate_manifest, census, inventory, verify, main",
+        "metrology/test_remediation.py::TestR2VerifierRemediation.test_r01_interrupted_runs_types_and_census_scope"
+      ],
+      "original_challenge": "Sol coverage_fixtures.py (normal_interruption, measured_fail_and_unfinished, invalid_index_type, invalid_truthy_closure, bad_summary_count_type, duplicate_manifest_branch, conflicting_index_record_status, missing_ok/base/raw.npz)",
+      "corrected_result": "normal_interruption: verify=3/census=3; measured_fail_and_unfinished: verify=1/census=1 (preserving untested_branches=1); invalid_index_type & invalid_truthy_closure: verify=4/census=4; bad_summary_count_type: verify=4; duplicate_manifest_branch & conflicting_index_record_status: verify=4/census=4; missing raw.npz: verify=4/census=3; real interrupted artifacts/rehearsal: verify=3/census=3; census explicitly reports mode='census', scope='inventory_only_non_numerical', numerical_arrays_verified=False.",
+      "acceptance_criterion": "Full verify exits 3 on incomplete, 1 on verified failure plus unfinished coverage, 4 on malformed types and absent completed artifacts; census preserves inventory scope with explicit non-numerical labelling.",
+      "remaining_limitations": "Census intentionally does not open or numerically verify raw.npz contents or site summaries; numerical validation requires full verify mode."
+    },
+    {
+      "finding": "001E-R-02",
+      "severity": "P2",
+      "parent": "001D-F03",
+      "status": "IMPLEMENTED \u2014 AUTHOR VERIFIED",
+      "root_cause": "verify_repeat() accepted a 1-PID aggregate summary.json with extra profiles, boolean counts, and unrecognized keys, and promoted coverage to verified=True and covers_all_22_sites_for_all_branches=True without reconciling per-process execution receipts.",
+      "changed_code": [
+        "metrology/recheck.py::verify_repeat, verify",
+        "metrology/test_remediation.py::TestF03RecheckCoverageAndExits.test_2_valid_logits_only_limited_coverage_and_repeat_corroboration",
+        "metrology/test_remediation.py::TestR2VerifierRemediation.test_r02_repeat_rejections_and_receipt_reconciliation"
+      ],
+      "original_challenge": "Sol coverage_fixtures.py (all 7 repeat fixtures) and archived_coverage.py C1 repeat receipt verification",
+      "corrected_result": "All 7 Sol repeat fixtures (1-PID, wrong count, extra profile, boolean counts, duplicate PIDs, wrong manifest, extra index/rows keys) exit 4. Valid 10-PID summary.json alone passes schema validation with downgraded assurance_level='recorded_aggregate_summary', verified=False, per_process_receipts_reconciled=False, covers_all_22_sites_for_all_branches=False, scope='partial_disk_logits_plus_repeat_summary_only'. Partial process receipts (e.g., 1 of 10) or any tampered digest/PID/binary exit 4. Full retained c1_repeat/ (summary.json + 00.json..09.json) reconciles 10/10 receipts and all 3,633 digests (fp64=267, phase64=267, r2=267, r1=162, strict=2670) with assurance_level='independently_reconciled_repeat_receipts', all_22_sites_recomputed_from_disk=False, and all_22_sites_independently_reproduced=False.",
+      "acceptance_criterion": "Reject 1-PID, wrong types/counts, extra profiles, extra keys, and partial/inconsistent receipts; never promote aggregate summary alone to verified 22-site recomputation; distinguish recorded summary, reconciled receipts, and fresh independent reproduction.",
+      "remaining_limitations": "Reconciling retained 00.json..09.json proves cryptographic binding to the checked branch records, not fresh re-execution of repeat.py by recheck; only sample 00 records all-profile digests and full fp64_r2 site counts."
+    },
+    {
+      "finding": "001E-R-03",
+      "severity": "P3",
+      "parent": "001D-F03",
+      "status": "IMPLEMENTED \u2014 AUTHOR VERIFIED",
+      "root_cause": "verify() checked only total scalar count across all 22 sites (allowing compensating +1/-1 offsets), did not enforce minimum affine tolerance bounds (over>0 with max<=2e-5) or lower RMS admissibility (max/sqrt(n)), and did not explicitly document checked vs unverified summary-only fields.",
+      "changed_code": [
+        "metrology/recheck.py::expected_shape, expected_count, valid_index, verify_summary_only_site, verify",
+        "metrology/test_remediation.py::TestR2VerifierRemediation.test_r03_omitted_site_counts_and_affine_bounds"
+      ],
+      "original_challenge": "Sol coverage_fixtures.py (offset_omitted_site_counts, affine_impossible_exceedance, bad_summary_count_type, recorded_summary_only_fail)",
+      "corrected_result": "offset_omitted_site_counts, affine_impossible_exceedance, bad_summary_count_type, and impossible low-RMS all exit 4; consistent recorded_summary_only_fail exits 1 with recorded_summary_only_nonpassing_branches and explicit summary_only_verification (basis='recorded_internal_consistency_only_not_reconstructed', checked_fields, unverified_without_arrays). All 3,129 omitted C1 branch-sites pass with zero false positives.",
+      "acceptance_criterion": "Offset-count and impossible-affine fixtures fail integrity (exit 4); consistent recorded nonpass returns 1 and stays explicitly labelled as recorded consistency-checked, not reconstructed.",
+      "remaining_limitations": "Algebraic and domain sanity checks cannot reconstruct omitted intermediate arrays or verify exact local affine limits for unrecorded entries without full=True tensors."
+    },
+    {
+      "finding": "001E-R-04",
+      "severity": "P3",
+      "parent": "001D-F04",
+      "status": "IMPLEMENTED \u2014 AUTHOR VERIFIED",
+      "root_cause": "verify_stats() verified only scalar max_excess.excess and exceeded flag on retained arrays, accepting tampered site, index, signed discrepancy, local limit, and operand fields.",
+      "changed_code": [
+        "metrology/recheck.py::infer_tokens, unflatten_index, verify_stats, arrays",
+        "metrology/test_remediation.py::TestR2VerifierRemediation.test_r04_verify_stats_rejects_bad_max_excess_fields_and_causal_coords"
+      ],
+      "original_challenge": "Sol coordinate_fixtures.py (wrong index [1,33], signed, limit, excess, exceeded, site) plus causal attention.scores & operand tampering",
+      "corrected_result": "Sol unmodified coordinate_fixtures.py now returns recheck_rejects_bad_fields = {index: True, signed: True, limit: True, excess: True, exceeded: True, site: True} (6/6 rejected; was 2/6). Supplementary tests confirm rejection of wrong tie-break [0,2], bad candidate/reference/reference_low operands, and wrong causal attention.scores coordinates, while exact-equality, deterministic ties, causal masks, and historical records without max_excess all pass.",
+      "acceptance_criterion": "All injected coordinate, site, signed, tolerance, operand, and tie errors are rejected on retained arrays; exact-equality, tie, causal-mask, and historical-unavailable fixtures pass.",
+      "remaining_limitations": "Historical pre-001E archives do not store max_excess and are not rewritten; on logits-only branches, coordinates for omitted intermediate sites remain unreconstructible."
+    }
+  ],
+  "clarifications_on_prior_001e_record": [
+    "Per Sol's audit note (001E-R.md \u00a7F01 & audit.json:533), in the preserved docs/001E.md \u00a73 closure matrix summary cell, the 76-MPFR match applies specifically to rehearsal-recovered (84 MPFR-sampled signals, 76 resolved), matching docs/001E.md \u00a74.1; the earlier artifacts/calibration archive sampled MPFR on only 18 signal branches (17 resolved)."
+  ],
+  "verification": {
+    "sol_unmodified_coverage_fixtures": {
+      "full": {
+        "before_verify_exit": 0,
+        "after_verify_exit": 0,
+        "before_census_exit": 0,
+        "after_census_exit": 0,
+        "after_verify_status": "PASS",
+        "after_census_status": "PASS"
+      },
+      "partial_disk_pass": {
+        "before_verify_exit": 0,
+        "after_verify_exit": 0,
+        "before_census_exit": 0,
+        "after_census_exit": 0,
+        "after_verify_status": "PASS",
+        "after_census_status": "PASS"
+      },
+      "normal_interruption": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 3,
+        "before_census_exit": 3,
+        "after_census_exit": 3,
+        "after_verify_status": "BLOCKED",
+        "after_census_status": "BLOCKED"
+      },
+      "measured_fail_and_unfinished": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 1,
+        "before_census_exit": 1,
+        "after_census_exit": 1,
+        "after_verify_status": "FAIL",
+        "after_census_status": "FAIL"
+      },
+      "measured_fail_and_terminal_blocked": {
+        "before_verify_exit": 1,
+        "after_verify_exit": 1,
+        "before_census_exit": 1,
+        "after_census_exit": 1,
+        "after_verify_status": "FAIL",
+        "after_census_status": "FAIL"
+      },
+      "terminal_blocked_only": {
+        "before_verify_exit": 3,
+        "after_verify_exit": 3,
+        "before_census_exit": 3,
+        "after_census_exit": 3,
+        "after_verify_status": "BLOCKED",
+        "after_census_status": "BLOCKED"
+      },
+      "recorded_summary_only_fail": {
+        "before_verify_exit": 1,
+        "after_verify_exit": 1,
+        "before_census_exit": 1,
+        "after_census_exit": 1,
+        "after_verify_status": "FAIL",
+        "after_census_status": "FAIL"
+      },
+      "wrong_record_hash": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 3,
+        "after_census_exit": 3,
+        "after_verify_status": null,
+        "after_census_status": "BLOCKED"
+      },
+      "conflicting_index_record_status": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 4,
+        "after_verify_status": null,
+        "after_census_status": null
+      },
+      "duplicate_manifest_branch": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 4,
+        "after_verify_status": null,
+        "after_census_status": null
+      },
+      "unexpected_index_branch": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 3,
+        "after_census_exit": 3,
+        "after_verify_status": null,
+        "after_census_status": "BLOCKED"
+      },
+      "missing_manifest.json": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 4,
+        "after_census_exit": 4,
+        "after_verify_status": null,
+        "after_census_status": null
+      },
+      "missing_index.json": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 3,
+        "after_census_exit": 3,
+        "after_verify_status": null,
+        "after_census_status": "BLOCKED"
+      },
+      "missing_ok/base/record.json": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 3,
+        "after_census_exit": 3,
+        "after_verify_status": null,
+        "after_census_status": "BLOCKED"
+      },
+      "missing_ok/base/raw.npz": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 3,
+        "after_verify_status": null,
+        "after_census_status": "BLOCKED"
+      },
+      "malformed_json": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 4,
+        "after_census_exit": 4,
+        "after_verify_status": null,
+        "after_census_status": null
+      },
+      "invalid_index_type": {
+        "before_verify_exit": 1,
+        "after_verify_exit": 4,
+        "before_census_exit": 1,
+        "after_census_exit": 4,
+        "after_verify_status": null,
+        "after_census_status": null
+      },
+      "invalid_truthy_closure": {
+        "before_verify_exit": 0,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 4,
+        "after_verify_status": null,
+        "after_census_status": null
+      },
+      "offset_omitted_site_counts": {
+        "before_verify_exit": 0,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 0,
+        "after_verify_status": null,
+        "after_census_status": "PASS"
+      },
+      "scalar_contradiction": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 0,
+        "after_verify_status": null,
+        "after_census_status": "PASS"
+      },
+      "affine_impossible_exceedance": {
+        "before_verify_exit": 0,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 0,
+        "after_verify_status": null,
+        "after_census_status": "PASS"
+      },
+      "missing_summary_site": {
+        "before_verify_exit": 4,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 0,
+        "after_verify_status": null,
+        "after_census_status": "PASS"
+      },
+      "bad_summary_count_type": {
+        "before_verify_exit": 1,
+        "after_verify_exit": 4,
+        "before_census_exit": 0,
+        "after_census_exit": 0,
+        "after_verify_status": null,
+        "after_census_status": "PASS"
+      },
+      "aggregate_only_one_pid": {
+        "before_exit": 0,
+        "after_exit": 4,
+        "after_stderr": [
+          "recheck integrity error: inconsistent measurement at repeat pids"
+        ]
+      },
+      "wrong_required_count": {
+        "before_exit": 4,
+        "after_exit": 4,
+        "after_stderr": [
+          "recheck integrity error: inconsistent measurement at repeat pids"
+        ]
+      },
+      "unexpected_profile": {
+        "before_exit": 0,
+        "after_exit": 4,
+        "after_stderr": [
+          "recheck integrity error: inconsistent measurement at repeat pids"
+        ]
+      },
+      "boolean_profile_counts": {
+        "before_exit": 0,
+        "after_exit": 4,
+        "after_stderr": [
+          "recheck integrity error: inconsistent measurement at repeat pids"
+        ]
+      },
+      "duplicate_pids": {
+        "before_exit": 4,
+        "after_exit": 4,
+        "after_stderr": [
+          "recheck integrity error: inconsistent measurement at repeat pids"
+        ]
+      },
+      "wrong_manifest": {
+        "before_exit": 4,
+        "after_exit": 4,
+        "after_stderr": [
+          "recheck integrity error: inconsistent measurement at repeat manifest"
+        ]
+      },
+      "wrong_index_and_empty_rows": {
+        "before_exit": 0,
+        "after_exit": 4,
+        "after_stderr": [
+          "recheck integrity error: inconsistent measurement at repeat summary schema"
+        ]
+      }
+    },
+    "sol_unmodified_coordinate_fixtures": {
+      "before_rejects_bad_fields": {
+        "index": false,
+        "signed": false,
+        "limit": false,
+        "excess": true,
+        "exceeded": true,
+        "site": false
+      },
+      "after_rejects_bad_fields": {
+        "index": true,
+        "signed": true,
+        "limit": true,
+        "excess": true,
+        "exceeded": true,
+        "site": true
+      },
+      "historical_counts_and_stats_identical": true
+    },
+    "test_suites": {
+      "remediation": {
+        "passed": 20,
+        "failed": 0,
+        "log": "/home/noctem/Documents/Codex/2026-12-14/noetome-001e-r2/evidence/remediation_tests.log",
+        "sha256": "bf3f6c43e71a5e3609f284fb45502e85c696ce3baaf7bbaa5598380b3b0f791e"
+      },
+      "other_metrology": {
+        "passed": 15,
+        "failed": 0,
+        "log": "/home/noctem/Documents/Codex/2026-12-14/noetome-001e-r2/evidence/metrology_tests.log",
+        "sha256": "f93e047293c09203edbeb01c767694d8834ff8f559d531c7265ff003b8436138"
+      },
+      "core": {
+        "passed": 29,
+        "failed": 0,
+        "log": "/home/noctem/Documents/Codex/2026-12-14/noetome-001e-r2/evidence/core_tests.log",
+        "sha256": "079db22b1abc3453da7da7ba1eb82dd46edf5ff889bec7e10098330e39dc04e3"
+      },
+      "total_passed": 64
+    },
+    "real_archive_checks": {
+      "interrupted_rehearsal_verify": {
+        "exit_code": 3,
+        "status": "BLOCKED",
+        "scope": "incomplete_interrupted",
+        "trajectories_verified": 20,
+        "untested_branches": 134
+      },
+      "interrupted_rehearsal_census": {
+        "exit_code": 3,
+        "status": "BLOCKED",
+        "scope": "inventory_only_non_numerical",
+        "numerical_arrays_verified": false
+      },
+      "c1_repeat_downgrade_test": {
+        "summary_only_assurance": "recorded_aggregate_summary",
+        "summary_only_verified": false,
+        "with_receipts_assurance": "independently_reconciled_repeat_receipts",
+        "with_receipts_verified": true,
+        "reconciled_digests": {
+          "fp64": 267,
+          "phase64": 267,
+          "r1": 162,
+          "r2": 267,
+          "strict": 2670
+        }
+      },
+      "c1_full_readonly_recheck_with_repeat": {
+        "exit_code": 0,
+        "status": "PASS",
+        "scope": "partial_disk_logits_plus_reconciled_repeat_receipts",
+        "assurance_level": "independently_reconciled_receipts",
+        "all_22_sites_recomputed_from_disk": false,
+        "reconciled_process_receipts": 10,
+        "reconciled_digests": {
+          "fp64": 267,
+          "phase64": 267,
+          "r1": 162,
+          "r2": 267,
+          "strict": 2670
+        },
+        "input_hashes_unchanged": true,
+        "receipt_path": "/home/noctem/Documents/Codex/2026-12-14/noetome-001e-r2/evidence/c1_recheck_r2.json",
+        "receipt_sha256": "33e9c334edc69dc8d62af662c79c79402398d4bfc2d7f0555e30c99187e177b2"
+      }
+    },
+    "ci_and_ael_status": {
+      "pr6_prior_head_22bd0345_ci": {
+        "ael_structural_check_non_blocking": "FAILURE",
+        "macroscope_correctness_check": "SKIPPED"
+      },
+      "local_readonly_ael_r2": {
+        "exit_code": 1,
+        "total_diagnostics": 37,
+        "incremental_diagnostics_from_r2": 0,
+        "by_rule": {
+          "bind/broken-anchor": 1,
+          "drift/verifier-modified": 7,
+          "drift/signature-changed": 10,
+          "bind/unowned-file": 19
+        }
+      },
+      "note": "001D-F05 / PR #3 AEL reconciliation remains intentionally out of scope."
+    }
+  },
+  "preserved_scientific_dispositions": {
+    "c1_intervention_signals": {
+      "signals": 84,
+      "fp64_resolved": 82,
+      "mpfr_resolved": 82,
+      "complete_binary32_sign_recovery": "53/82 FAIL",
+      "unresolved_binary32_signals": 29,
+      "jointly_resolved_sign_recovery": "53/53 PASS",
+      "coarse_effect_sign_recovery": "48/48 PASS"
+    },
+    "protocol_v1_portable_strict": "FAIL",
+    "phase64_protocol_v1_compatibility": "FAIL (diagnostic only)",
+    "native_fp64_vs_r2": "PASS (within frozen C1 scope)",
+    "native_fp64_vs_mpfr200": "PASS (within scope)",
+    "r2_vs_mpfr200": "PASS (within scope)",
+    "mpfr200_256_convergence": "PASS",
+    "complete_binary32_sign_recovery": "FAIL",
+    "distribution_dependent_error_ordering": "PASS (within tested panel)",
+    "historical_replay": "PASS (within established scope)",
+    "founding_archive": "BLOCKED",
+    "fresh_native_directly_encoded_trial": "BLOCKED",
+    "general_continuation_and_continuous_dynamics": "UNTESTED",
+    "ceiling_caveat": "Observed numerical error ceilings are empirical panel results, not universal mathematical bounds."
+  }
+}

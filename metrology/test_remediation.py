@@ -1,7 +1,9 @@
-"""Targeted regression tests for NOETOME-001E (F01-F04)."""
+"""Targeted regression tests for NOETOME-001E (F01-F04) and NOETOME-001E-R2 (001E-R-01..04)."""
 
+import copy
 import io
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -331,24 +333,75 @@ class TestF03RecheckCoverageAndExits(unittest.TestCase):
         self.assertEqual(data["coverage"]["recomputed_site_comparisons"], 1)
         self.assertIsNone(data["coverage"]["repeat_corroboration"])
 
-        # Now provide a matching repeat summary receipt -> corroborated explicitly
+        # Summary-only repeat receipt (no sibling 00.json..09.json) validates schema/totals only
+        # and must NOT promote coverage to verified per-process reconciliation (001E-R-02).
         idx = recheck.read(self.logits_root / "index.json")
-        rep_path = self.td / "repeat_summary.json"
-        rep_path.write_text(
-            json.dumps(
-                dict(
-                    status="PASS",
-                    pids=list(range(100, 110)),
-                    mismatches=[],
-                    totals=dict(fp64=1, phase64=1, r1=1, r2=1, strict=10),
-                    manifest_sha256=idx["manifest_sha256"],
-                )
-            )
+        manifest = recheck.read(self.logits_root / "manifest.json")
+        rec = recheck.read(self.logits_root / "toy/base/record.json")
+        sum_dir = self.td / "repeat_summary_only"
+        sum_dir.mkdir(exist_ok=True)
+        rep_path = sum_dir / "summary.json"
+        pids = list(range(100, 110))
+        rep_payload = dict(
+            status="PASS",
+            pids=pids,
+            mismatches=[],
+            totals=dict(fp64=1, phase64=1, r1=1, r2=1, strict=10),
+            manifest_sha256=idx["manifest_sha256"],
         )
+        rep_path.write_text(json.dumps(rep_payload))
         cp2 = self.run_cli(self.logits_root, "--repeat", rep_path)
         self.assertEqual(cp2.returncode, 0, cp2.stderr)
         data2 = json.loads(cp2.stdout)
-        self.assertTrue(data2["coverage"]["repeat_corroboration"]["verified"])
+        rc2 = data2["coverage"]["repeat_corroboration"]
+        self.assertEqual(data2["coverage"]["scope"], "partial_disk_logits_plus_repeat_summary_only")
+        self.assertTrue(rc2["summary_integrity_verified"])
+        self.assertFalse(rc2["per_process_receipts_reconciled"])
+        self.assertFalse(rc2["verified"])
+        self.assertFalse(rc2["covers_all_22_sites_for_all_branches"])
+        self.assertEqual(rc2["assurance_level"], "recorded_aggregate_summary")
+
+        # Providing all 10 per-process receipts bound to record["digests"] yields reconciled receipt assurance.
+        full_rep_dir = self.td / "repeat_with_receipts"
+        full_rep_dir.mkdir(exist_ok=True)
+        full_rep_path = full_rep_dir / "summary.json"
+        full_rep_path.write_text(json.dumps(rep_payload))
+        strict_bin = manifest["identity"]["build"]["strict"]["sha256"]
+        for i, pid in enumerate(pids):
+            dig = (
+                dict(
+                    strict=rec["digests"]["strict"],
+                    phase64=rec["digests"]["phase64"],
+                    fp64=rec["digests"]["fp64"],
+                    r2=rec["digests"]["r2"],
+                    r1=rec["digests"]["strict"],
+                )
+                if i == 0
+                else dict(strict=rec["digests"]["strict"])
+            )
+            (full_rep_dir / f"{i:02d}.json").write_text(
+                json.dumps(
+                    dict(
+                        pid=pid,
+                        all_paths=(i == 0),
+                        manifest_sha256=idx["manifest_sha256"],
+                        binary=strict_bin,
+                        rows={"toy/base": dict(digests=dig, mismatch=[])},
+                    )
+                )
+            )
+        cp3 = self.run_cli(self.logits_root, "--repeat", full_rep_path)
+        self.assertEqual(cp3.returncode, 0, cp3.stderr)
+        data3 = json.loads(cp3.stdout)
+        rc3 = data3["coverage"]["repeat_corroboration"]
+        self.assertEqual(
+            data3["coverage"]["scope"], "partial_disk_logits_plus_reconciled_repeat_receipts"
+        )
+        self.assertEqual(rc3["assurance_level"], "independently_reconciled_repeat_receipts")
+        self.assertTrue(rc3["verified"])
+        self.assertTrue(rc3["per_process_receipts_reconciled"])
+        self.assertFalse(data3["coverage"]["all_22_sites_recomputed_from_disk"])
+        self.assertFalse(rc3["all_22_sites_independently_reproduced"])
 
     def test_3_measured_failure_and_failure_with_blocked(self):
         # Create a genuine FAIL on toy/base logits (with full=True, updated hashes/stats)
@@ -371,10 +424,16 @@ class TestF03RecheckCoverageAndExits(unittest.TestCase):
             h.update(f"{name}|{a.dtype.str}|{a.shape}|".encode())
             h.update(memoryview(a).cast("B"))
         rec["digests"]["fp64"] = h.hexdigest()
-        # Update logits stats for fp64_r2 and fp64_mp
-        for key, err in (
-            ("fp64_r2", mod["fp64/logits"] - mod["r2/logits"]),
-            ("fp64_mp", (mod["fp64/logits"].astype(np.longdouble) - mod["mpfr/logits"]) - mod["low/logits"]),
+        # Update logits stats for fp64_r2 and fp64_mp (including operands for 001E-R-04)
+        for key, err, cand, ref, low in (
+            ("fp64_r2", mod["fp64/logits"] - mod["r2/logits"], mod["fp64/logits"], mod["r2/logits"], None),
+            (
+                "fp64_mp",
+                (mod["fp64/logits"].astype(np.longdouble) - mod["mpfr/logits"]) - mod["low/logits"],
+                mod["fp64/logits"],
+                mod["mpfr/logits"],
+                mod["low/logits"],
+            ),
         ):
             abs_e = np.abs(err)
             p50, p99 = np.quantile(abs_e, [0.50, 0.99], method="inverted_cdf")
@@ -390,6 +449,9 @@ class TestF03RecheckCoverageAndExits(unittest.TestCase):
             if "max_excess" in rec["results"][key]["sites"]["logits"]:
                 rec["results"][key]["sites"]["logits"]["max_excess"].update(
                     index=list(map(int, arg)),
+                    candidate=float(cand[arg]),
+                    reference=float(ref[arg]),
+                    reference_low=0.0 if low is None else float(low[arg]),
                     signed=float(err[arg]),
                     limit=lim,
                     excess=float(abs_e[arg] - lim),
@@ -470,7 +532,10 @@ class TestF03RecheckCoverageAndExits(unittest.TestCase):
         # Mark a recorded intermediate site as failing while raw.npz retains only logits (full=False)
         site = rec["results"]["fp64_r2"]["sites"]["attention.scores"]
         site["max"] = 1e-9
+        site["rms"] = max(site["rms"], 1e-9 / math.sqrt(site["n"]))
         site["worst"]["signed"] = 1e-9
+        if "candidate" in site["worst"] and "reference" in site["worst"]:
+            site["worst"]["candidate"] = site["worst"]["reference"] + 1e-9
         site["over"] = 1
         if "max_excess" in site:
             lim = plan.LIMITS["attention.scores"]
@@ -658,6 +723,365 @@ class TestF04MetricsMaxExcess(unittest.TestCase):
         self.assertEqual(lg_new["max_excess"]["case"], "case-0/base")
         self.assertEqual(lg_new["max_excess"]["index"], [0, 2])
         self.assertFalse(lg_new["max_excess"]["exceeded"])
+
+
+class TestR2VerifierRemediation(unittest.TestCase):
+    """Targeted regression tests for NOETOME-001E-R2 findings (001E-R-01..001E-R-04)."""
+
+    def _run_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, "-m", "metrology.recheck", *map(str, args)],
+            capture_output=True,
+            text=True,
+        )
+
+    def _make_archive(self, root: Path, statuses: dict[str, str], *, full: bool = False):
+        sizes = {
+            name: (1,) + tuple(1 if dim == -1 else dim for dim in dims)
+            for name, dims in recheck.SHAPES.items()
+        }
+        manifest = dict(
+            format="noetome.panel.v2",
+            cases=[
+                dict(key=k, tokens=[0], branches=[dict(key="base", spec=None, oracle=False)])
+                for k in statuses
+            ],
+            identity=dict(
+                build=dict(strict=dict(sha256="a" * 64)),
+                controls=dict(
+                    limits=dict.fromkeys(sizes, 0.01),
+                    mass=dict.fromkeys(recheck.EVALUATORS, 0.01),
+                ),
+            ),
+        )
+        raw_inv = json.dumps(manifest["cases"], sort_keys=True, separators=(",", ":")) + "\n"
+        manifest["inventory_sha256"] = run.sha(raw_inv.encode())
+        root.mkdir(parents=True, exist_ok=True)
+        m_sha = run.publish(root / "manifest.json", manifest)
+        index = dict(
+            manifest_sha256=m_sha,
+            complete="UNTESTED" not in statuses.values(),
+            branches={},
+        )
+        if index["complete"]:
+            index.update(manifest_stable=True, identity_stable=True)
+        for key, status in statuses.items():
+            label = f"{key}/base"
+            folder = root / label
+            if status == "UNTESTED":
+                index["branches"][label] = dict(status="UNTESTED")
+                continue
+            rec = dict(
+                key=label,
+                manifest_sha256=m_sha,
+                status="FAIL" if status == "RECORDED" else status,
+            )
+            if status != "BLOCKED":
+                wanted = dict(r1_identity=True, r1_neutral=True)
+                runstate = dict(mxcsr=0x1F80, rounding=0, ftz=False, daz=False, exceptions=0)
+                event = dict(entry=runstate, exit=runstate)
+                execution = dict(
+                    r1_digest="", r1=[dict(mxcsr_entry=0x1F80, mxcsr_exit=0x1F80)]
+                )
+                payload, results, digests = {}, {}, {}
+                for profile in recheck.EVALUATORS:
+                    if profile != "r2":
+                        wanted.update({profile + "_order": True, profile + "_neutral": True})
+                        execution[profile] = [event]
+                    h = recheck.hashlib.sha256()
+                    for name in sorted(sizes) if full else ["logits"]:
+                        arr = np.zeros(
+                            sizes[name],
+                            dtype="<f4" if profile in ("strict", "phase64") else "<f8",
+                        )
+                        if name == "attention.probabilities":
+                            arr.fill(1.0)
+                        if status == "FAIL" and name == "logits" and profile == "fp64":
+                            arr.flat[0] = 0.125
+                        payload[profile + "/" + name] = arr
+                        h.update(f"{name}|{arr.dtype.str}|{arr.shape}|".encode())
+                        h.update(arr.tobytes())
+                    digests[profile] = h.hexdigest()
+                execution["r1_digest"] = digests["strict"]
+                for profile in recheck.NATIVE:
+                    sites = {}
+                    for name, dims in sizes.items():
+                        cnt = int(np.prod(dims))
+                        dev = (
+                            0.125
+                            if profile == "fp64"
+                            and (status, name) in (("FAIL", "logits"), ("RECORDED", "attention.output"))
+                            else 0.0
+                        )
+                        sites[name] = dict(
+                            n=cnt,
+                            over=int(bool(dev)),
+                            max=dev,
+                            p50=0.0,
+                            p99=0.0,
+                            rms=dev / math.sqrt(cnt),
+                            worst=dict(signed=dev),
+                        )
+                    results[profile + "_r2"] = dict(
+                        sites=sites, over=sum(x["over"] for x in sites.values())
+                    )
+                folder.mkdir(parents=True, exist_ok=True)
+                np.savez(folder / "raw.npz", **payload)
+                rec.update(
+                    full=full,
+                    shared_prefix=0,
+                    oracle=None,
+                    pair=[0, 1],
+                    controls=wanted,
+                    execution=execution,
+                    digests=digests,
+                    row_errors=dict.fromkeys(recheck.EVALUATORS, 0.0),
+                    results=results,
+                    gates=dict(
+                        controls=True,
+                        probability=True,
+                        fp64_r2=status not in ("FAIL", "RECORDED"),
+                    ),
+                    raw_sha256=run.hash_file(folder / "raw.npz"),
+                )
+            rec_sha = run.publish(folder / "record.json", rec)
+            index["branches"][label] = dict(status=rec["status"], sha256=rec_sha)
+        run.publish(root / "index.json", index)
+        return root
+
+    def _mutate(self, root: Path, branch: str, fn):
+        p = root / branch / "record.json"
+        rec = recheck.read(p)
+        fn(rec)
+        idx = recheck.read(root / "index.json")
+        idx["branches"][branch]["sha256"] = run.publish(p, rec)
+        run.publish(root / "index.json", idx)
+
+    def test_r01_interrupted_runs_types_and_census_scope(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            # Live interruption: PASS + UNTESTED -> exit 3 in both verify and census
+            inter = self._make_archive(base / "inter", dict(ok="PASS", pending="UNTESTED"))
+            v = self._run_cli(inter)
+            c = self._run_cli("--census", inter)
+            self.assertEqual(v.returncode, 3, v.stderr)
+            self.assertEqual(c.returncode, 3, c.stderr)
+            vdata, cdata = json.loads(v.stdout), json.loads(c.stdout)
+            self.assertEqual(vdata["status"], "BLOCKED")
+            self.assertEqual(vdata["coverage"]["untested_branches"], 1)
+            self.assertEqual(vdata["coverage"]["scope"], "incomplete_interrupted")
+            self.assertEqual(cdata["coverage"]["scope"], "inventory_only_non_numerical")
+            self.assertFalse(cdata["coverage"]["numerical_arrays_verified"])
+
+            # Measured FAIL + UNTESTED -> exit 1 in both verify and census, preserving UNTESTED
+            mixed = self._make_archive(base / "mixed", dict(bad="FAIL", pending="UNTESTED"))
+            mv = self._run_cli(mixed)
+            mc = self._run_cli("--census", mixed)
+            self.assertEqual(mv.returncode, 1, mv.stderr)
+            self.assertEqual(mc.returncode, 1, mc.stderr)
+            mvdata = json.loads(mv.stdout)
+            self.assertEqual(mvdata["nonpassing"], {"bad/base": "FAIL", "pending/base": "UNTESTED"})
+            self.assertEqual(mvdata["coverage"]["untested_branches"], 1)
+
+            # Invalid index JSON type ([]) -> exit 4 in both verify and census
+            bad_idx = self._make_archive(base / "bad_idx", dict(ok="PASS"))
+            (bad_idx / "index.json").write_text("[]")
+            self.assertEqual(self._run_cli(bad_idx).returncode, 4)
+            self.assertEqual(self._run_cli("--census", bad_idx).returncode, 4)
+
+            # Truthy string closure ("false") -> exit 4 in both verify and census
+            truthy = self._make_archive(base / "truthy", dict(ok="PASS"))
+            idx = recheck.read(truthy / "index.json")
+            idx["complete"] = "false"
+            run.publish(truthy / "index.json", idx)
+            self.assertEqual(self._run_cli(truthy).returncode, 4)
+            self.assertEqual(self._run_cli("--census", truthy).returncode, 4)
+
+            # Census must not return 0 on conflicting record status or missing raw.npz
+            conflict = self._make_archive(base / "conflict", dict(ok="PASS"))
+            self._mutate(conflict, "ok/base", lambda r: r.update(status="FAIL"))
+            self.assertEqual(self._run_cli(conflict).returncode, 4)
+            self.assertEqual(self._run_cli("--census", conflict).returncode, 4)
+
+            miss_raw = self._make_archive(base / "miss_raw", dict(ok="PASS"))
+            (miss_raw / "ok/base/raw.npz").unlink()
+            self.assertEqual(self._run_cli(miss_raw).returncode, 4)
+            self.assertEqual(self._run_cli("--census", miss_raw).returncode, 3)
+
+    def test_r02_repeat_rejections_and_receipt_reconciliation(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            root = self._make_archive(base / "ok", dict(ok="PASS"))
+            m_sha = recheck.digest(root / "manifest.json")
+            rec = recheck.read(root / "ok/base/record.json")
+            valid_10 = dict(
+                manifest_sha256=m_sha,
+                status="PASS",
+                mismatches=[],
+                pids=list(range(10, 20)),
+                totals=dict(fp64=1, phase64=1, r2=1, r1=1, strict=10),
+            )
+            bad_cases = [
+                ("one_pid", {**valid_10, "pids": [7], "totals": {**valid_10["totals"], "strict": 1}}),
+                ("wrong_count", {**valid_10, "totals": {**valid_10["totals"], "fp64": 0}}),
+                ("extra_profile", {**valid_10, "totals": {**valid_10["totals"], "extra": 1}}),
+                ("bool_totals", {**valid_10, "totals": dict.fromkeys(valid_10["totals"], True)}),
+                ("extra_schema_keys", {**valid_10, "index_sha256": "wrong", "rows": {}}),
+                ("dup_pids", {**valid_10, "pids": [10] * 10}),
+            ]
+            for label, payload in bad_cases:
+                d = base / ("rep_" + label)
+                d.mkdir()
+                p = d / "summary.json"
+                p.write_text(json.dumps(payload))
+                cp = self._run_cli(root, "--repeat", p)
+                self.assertEqual(cp.returncode, 4, (label, cp.stdout, cp.stderr))
+
+            # Partial process receipts (00.json only, missing 01..09.json) -> rejected (exit 4)
+            part_dir = base / "rep_partial"
+            part_dir.mkdir()
+            (part_dir / "summary.json").write_text(json.dumps(valid_10))
+            (part_dir / "00.json").write_text(
+                json.dumps(
+                    dict(
+                        pid=10,
+                        all_paths=True,
+                        manifest_sha256=m_sha,
+                        binary="a" * 64,
+                        rows={"ok/base": dict(digests={**rec["digests"], "r1": rec["digests"]["strict"]}, mismatch=[])},
+                    )
+                )
+            )
+            self.assertEqual(self._run_cli(root, "--repeat", part_dir / "summary.json").returncode, 4)
+
+            # Complete 10 receipts with one tampered digest -> rejected (exit 4)
+            tamper_dir = base / "rep_tamper"
+            tamper_dir.mkdir()
+            (tamper_dir / "summary.json").write_text(json.dumps(valid_10))
+            for i, pid in enumerate(valid_10["pids"]):
+                dig = (
+                    {**rec["digests"], "r1": rec["digests"]["strict"]}
+                    if i == 0
+                    else dict(strict=rec["digests"]["strict"])
+                )
+                if i == 5:
+                    dig["strict"] = "0" * 64
+                (tamper_dir / f"{i:02d}.json").write_text(
+                    json.dumps(
+                        dict(
+                            pid=pid,
+                            all_paths=(i == 0),
+                            manifest_sha256=m_sha,
+                            binary="a" * 64,
+                            rows={"ok/base": dict(digests=dig, mismatch=[])},
+                        )
+                    )
+                )
+            self.assertEqual(self._run_cli(root, "--repeat", tamper_dir / "summary.json").returncode, 4)
+
+    def test_r03_omitted_site_counts_and_affine_bounds(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            # Compensating +1/-1 site counts -> exit 4
+            off = self._make_archive(base / "offset", dict(ok="PASS"))
+            def do_offset(r):
+                s = r["results"]["fp64_r2"]["sites"]
+                s["embedding"]["n"] += 1
+                s["attention.output"]["n"] -= 1
+            self._mutate(off, "ok/base", do_offset)
+            self.assertEqual(self._run_cli(off).returncode, 4)
+
+            # String site count -> exit 4 (not uncaught exit 1)
+            str_n = self._make_archive(base / "str_n", dict(ok="PASS"))
+            self._mutate(str_n, "ok/base", lambda r: r["results"]["fp64_r2"]["sites"]["embedding"].update(n="64"))
+            self.assertEqual(self._run_cli(str_n).returncode, 4)
+
+            # Impossible affine exceedance (over=1 while max=0.0 < 2e-5) -> exit 4
+            aff = self._make_archive(base / "aff", dict(ok="PASS"))
+            self._mutate(aff, "ok/base", lambda r: r["results"]["strict_r2"]["sites"]["attention.output"].update(over=1))
+            self.assertEqual(self._run_cli(aff).returncode, 4)
+
+            # Impossible RMS below max/sqrt(n) -> exit 4
+            rms_low = self._make_archive(base / "rms_low", dict(ok="PASS"))
+            self._mutate(
+                rms_low,
+                "ok/base",
+                lambda r: r["results"]["strict_r2"]["sites"]["attention.output"].update(
+                    max=1e-4, rms=0.0, worst=dict(signed=1e-4), over=1
+                ),
+            )
+            self.assertEqual(self._run_cli(rms_low).returncode, 4)
+
+            # Consistent omitted-site FP64 failure -> exit 1 + recorded summary-only label
+            rec_fail = self._make_archive(base / "rec_fail", dict(omitted="RECORDED"))
+            cp = self._run_cli(rec_fail)
+            self.assertEqual(cp.returncode, 1, cp.stderr)
+            data = json.loads(cp.stdout)
+            self.assertEqual(data["coverage"]["recorded_summary_only_nonpassing_branches"], ["omitted/base"])
+            self.assertEqual(
+                data["coverage"]["summary_only_verification"]["basis"],
+                "recorded_internal_consistency_only_not_reconstructed",
+            )
+
+    def test_r04_verify_stats_rejects_bad_max_excess_fields_and_causal_coords(self):
+        ref = dummy_sites(2, np.float64)
+        cand = dummy_sites(2, np.float32)
+        ref["final.rms"][0, 0] = 32.0
+        cand["final.rms"][0, 0] = np.float32(32.0004)
+        cand["final.rms"][0, 1] = np.float32(-2.5e-5)
+        cand["final.rms"][0, 2] = np.float32(2.5e-5)
+        out = metrics.compare(cand, ref, {}, f32=True)
+        stat = out["sites"]["final.rms"]
+        err = cand["final.rms"].astype(np.float64) - ref["final.rms"]
+        lim = 2e-5 + 2e-5 * np.abs(ref["final.rms"])
+
+        # Valid descriptor passes both 3-arg and full-kwarg forms.
+        recheck.verify_stats(err.ravel(), stat, lim.ravel())
+        recheck.verify_stats(
+            err, stat, lim, site="final.rms", n_tokens=2, candidate=cand["final.rms"], reference=ref["final.rms"]
+        )
+
+        # Every tampered field (including wrong tie-break [0, 2] and bad candidate/reference) is rejected.
+        for key, bad_val in (
+            ("index", [1, 33]),
+            ("index", [0, 2]),
+            ("signed", 0.1),
+            ("limit", 0.1),
+            ("excess", 0.1),
+            ("exceeded", False),
+            ("site", "logits"),
+            ("candidate", 99.0),
+            ("reference", 99.0),
+            ("reference_low", 1.0),
+        ):
+            wrong = copy.deepcopy(stat)
+            wrong["max_excess"][key] = bad_val
+            with self.assertRaises(ValueError, msg=f"3-arg verify_stats did not reject {key}={bad_val}"):
+                recheck.verify_stats(err.ravel(), wrong, lim.ravel())
+            with self.assertRaises(ValueError, msg=f"full verify_stats did not reject {key}={bad_val}"):
+                recheck.verify_stats(
+                    err, wrong, lim, site="final.rms", n_tokens=2, candidate=cand["final.rms"], reference=ref["final.rms"]
+                )
+
+        # Causal site (attention.scores) coordinate unflatten & rejection check
+        ref["attention.scores"][1, 2, 3, 1] = 1.0
+        cand["attention.scores"][1, 2, 3, 1] = np.float32(1.0 + 1e-3)
+        out_c = metrics.compare(cand, ref, {}, f32=True)
+        sc_stat = out_c["sites"]["attention.scores"]
+        self.assertEqual(sc_stat["max_excess"]["index"], [1, 2, 3, 1])
+        flat_cand = np.concatenate([cand["attention.scores"][t, ..., : t + 1].ravel() for t in range(2)])
+        flat_ref = np.concatenate([ref["attention.scores"][t, ..., : t + 1].ravel() for t in range(2)])
+        flat_err = flat_cand.astype(np.float64) - flat_ref
+        flat_lim = 2e-5 + 2e-5 * np.abs(flat_ref)
+        recheck.verify_stats(
+            flat_err, sc_stat, flat_lim, site="attention.scores", n_tokens=2, candidate=flat_cand, reference=flat_ref
+        )
+        bad_sc = copy.deepcopy(sc_stat)
+        bad_sc["max_excess"]["index"] = [1, 2, 3, 0]
+        with self.assertRaises(ValueError):
+            recheck.verify_stats(
+                flat_err, bad_sc, flat_lim, site="attention.scores", n_tokens=2, candidate=flat_cand, reference=flat_ref
+            )
 
 
 if __name__ == "__main__":
