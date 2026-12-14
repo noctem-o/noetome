@@ -1,0 +1,164 @@
+{
+  "schema": "noetome.integration.001f.v1",
+  "assignment": "NOETOME-001F",
+  "generated_utc": "2026-12-14T21:53:30Z",
+  "pre_merge_status": "READY FOR CONTROLLED INTEGRATION SEQUENCE",
+  "authority_distinction": "Claude Opus 5.5 independently audited aa381672d33d19ba5e45106009d0f12690def3fa (verdict: READY TO MERGE AS EXPERIMENTAL RESEARCH). The subsequent 001F commit resolving nonblocking P3 finding R3-01 and correcting repeat-evidence documentation wording is author-verified by Gemini 4 Neon and was not separately audited by Opus.",
+  "implementation_provenance": {
+    "assigned_model": "Gemini 4 Neon \u2014 High reasoning",
+    "observed_harness_configuration": "Gemini 4 Neon \u2014 Extra High reasoning",
+    "session_id": "f041f835-d5aa-4c40-aefe-8b77699d2457",
+    "single_agent_execution": true,
+    "subagents_spawned": 0,
+    "external_harnesses_invoked": 0,
+    "telemetry_caveat": "Configured identity plus local harness transcript telemetry; no cryptographic provider-level attestation."
+  },
+  "independent_final_audit": {
+    "assignment": "NOETOME-001E-R3",
+    "verdict": "READY TO MERGE AS EXPERIMENTAL RESEARCH",
+    "audited_revision": "aa381672d33d19ba5e45106009d0f12690def3fa",
+    "reviewer_provenance": {
+      "configured_model": "claude-opus-5-5 (Claude Opus 5.5)",
+      "transcript_model_all_turns": "claude-opus-5-5",
+      "transcript_effort": "high",
+      "claude_code_transcript_version": "2.1.345",
+      "claude_code_cli_installed": "2.1.347",
+      "session_id": "d4663b7a-5d79-4ac0-93c0-cad3da2e9fd0",
+      "harness": "Claude desktop app, Code tab (single local session)",
+      "subagents": 0,
+      "external_harnesses": 0,
+      "model_switching": false,
+      "provider_side_verifiable": false,
+      "note": "Configured identity plus local transcript telemetry; provider-side effective model and effort not independently verifiable."
+    },
+    "closed_findings": {
+      "001E-R-01": "CLOSED",
+      "001E-R-02": "CLOSED",
+      "001E-R-03": "CLOSED",
+      "001E-R-04": "CLOSED"
+    },
+    "independent_regressions": {
+      "remediation": "20/20",
+      "other_metrology": "15/15",
+      "core": "29/29",
+      "total": "64/64",
+      "changed_assertions": "intentional contract tightening (R-02 removed verified=True for summary-only; R-04 operand fields; R-03 RMS-consistent fixture)"
+    },
+    "independent_r02_negative_controls": "18/18 rejected (exit 4)",
+    "independent_receipt_reconciliation": {
+      "total_digests": 3633,
+      "by_profile": {
+        "fp64": 267,
+        "phase64": 267,
+        "r1": 162,
+        "r2": 267,
+        "strict": 2670
+      },
+      "array_rederived_full_site_digests": 1547,
+      "recorded_only_logits_branch_digests": 2086,
+      "distinct_pids": 10,
+      "limitation": "2,086 of the 3,633 reconciled digests belong to 149 logits-only branches where omitted intermediate arrays prevent direct reconstruction from disk; those matches establish record-to-receipt agreement rather than independent numerical reconstruction."
+    },
+    "residual_finding": {
+      "id": "R3-01",
+      "severity": "P3",
+      "status": "reproduced",
+      "location": "metrology/recheck.py:1171 (main exception tuple)",
+      "evidence": "truncated rehashed raw.npz -> zipfile.BadZipFile; 100000-deep index.json -> RecursionError; both exit 1 on R2 and 22bd0345",
+      "expected": 4,
+      "observed": 1,
+      "impact": "hash-consistent corrupt archive indistinguishable by exit code from measured numerical failure; low likelihood",
+      "fix": "map any remaining Exception in main() to 4; keep argparse 2 and KeyboardInterrupt",
+      "closure": "E01_truncated_npz_rehashed and E02_deeply_nested_index_json exit 4; existing fixtures unchanged",
+      "blocking": false
+    },
+    "audit_evidence": {
+      "workspace": "/home/noctem/Documents/Codex/2026-12-14/noetome-001e-r3",
+      "manifest_files_verified": 55,
+      "report_sha256": "133be33b067e80980955a242020f5573856e198fa320a661708c2a59e46a217c",
+      "audit_json_sha256": "adab3f4fd0ca4f5812b90187827c9fe57511ee9272b9ee3ad1056a384d78b0a0",
+      "sha256sums_sha256": "827c584ae22059c097c141d014218d0e14f56b4a16cc745ea5c111a56a8f4727",
+      "r3_challenges_sha256": "50f714e613faff43b16c4d09cd1eeec01d918296e3e40edcae537f778ec7cb2a",
+      "receipt_reconcile_sha256": "eeddae815595b3339ef91ea13b86debabad965884faa7609cc4417099e0460f2"
+    }
+  },
+  "r3_01_remediation": {
+    "finding": "R3-01",
+    "severity": "P3",
+    "status": "IMPLEMENTED \u2014 AUTHOR VERIFIED",
+    "location": "metrology/recheck.py::{read,arrays,main}",
+    "design": "Provenance-scoped integrity decoding: read() converts JSONDecodeError/UnicodeDecodeError/RecursionError to ValueError (exit 4); arrays() converts zipfile.BadZipFile/LargeZipFile/EOFError/zlib.error/struct.error and non-npz format errors to ValueError (exit 4); main() maps INTEGRITY_ERRORS to exit 4 and remaining unexpected internal or output-serialization Exception instances (excluding BaseException/KeyboardInterrupt) to exit 2 with exception type and traceback to stderr.",
+    "before_on_aa381672": {
+      "E01_truncated_npz_rehashed": 1,
+      "E02_deeply_nested_index_json": 1,
+      "E02_census": 1,
+      "C01_fail_blocked_untested": 1,
+      "C02_summary_only_fail_plus_untested": 1,
+      "C03_census_pass": 0
+    },
+    "after_on_001f": {
+      "E01_truncated_npz_rehashed": 4,
+      "E02_deeply_nested_index_json": 4,
+      "E02_census": 4,
+      "C01_fail_blocked_untested": 1,
+      "C02_summary_only_fail_plus_untested": 1,
+      "C03_census_pass": 0
+    },
+    "documentation_correction": "Updated docs/001E-R2.md and results/001e-r2/remediation.json to replace 'proves cryptographic binding' with accurate record-to-receipt agreement language covering the 2,086 logits-only branch digests. Audited commit aa381672 remains preserved in Git history."
+  },
+  "author_executed_gates": {
+    "incremental_files_vs_aa381672": {
+      "docs/001E-R2.md": "252013d226258c0d25365622eec7e93df39256969c700f4fea0ab58441f7bc58",
+      "metrology/recheck.py": "b6c766ee15f8e6cdec63ceba732c72e36fe798213e1a158c4ff9088caa7bd49c",
+      "metrology/test_remediation.py": "6ade45fefbc3b6f713e436bc44c7684c51216979152e7a11a66b3dffb20827c5",
+      "results/001e-r2/remediation.json": "fbda07789e57d5c4bd55fef74dfb7471e830499b4be265332625a900a409aa44"
+    },
+    "opus_r01_exits": {
+      "E01_truncated_npz_rehashed": 4,
+      "E02_deeply_nested_index_json": 4,
+      "E02_census": 4,
+      "C01_fail_blocked_untested": 1,
+      "C02_summary_only_fail_plus_untested": 1,
+      "C03_census_pass": 0
+    },
+    "opus_r02_negatives_all_exit_4": true,
+    "opus_r03_and_r04_exact_parity": true,
+    "sol_coverage_and_coordinate_all_closed": true,
+    "remediation_tests": "22/22 OK",
+    "other_metrology_tests": "15/15 OK",
+    "core_tests": "29/29 OK",
+    "total_tests": "66/66 OK",
+    "ael_readonly_diagnostics_count": 37,
+    "ael_diagnostics_content_identical_to_aa381672": true,
+    "hosted_scientific_regression_workflow_present": false,
+    "local_evidence_dir": "/home/noctem/Documents/Codex/2026-12-14/noetome-001f"
+  },
+  "preserved_scientific_dispositions": {
+    "protocol_v1_portable_strict": "FAIL",
+    "phase64_compatibility": "FAIL (diagnostic only)",
+    "native_fp64_vs_r2": "PASS (within frozen C1 scope)",
+    "native_fp64_vs_mpfr200": "PASS (within scope)",
+    "r2_vs_mpfr200": "PASS (within scope)",
+    "mpfr200_256_convergence": "PASS",
+    "historical_replay": "PASS (within established scope)",
+    "distribution_dependent_error_ordering": "PASS (within tested panel)",
+    "founding_archive": "BLOCKED",
+    "fresh_native_directly_encoded_trial": "BLOCKED",
+    "general_continuation_and_continuous_dynamics": "UNTESTED",
+    "c1_intervention_signals": {
+      "signals": 84,
+      "fp64_resolved": 82,
+      "mpfr_resolved": 82,
+      "binary32_complete_sign_recovery": "53/82 \u2014 FAIL",
+      "jointly_resolved_sign_agreement": "53/53",
+      "coarse_effect_sign_agreement": "48/48",
+      "unresolved_binary32_signals": 29
+    }
+  },
+  "dyn001_recommendations": [
+    "fix R3-01 before automation branches on recheck exit codes",
+    "retain full-site arrays (full=True) where intermediate sites carry the scientific claim",
+    "require coverage.repeat_corroboration.per_process_receipts_reconciled for repeat corroboration",
+    "JVP/tangent measurements need their own prospectively frozen comparators; do not inherit forward-trace ceilings"
+  ]
+}

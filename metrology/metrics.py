@@ -118,19 +118,48 @@ def compare(candidate, reference, limits, *, low=None, f32=False, stratify=False
                 signed=float(delta[idx]),
             )
 
-        arg = np.unravel_index(absolute.argmax(), a.shape)
-        record = distribution(delta, i)
-        record.update(max=float(absolute[arg]), worst=locate(arg))
+        valid_mask = (
+            np.tril(np.ones((a.shape[0], a.shape[0]), dtype=bool))[:, None, None, :]
+            if i in (8, 9)
+            else None
+        )
         if f32:
             limit = 1e-5 if i == 9 else (5e-5 if i == 21 else 2e-5) + 2e-5 * np.abs(b)
-            first_hit(first, "rounded", a.view("<u4") != b.astype("<f4").view("<u4"), locate)
-            if i in MANDATORY:
-                first_hit(first, "mandatory", absolute > limit, locate)
+            rounded_mask = a.view("<u4") != b.astype("<f4").view("<u4")
+            if valid_mask is not None:
+                rounded_mask = rounded_mask & valid_mask
+            first_hit(first, "rounded", rounded_mask, locate)
         else:
             limit = limits[k]
-        first_hit(first, "material", absolute > limit, locate)
-        first_hit(first, "tenth", absolute > limit * 0.1, locate)
-        record["over"] = int(np.count_nonzero(absolute > limit))
+        exceed = absolute > limit
+        tenth = absolute > limit * 0.1
+        if valid_mask is not None:
+            exceed = exceed & valid_mask
+            tenth = tenth & valid_mask
+        abs_masked = np.where(valid_mask, absolute, -np.inf) if valid_mask is not None else absolute
+        arg = np.unravel_index(int(np.argmax(abs_masked)), a.shape)
+        excess = absolute - limit
+        excess_masked = np.where(valid_mask, excess, -np.inf) if valid_mask is not None else excess
+        ex_arg = np.unravel_index(int(np.argmax(excess_masked)), a.shape)
+        ex_limit = float(limit[ex_arg]) if np.ndim(limit) else float(limit)
+        max_excess = locate(ex_arg)
+        max_excess.update(
+            limit=ex_limit,
+            excess=float(excess[ex_arg]),
+            exceeded=bool(exceed[ex_arg]),
+        )
+        record = distribution(delta, i)
+        record.update(
+            max=float(absolute[arg]),
+            worst=locate(arg),
+            worst_criterion="max_abs",
+            max_excess=max_excess,
+        )
+        if f32 and i in MANDATORY:
+            first_hit(first, "mandatory", exceed, locate)
+        first_hit(first, "material", exceed, locate)
+        first_hit(first, "tenth", tenth, locate)
+        record["over"] = int(np.count_nonzero(exceed))
         if stratify:
             record.update(details(i, delta, b))
         sites[k] = record
