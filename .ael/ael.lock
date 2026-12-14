@@ -1,0 +1,1052 @@
+{
+  "entities": {
+    "invariant.causal_prefix_invariance": {
+      "verifier_symbols": {
+        "tests::attention::main": {
+          "file": "tests/attention.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "1c94d89e62dbcf5f84b9be94eae9e9da6479aeb47e17e10f8ad932d91c9e26c9"
+        },
+        "tests::test_contract::Contracts::test_outside_cone": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "7e845e87e6acf8ca4c67c40008980d0741d996ebe5b65d6f4b2486d82b2d5720",
+          "body_hash": "049ae0570d63c621522188abc16514a93a71475b9ff988adadb69ce375d3427a"
+        },
+        "tests::test_inference::Inference::test_negative_causal_tail": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "90d56dd06379e2d1a8e484371c558859115e08f09310013f22235f014555eaeb",
+          "body_hash": "de743d6fc523ab650390f7444d8d7cbfd861c1c5c8255976823f09bd5eee2b1c"
+        }
+      }
+    },
+    "invariant.fault_detection_suite": {
+      "verifier_files": {
+        "scripts/interventions.py": {
+          "content_hash": "d42538a18bc603858358c6aec726f2cfbdd5459d50168f2bc36fa6455b967f1f"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_reject_alias_before_dispatch": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "eddf3ca3c136884798ce97e2258091a3be31ee6ab185ff5036a8c123bd536dd4",
+          "body_hash": "eb28a6ecfa338833e57003f74469064c37e4626c3d12e13eebc46193424dc9f6"
+        }
+      }
+    },
+    "invariant.fp64_suffix_diagnostic_envelope": {
+      "verifier_symbols": {
+        "experiments::stale::main": {
+          "file": "experiments/stale.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
+          "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        }
+      }
+    },
+    "invariant.fp_environment_and_overflow_guard": {
+      "verifier_symbols": {
+        "tests::safety::main": {
+          "file": "tests/safety.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "646842dcc197a99166eff7c7f8118e88be080d647d6f8e410c32f46a3c12fe92"
+        },
+        "tests::test_arithmetic::Arithmetic::test_nearest_even_subnormal_and_cancellation": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "c393b5885fb32c45bb10b0ba50c0d3290f3faf9c83d42c90d9591e2f1cf90ad8",
+          "body_hash": "c43e3434f8ef70bc74c365e0b89bb3995852a7daf8ba8b388bfa85d8734cd6ac"
+        },
+        "tests::test_contract::Contracts::test_hidden_arithmetic_overflow": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "49819cfeb97f7cf1d01af48f47ec084350efb42ecc6847cd7c9de9a453ecdb6b",
+          "body_hash": "c51598a76bd6c05cba20c852fab6c3763d00110a9ed4164a6b134065e7e83ed7"
+        }
+      }
+    },
+    "invariant.immutable_baseline_and_donor": {
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_checked_file": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "cf05027d12b8e34786e5e1f6d096bb97ccef458e3cbe19a9b5bf418d4736de0d",
+          "body_hash": "81ba8d1818959ebe485759095f21613224a746b715bd068a1e1d05e93b64395f"
+        },
+        "tests::test_contract::Contracts::test_donor_and_alias": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "a804b7b2e9e3800392e8f6a907ad421f903d3ff127bd4a903e3209643ba742da",
+          "body_hash": "996c1c1110cc845833ac6f0272ec3142a60c5d8828eaa2a62c059174823c0167"
+        },
+        "tests::test_contract::Contracts::test_reject_alias_before_dispatch": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "eddf3ca3c136884798ce97e2258091a3be31ee6ab185ff5036a8c123bd536dd4",
+          "body_hash": "eb28a6ecfa338833e57003f74469064c37e4626c3d12e13eebc46193424dc9f6"
+        }
+      }
+    },
+    "invariant.intervention_boundary_exactness": {
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_branch_isolation_and_noop": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "9ce3b692663ccec9f546a06c2df47a73592203e6e20455fadd2cd4255fcee989",
+          "body_hash": "9bc94454ad6bf728bbf30d4859732bf4f5e0549057306f143a3d88dda2ce8a90"
+        },
+        "tests::test_contract::Contracts::test_edit_rejections": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "b14f3282d2b5c1950c206ce4a75b9a058d48e3d1ce6bdcb43fc51c8e2e218d11",
+          "body_hash": "19132353fd3fcc7b85871ba54e5c2498c1a937ddf74ba7de4093e773531383bc"
+        }
+      }
+    },
+    "invariant.no_effect_controls": {
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_branch_isolation_and_noop": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "9ce3b692663ccec9f546a06c2df47a73592203e6e20455fadd2cd4255fcee989",
+          "body_hash": "9bc94454ad6bf728bbf30d4859732bf4f5e0549057306f143a3d88dda2ce8a90"
+        },
+        "tests::test_contract::Contracts::test_outside_cone": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "7e845e87e6acf8ca4c67c40008980d0741d996ebe5b65d6f4b2486d82b2d5720",
+          "body_hash": "049ae0570d63c621522188abc16514a93a71475b9ff988adadb69ce375d3427a"
+        }
+      }
+    },
+    "invariant.observation_neutrality": {
+      "verifier_symbols": {
+        "scripts::witnesses::upstream": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "ce7d7f2bf0d9daab1baf8da613ce2c24c9b0ed4747cf03748105b0669916a5b3",
+          "body_hash": "c512b126fd6e15de88e1c9a91af0517c06f457fc676a8e0144dda6f080e5044b"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "invariant.r1_r3_bit_identity": {
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "invariant.replay_matches_full_recomputation": {
+      "verifier_symbols": {
+        "experiments::stale::isolation": {
+          "file": "experiments/stale.py",
+          "signature_hash": "bfbdd5d0462c91de68c5e6cb56d145a46bc6ad63770627e361add00ba78589ef",
+          "body_hash": "4031c89f52ea571a69015a4afb24cfd549c2e8b402cafc9c638f38d1014a1c3c"
+        },
+        "tests::suffix_safety::main": {
+          "file": "tests/suffix_safety.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "59865cb1cf50394dd78a876682aa2da96b38fc31745832e390864bda0be39d60"
+        }
+      }
+    },
+    "invariant.stale_higher_kv_control": {
+      "verifier_symbols": {
+        "experiments::stale::first_stale": {
+          "file": "experiments/stale.py",
+          "signature_hash": "d57285a3ed22cb55355859ebe66a732e09fb5763ab50da228a321b1ed32787e9",
+          "body_hash": "93fe4ca10c83732739cbc9fceec948db74e99aa02df2a525f3a1f0bd40ea2ca1"
+        },
+        "experiments::stale::main": {
+          "file": "experiments/stale.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
+          "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        }
+      }
+    },
+    "invariant.trace_shape_provenance_integrity": {
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_event_faults": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "1cbbc5149af3cd453d648127b9e536423c35c9ffa1e0461f609f00854b83abcd",
+          "body_hash": "be42e92c2d7670fb37bfb10aee1def0f8b916ae3c6d2f7cadf7282b98d36ea10"
+        },
+        "tests::test_contract::Contracts::test_manifest_and_fresh_directory": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "61bd70a8d7164ec25a328ca1af91050375ce3619f08615d6e05fa6df81a6cabd",
+          "body_hash": "3e2596ba8e87fe38fe699b1d5dfc442007f8e8337bc4e1bd2741258bb89dc33c"
+        },
+        "tests::test_inference::Inference::test_roundtrip_donor_and_detect_damage": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "18adf7119fdecde817dde45e1d87610407cd69d300e8d0cbdcaf5d30d1a5a89d",
+          "body_hash": "3e3fd89eeb0a81822465c43202af1b5b73a8a3baff04335908e29dfe38aec1f3"
+        }
+      }
+    },
+    "invariant.v1_logit_envelope_enforcement": {
+      "verifier_symbols": {
+        "scripts::witnesses::main": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
+          "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        },
+        "tests::test_arithmetic::Arithmetic::test_all_competitors": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "c01239978f98517f39594714cdc308c2f552aaa2f692fe02379b0dfc23503110",
+          "body_hash": "37959076f4abcf4c7137595a93e8ddc31e86d22d6406544089f9d5868e15aa1a"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "invariant.v1_probability_envelope": {
+      "verifier_symbols": {
+        "tests::test_arithmetic::Arithmetic::test_softmax": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "b900476c36d74db34b9ae7c6eb8460b9bd87f536401047baa6029331e949e6ca",
+          "body_hash": "14cdec673cc81762a8610b0163056146360349215998337cff88ac9f87df14de"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "invariant.v1_rms_residual_envelope_enforcement": {
+      "verifier_symbols": {
+        "scripts::witnesses::main": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
+          "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "measure.fp64_suffix_replay_error": {
+      "verifier_symbols": {
+        "experiments::stale::main": {
+          "file": "experiments/stale.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
+          "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        }
+      }
+    },
+    "measure.logit_abs_floor": {
+      "verifier_symbols": {
+        "scripts::witnesses::main": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
+          "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        },
+        "tests::test_arithmetic::Arithmetic::test_all_competitors": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "c01239978f98517f39594714cdc308c2f552aaa2f692fe02379b0dfc23503110",
+          "body_hash": "37959076f4abcf4c7137595a93e8ddc31e86d22d6406544089f9d5868e15aa1a"
+        }
+      }
+    },
+    "measure.pilot_probability_max_error": {
+      "verifier_symbols": {
+        "tests::test_arithmetic::Arithmetic::test_softmax": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "b900476c36d74db34b9ae7c6eb8460b9bd87f536401047baa6029331e949e6ca",
+          "body_hash": "14cdec673cc81762a8610b0163056146360349215998337cff88ac9f87df14de"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "measure.rms_residual_abs_floor": {
+      "verifier_symbols": {
+        "scripts::witnesses::main": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
+          "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        }
+      }
+    },
+    "component.fp64_r2": {
+      "signatures": {
+        "reference::fp64::PT": {
+          "file": "reference/fp64.py",
+          "signature_hash": "777e894b1b437b608e0f764a0800f1254a290d2abc0524166ef160e6c2de2088"
+        },
+        "reference::fp64::finish": {
+          "file": "reference/fp64.py",
+          "signature_hash": "91e8995c26c4b6052fe9a6aacade64e0820e2bc11cfda80b838e8c5f8174c2c3"
+        },
+        "reference::fp64::norm": {
+          "file": "reference/fp64.py",
+          "signature_hash": "b625f8c3fe5cb66f3590b821b41ec4b565d3f27563145bbab064f0a549ecafb5"
+        },
+        "reference::fp64::readout": {
+          "file": "reference/fp64.py",
+          "signature_hash": "d4030f241ae6ac9a8703adba5a13d754e5eda77ce456c7b102ee481ad63c1074"
+        },
+        "reference::fp64::rotate": {
+          "file": "reference/fp64.py",
+          "signature_hash": "f6172f052192ec645d73c0954792067b0a0d26f5f270f3f466a58d0d008fa724"
+        },
+        "reference::fp64::weights": {
+          "file": "reference/fp64.py",
+          "signature_hash": "c5a2386382b17932192f506bd1e0a9df350ea08a13c35165bcfe820eee55576a"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_negative_causal_tail": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "90d56dd06379e2d1a8e484371c558859115e08f09310013f22235f014555eaeb",
+          "body_hash": "de743d6fc523ab650390f7444d8d7cbfd861c1c5c8255976823f09bd5eee2b1c"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "component.model_provenance": {
+      "signatures": {
+        "noetome::model::Model": {
+          "file": "noetome/model.py",
+          "signature_hash": "11becdcee8d10b23a3e9ad26ad92b560f7925f020f0199a7e0577ce5c1f31516"
+        },
+        "noetome::model::decode": {
+          "file": "noetome/model.py",
+          "signature_hash": "85a656d87a5eed55ca46f881363a3ae95f2d5aa516fba40467856b718d0447f4"
+        },
+        "noetome::model::integer": {
+          "file": "noetome/model.py",
+          "signature_hash": "b2187877b256b5c2c9e7e2d133098aca072fa91030c011fe98365ca7eefda4af"
+        },
+        "noetome::model::layout": {
+          "file": "noetome/model.py",
+          "signature_hash": "ad1c8e38df47d0bede1ae3df0ba7c69785997a238911ab4bcc32ffd3f34976f3"
+        },
+        "noetome::model::tokens": {
+          "file": "noetome/model.py",
+          "signature_hash": "d52ddc7d609146b6b789b1883a029addbc331372966199455914d626fc2d8ec4"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_checked_file": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "cf05027d12b8e34786e5e1f6d096bb97ccef458e3cbe19a9b5bf418d4736de0d",
+          "body_hash": "81ba8d1818959ebe485759095f21613224a746b715bd068a1e1d05e93b64395f"
+        },
+        "tests::test_contract::Contracts::test_json": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "58e3631ab43be57f5ce0df983a7a7fde0ed2753de9d222527dd24ba119ab6446",
+          "body_hash": "9cc5699f45cd52d1dd3b3724552b5c6b2de6a572d8ebf123e6a442b937900e4a"
+        }
+      }
+    },
+    "component.native_substrate": {
+      "signatures": {
+        "native::encode::dot64": {
+          "file": "native/encode.py",
+          "signature_hash": "56f6081fafa02406b7ac9e4e2a4b8afed19abc37cb20df06d55707229df95caa"
+        },
+        "native::measure::review": {
+          "file": "native/measure.py",
+          "signature_hash": "a63423c254ad5d3ebab5ae0e9f0711c1d96c1cd35cdf45364f13470ecfaa7db3"
+        },
+        "native::vm::boot": {
+          "file": "native/vm.py",
+          "signature_hash": "982d1ddd85ebd2ed7a0537c6b5d0f4c270f7f08c58a48356a61e91bf9bb2ada8"
+        }
+      }
+    },
+    "component.r3_host": {
+      "signatures": {
+        "noetome::__main__::main": {
+          "file": "noetome/__main__.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5"
+        },
+        "noetome::compare::RESIDUAL": {
+          "file": "noetome/compare.py",
+          "signature_hash": "5992f8a44b778632b2640a9f48e06e74cd7f95bcb2ae3ccd3610f43c9c224786"
+        },
+        "noetome::compare::allowances": {
+          "file": "noetome/compare.py",
+          "signature_hash": "ce94a46d52117909dd7f88c8b7486a4afa46da42cb894c78bce05b24617616a7"
+        },
+        "noetome::compare::decisions": {
+          "file": "noetome/compare.py",
+          "signature_hash": "f70ecc02549b9088a5c50120973dba583b4effac862687d1ce80a24bcd3ec46b"
+        },
+        "noetome::compare::first_difference": {
+          "file": "noetome/compare.py",
+          "signature_hash": "a6bd90654126f482d2cba9d1f40741de207ffb53a0d2404b4321ccc590d5d6e7"
+        },
+        "noetome::engine::Engine": {
+          "file": "noetome/engine.py",
+          "signature_hash": "5fc7c710fc15488df94ee2b79aba69fe29d8bf0d686f8428ddd7bbe3a5054d88"
+        },
+        "noetome::experiment::OPERANDS": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "48a861224848a476f8e6c8ae70c224c7fc2c12dc5b0c786c0abf63a40979159d"
+        },
+        "noetome::experiment::SITES_EDITABLE": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "1b8e8f3870672b36f420d31aa2bea9f967f65859a6bdbc6f939e006720228779"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_arithmetic::Arithmetic::test_all_competitors": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "c01239978f98517f39594714cdc308c2f552aaa2f692fe02379b0dfc23503110",
+          "body_hash": "37959076f4abcf4c7137595a93e8ddc31e86d22d6406544089f9d5868e15aa1a"
+        },
+        "tests::test_contract::Contracts::test_donor_and_alias": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "a804b7b2e9e3800392e8f6a907ad421f903d3ff127bd4a903e3209643ba742da",
+          "body_hash": "996c1c1110cc845833ac6f0272ec3142a60c5d8828eaa2a62c059174823c0167"
+        },
+        "tests::test_contract::Contracts::test_manifest_and_fresh_directory": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "61bd70a8d7164ec25a328ca1af91050375ce3619f08615d6e05fa6df81a6cabd",
+          "body_hash": "3e2596ba8e87fe38fe699b1d5dfc442007f8e8337bc4e1bd2741258bb89dc33c"
+        }
+      }
+    },
+    "component.scientific_experiments": {
+      "signatures": {
+        "experiments::curvature::tangent": {
+          "file": "experiments/curvature.py",
+          "signature_hash": "61ced3f2986bb25755ac41b0b5a0a6b89b5097aebff2c365e2738e6ffd79cb52"
+        },
+        "experiments::curve::response": {
+          "file": "experiments/curve.py",
+          "signature_hash": "de94903ecdaadaa1ff9092169d6b5b7f067b8475fdf6eef382b248ea1d5ef061"
+        },
+        "experiments::phase_control::outcome": {
+          "file": "experiments/phase_control.py",
+          "signature_hash": "0bb950054c3b01e0e34f46e469a23c955c367a7675df81836b3bb2c9c4509344"
+        }
+      }
+    },
+    "component.strict_c_core": {
+      "signatures": {
+        "src::core::attention": {
+          "file": "src/core.c",
+          "signature_hash": "29aa7820538761a8cd2534dc455981d17d2c965c87f91d6cdd9beb35af058e89"
+        },
+        "src::core::block": {
+          "file": "src/core.c",
+          "signature_hash": "90461043653bd62456f7ed5c93bb9174750e0b741c127bc74f88fe20fb47f9bd"
+        },
+        "src::core::edit_at": {
+          "file": "src/core.c",
+          "signature_hash": "c8e4ace7ab4737e970aa29a7a095866cd57a00d2c88fefe18532e692a5f8037d"
+        },
+        "src::core::nt_dot": {
+          "file": "src/core.c",
+          "signature_hash": "c0461f7dd9d6a84f710e241fdb89568b2f0c4b35edfc42c52455a68dc170107a"
+        },
+        "src::core::nt_norm": {
+          "file": "src/core.c",
+          "signature_hash": "80a84e51da5b73213c74c7efa1e697828a3873076b6b9ac8aa5558ee034957c2"
+        },
+        "src::core::nt_softmax": {
+          "file": "src/core.c",
+          "signature_hash": "67735640390a9dc32fd16fedca1811354833cdf8b79ab486f3ee92e1aa7978fc"
+        },
+        "src::core::start_fp": {
+          "file": "src/core.c",
+          "signature_hash": "e391c6e24fd55a0375dcdb0ccb7d86f3e09a8b679673e241ab592a35943c9272"
+        },
+        "src::core::stop_fp": {
+          "file": "src/core.c",
+          "signature_hash": "5992382fcc7d3701dcca9d6e28c133edfa045f252785643d68bd55b36463af07"
+        }
+      },
+      "verifier_symbols": {
+        "tests::attention::main": {
+          "file": "tests/attention.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "1c94d89e62dbcf5f84b9be94eae9e9da6479aeb47e17e10f8ad932d91c9e26c9"
+        },
+        "tests::safety::main": {
+          "file": "tests/safety.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "646842dcc197a99166eff7c7f8118e88be080d647d6f8e410c32f46a3c12fe92"
+        },
+        "tests::test_arithmetic::Arithmetic::test_exact_dot_gamma": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "363ec34482437fa199a247f68b88b38179adecd3d7204a8ce53726bdffb696a8",
+          "body_hash": "d865553cf34aba171129e814ab6d1df88fa384812697ee1ba8fb7a1a7c3f9c3a"
+        },
+        "tests::test_arithmetic::Arithmetic::test_repeated_keys_and_gqa": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "97e12d7ce034ced01410388b5ce9d37478cdc3e9faf254d3b4e286d68a28b5eb",
+          "body_hash": "ef8713c7ce1cd694f5c98c29a1330e8085fca82a30b278e75afeaa032f0e4f14"
+        },
+        "tests::test_arithmetic::Arithmetic::test_zero_norm": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "a9b9029634db594a7d45ea48d318c5a2ac58b3ef105d7711f846ac14b0310ccb",
+          "body_hash": "6b284e04cfedb2b3ac43fb07c99ffa1af19fafc1db3ab3af0500be5de91ee0f8"
+        }
+      }
+    },
+    "component.suffix_replay": {
+      "signatures": {
+        "experiments::replay::Session": {
+          "file": "experiments/replay.py",
+          "signature_hash": "22613568c42dfe79ecee8f7e6137e1ae6aa7c5bf846cd91f3d75a2b04712fdef"
+        },
+        "experiments::replay::Session::digest": {
+          "file": "experiments/replay.py",
+          "signature_hash": "fc18067c55f095c459f72f3f7bdb493ad79e42776b18b44c93526b3821d19196"
+        },
+        "experiments::replay::counterfactual": {
+          "file": "experiments/replay.py",
+          "signature_hash": "f97e36151a84a8c57343d6ace71aafc7823a086cd4a4d559f687edd76bd2c4cb"
+        },
+        "experiments::replay::last_only": {
+          "file": "experiments/replay.py",
+          "signature_hash": "dc72884860e422486c2c987f2fba5c7f79e675d430c7e23409ff11cf2aae196f"
+        },
+        "experiments::replay::predict_mix": {
+          "file": "experiments/replay.py",
+          "signature_hash": "11cefd3b6470ccec669bb575c61d025ec9ee764ca63b3dd9e5829f00bf2f9604"
+        },
+        "experiments::replay::suffix64": {
+          "file": "experiments/replay.py",
+          "signature_hash": "22041104be92b33af872459906e567e69aa182b93160ebb58492339d0d1ed546"
+        },
+        "experiments::stale::first_stale": {
+          "file": "experiments/stale.py",
+          "signature_hash": "d57285a3ed22cb55355859ebe66a732e09fb5763ab50da228a321b1ed32787e9"
+        }
+      },
+      "verifier_symbols": {
+        "experiments::stale::isolation": {
+          "file": "experiments/stale.py",
+          "signature_hash": "bfbdd5d0462c91de68c5e6cb56d145a46bc6ad63770627e361add00ba78589ef",
+          "body_hash": "4031c89f52ea571a69015a4afb24cfd549c2e8b402cafc9c638f38d1014a1c3c"
+        },
+        "experiments::stale::main": {
+          "file": "experiments/stale.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
+          "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        },
+        "tests::suffix_safety::main": {
+          "file": "tests/suffix_safety.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "59865cb1cf50394dd78a876682aa2da96b38fc31745832e390864bda0be39d60"
+        }
+      }
+    },
+    "component.trace_codec": {
+      "signatures": {
+        "noetome::trace::RECORD": {
+          "file": "noetome/trace.py",
+          "signature_hash": "edc9d67855d3d9af6db691122d81e81efd6c39cc5cf09fb524918bcaadddfd65"
+        },
+        "noetome::trace::SITES": {
+          "file": "noetome/trace.py",
+          "signature_hash": "74c6095db9fcbc441a2b56b277aaf97d256183ee9f466a74adb693b13df16555"
+        },
+        "noetome::trace::Selection": {
+          "file": "noetome/trace.py",
+          "signature_hash": "6b266308b631507ff592ed4c87e67895006f9f30d09a9f6126d5bb2c29ad2900"
+        },
+        "noetome::trace::WIDTH": {
+          "file": "noetome/trace.py",
+          "signature_hash": "ba3a94b49f8b6990c3fed92c31c50b233d514ddc59278f3c3bc645d97c4b0c98"
+        },
+        "noetome::trace::numerical_digest": {
+          "file": "noetome/trace.py",
+          "signature_hash": "cae697a44c6144f8550d1b2bec68714a6a022f08e7c8775d5788c7c3c5c2582e"
+        },
+        "noetome::trace::select": {
+          "file": "noetome/trace.py",
+          "signature_hash": "80afa93c6218074ba6e97709b8c65a67ee5ce8781271918bf596859b1f4db9dc"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_event_faults": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "1cbbc5149af3cd453d648127b9e536423c35c9ffa1e0461f609f00854b83abcd",
+          "body_hash": "be42e92c2d7670fb37bfb10aee1def0f8b916ae3c6d2f7cadf7282b98d36ea10"
+        },
+        "tests::test_contract::Contracts::test_selective": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "f1f0b5a9e3a14542f74a436b35e5d6a4ad28a0db87aeb61704b0c621e2b7b2a9",
+          "body_hash": "32ea691b4eb9f4de4df7c83f383db02e443ba6ff479894bda20c4b075a7cfcaa"
+        }
+      }
+    },
+    "component.upstream_r1": {
+      "signatures": {
+        "reference::driver::main": {
+          "file": "reference/driver.c",
+          "signature_hash": "4af846744ea8289cc8b01df89ba3619c6924c216001920febf732d0ebcde8853"
+        },
+        "reference::r1::BIN": {
+          "file": "reference/r1.py",
+          "signature_hash": "749df51854b682e5ac788bf0e8725e3753c187f30550e49194c4a17c8b43f2ff"
+        }
+      },
+      "verifier_symbols": {
+        "scripts::witnesses::upstream": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "ce7d7f2bf0d9daab1baf8da613ce2c24c9b0ed4747cf03748105b0669916a5b3",
+          "body_hash": "c512b126fd6e15de88e1c9a91af0517c06f457fc676a8e0144dda6f080e5044b"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "component.validation_suite": {
+      "signatures": {
+        "scripts::audit::rows": {
+          "file": "scripts/audit.py",
+          "signature_hash": "ad2b2ab8aadac44c9233169cdc66061bfa8a9f145b5f7950d585b8fa4f9f56e8"
+        },
+        "scripts::check_run::verify": {
+          "file": "scripts/check_run.py",
+          "signature_hash": "81183d752ab5c9dfc8a3adc6f129e44b01e2d7673ecbc15b77aa6bbcd45a6690"
+        },
+        "scripts::fetch::retrieve": {
+          "file": "scripts/fetch.py",
+          "signature_hash": "2f34a6dde3cff96097716f6cd8d58785b3d11d4797bd5cab5442acbe44138c0c"
+        },
+        "scripts::suite::SPLITS": {
+          "file": "scripts/suite.py",
+          "signature_hash": "c624069d2916307334377422c664fdc0c19df720ba12a3f7024f8648b4c49e1c"
+        },
+        "scripts::suite::main": {
+          "file": "scripts/suite.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_roundtrip_donor_and_detect_damage": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "18adf7119fdecde817dde45e1d87610407cd69d300e8d0cbdcaf5d30d1a5a89d",
+          "body_hash": "3e3fd89eeb0a81822465c43202af1b5b73a8a3baff04335908e29dfe38aec1f3"
+        }
+      }
+    },
+    "component.witness_oracle": {
+      "signatures": {
+        "scripts::witnesses::upstream": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "ce7d7f2bf0d9daab1baf8da613ce2c24c9b0ed4747cf03748105b0669916a5b3"
+        }
+      },
+      "verifier_symbols": {
+        "scripts::witnesses::main": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
+          "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        }
+      }
+    },
+    "interface.core_c_abi": {
+      "signatures": {
+        "src::core::Edit": {
+          "file": "src/core.h",
+          "signature_hash": "b2d334d5937f2872bb01a7c1c068ed96ffc11fab5c973ecae9abd2ba85513aec"
+        },
+        "src::core::FPState": {
+          "file": "src/core.h",
+          "signature_hash": "a02fb60354e0d06da514f71428b2c5b890892dc189142c106c626f3d416b0ba1"
+        },
+        "src::core::Op": {
+          "file": "src/core.h",
+          "signature_hash": "f738b57b90bf1549696e23160d7f9c601516b5fd9926a680709882d74796c22a"
+        },
+        "src::core::Site": {
+          "file": "src/core.h",
+          "signature_hash": "dd36bb4891745f649019aa261aa80785dfa0238d860e2217e407ba03212e3b97"
+        },
+        "src::core::Tape": {
+          "file": "src/core.h",
+          "signature_hash": "bd303e2e4a970a33760b5c40d4a1d7d25dcbd9854f5ed13b6288ec0c403781e1"
+        },
+        "src::core::nt_phase": {
+          "file": "src/core.h",
+          "signature_hash": "3e25a37907cb595d362f3a1d21e9274d9bb6d4f33b24d85659f9eb0357a9f6dc"
+        },
+        "src::core::nt_run": {
+          "file": "src/core.h",
+          "signature_hash": "9282b9b13dc56a2795147a9b80d7d405c28dbc27ad77f5a762ba0d09bdea1241"
+        }
+      },
+      "verifier_symbols": {
+        "tests::attention::main": {
+          "file": "tests/attention.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "1c94d89e62dbcf5f84b9be94eae9e9da6479aeb47e17e10f8ad932d91c9e26c9"
+        },
+        "tests::safety::main": {
+          "file": "tests/safety.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "646842dcc197a99166eff7c7f8118e88be080d647d6f8e410c32f46a3c12fe92"
+        }
+      }
+    },
+    "interface.legacy_checkpoint_format": {
+      "signatures": {
+        "noetome::model::CHECKPOINT": {
+          "file": "noetome/model.py",
+          "signature_hash": "48b05243c58132723ef584b4f70e0d4d8f8b615e3e9da293197863490e97037d"
+        },
+        "noetome::model::HEADER": {
+          "file": "noetome/model.py",
+          "signature_hash": "12acc8c1dd58d9c65b380ab485c8c6a8064faafcf085959491604e666f1f2058"
+        },
+        "noetome::model::NBYTES": {
+          "file": "noetome/model.py",
+          "signature_hash": "88d2f1e2ff4ee5f8dc18ff05739ddbe1855156f06f8d6f3642232dd89f8f7bf6"
+        },
+        "noetome::model::REVISION": {
+          "file": "noetome/model.py",
+          "signature_hash": "96582a63780ffed951dc2e5aad8417aa1c81f98583656f67fd799ed12780f99c"
+        }
+      },
+      "verifier_files": {
+        "scripts/audit.py": {
+          "content_hash": "bbc25a36da54492771deea28913f9b200771a41b9321dba8af150825acce5fe0"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_checked_file": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "cf05027d12b8e34786e5e1f6d096bb97ccef458e3cbe19a9b5bf418d4736de0d",
+          "body_hash": "81ba8d1818959ebe485759095f21613224a746b715bd068a1e1d05e93b64395f"
+        }
+      }
+    },
+    "interface.run_manifest_v1": {
+      "signatures": {
+        "noetome::experiment::describe": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "000e70f1f6ee4f4f6930b89b610d7606f0fed8146267bd82b2472d7c03c806a1"
+        },
+        "noetome::experiment::run_to": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "176a7d1f359661398816ac1358a24e1da13871aa24ffcef84b5f4ae01cbab273"
+        },
+        "noetome::experiment::validate": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "08b3dcf2a3673b2f38620afa3b4b1bb45d93b621f73a20e5bf62161f4a38018c"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_manifest_and_fresh_directory": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "61bd70a8d7164ec25a328ca1af91050375ce3619f08615d6e05fa6df81a6cabd",
+          "body_hash": "3e2596ba8e87fe38fe699b1d5dfc442007f8e8337bc4e1bd2741258bb89dc33c"
+        },
+        "tests::test_contract::Contracts::test_manifest_rejections": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "2d0f4647a717697c6aa333207cd87a8288938f7ae16881b4bfc69254d46350a8",
+          "body_hash": "551ecf2c3fbf65521b5ca476329c1707a38df1d6acc59e6c2c950dbaea69cae6"
+        },
+        "tests::test_inference::Inference::test_roundtrip_donor_and_detect_damage": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "18adf7119fdecde817dde45e1d87610407cd69d300e8d0cbdcaf5d30d1a5a89d",
+          "body_hash": "3e3fd89eeb0a81822465c43202af1b5b73a8a3baff04335908e29dfe38aec1f3"
+        }
+      }
+    },
+    "interface.trace_event_stream": {
+      "signatures": {
+        "noetome::trace::RECORD": {
+          "file": "noetome/trace.py",
+          "signature_hash": "edc9d67855d3d9af6db691122d81e81efd6c39cc5cf09fb524918bcaadddfd65"
+        },
+        "noetome::trace::SITES": {
+          "file": "noetome/trace.py",
+          "signature_hash": "74c6095db9fcbc441a2b56b277aaf97d256183ee9f466a74adb693b13df16555"
+        },
+        "noetome::trace::Selection": {
+          "file": "noetome/trace.py",
+          "signature_hash": "6b266308b631507ff592ed4c87e67895006f9f30d09a9f6126d5bb2c29ad2900"
+        },
+        "noetome::trace::WIDTH": {
+          "file": "noetome/trace.py",
+          "signature_hash": "ba3a94b49f8b6990c3fed92c31c50b233d514ddc59278f3c3bc645d97c4b0c98"
+        },
+        "noetome::trace::unpack": {
+          "file": "noetome/trace.py",
+          "signature_hash": "6b6de8bd05835342b93974fd1cd9d34fe5a9a4ddcdf2fd23a1b0885ff2dc5f9a"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_event_faults": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "1cbbc5149af3cd453d648127b9e536423c35c9ffa1e0461f609f00854b83abcd",
+          "body_hash": "be42e92c2d7670fb37bfb10aee1def0f8b916ae3c6d2f7cadf7282b98d36ea10"
+        },
+        "tests::test_contract::Contracts::test_selective": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "f1f0b5a9e3a14542f74a436b35e5d6a4ad28a0db87aeb61704b0c621e2b7b2a9",
+          "body_hash": "32ea691b4eb9f4de4df7c83f383db02e443ba6ff479894bda20c4b075a7cfcaa"
+        }
+      }
+    },
+    "operation.fp64_r2::evaluate_fp64": {
+      "signatures": {
+        "reference::fp64::evaluate": {
+          "file": "reference/fp64.py",
+          "signature_hash": "34ac2a0bd440665e03f007f70910fb0722694a10a8dea007f57fe294a35a445f"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "operation.model_provenance::load_checkpoint": {
+      "signatures": {
+        "noetome::model::Model::__init__": {
+          "file": "noetome/model.py",
+          "signature_hash": "702d34bbbaf396d5ce22de7d70d87799607d4471cb3ccef794c033b3a12a5e0e"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_checked_file": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "cf05027d12b8e34786e5e1f6d096bb97ccef458e3cbe19a9b5bf418d4736de0d",
+          "body_hash": "81ba8d1818959ebe485759095f21613224a746b715bd068a1e1d05e93b64395f"
+        }
+      }
+    },
+    "operation.r3_host::dispatch_strict_run": {
+      "signatures": {
+        "noetome::engine::Engine::run": {
+          "file": "noetome/engine.py",
+          "signature_hash": "71e118a94ddd0a5afd07335e4c1786c9ad084389bc03df6f49408a2a8c85d733"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "operation.r3_host::evaluate_v1_comparison": {
+      "signatures": {
+        "noetome::compare::allowances": {
+          "file": "noetome/compare.py",
+          "signature_hash": "ce94a46d52117909dd7f88c8b7486a4afa46da42cb894c78bce05b24617616a7"
+        },
+        "noetome::compare::decisions": {
+          "file": "noetome/compare.py",
+          "signature_hash": "f70ecc02549b9088a5c50120973dba583b4effac862687d1ce80a24bcd3ec46b"
+        },
+        "noetome::compare::evaluate": {
+          "file": "noetome/compare.py",
+          "signature_hash": "84d9f8cd39d586888f3f2d05555811d2aa2ec8d425cfff66f68b6c60918a1a29"
+        },
+        "noetome::compare::statistics": {
+          "file": "noetome/compare.py",
+          "signature_hash": "cc2c284e6e89f9f9f1bdb1a89633fed22c44039c7f0f44a12b8c587e54f9f94b"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_arithmetic::Arithmetic::test_all_competitors": {
+          "file": "tests/test_arithmetic.py",
+          "signature_hash": "c01239978f98517f39594714cdc308c2f552aaa2f692fe02379b0dfc23503110",
+          "body_hash": "37959076f4abcf4c7137595a93e8ddc31e86d22d6406544089f9d5868e15aa1a"
+        },
+        "tests::test_inference::Inference::test_negative_causal_tail": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "90d56dd06379e2d1a8e484371c558859115e08f09310013f22235f014555eaeb",
+          "body_hash": "de743d6fc523ab650390f7444d8d7cbfd861c1c5c8255976823f09bd5eee2b1c"
+        }
+      }
+    },
+    "operation.r3_host::run_experiment": {
+      "signatures": {
+        "noetome::experiment::run_to": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "176a7d1f359661398816ac1358a24e1da13871aa24ffcef84b5f4ae01cbab273"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_manifest_and_fresh_directory": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "61bd70a8d7164ec25a328ca1af91050375ce3619f08615d6e05fa6df81a6cabd",
+          "body_hash": "3e2596ba8e87fe38fe699b1d5dfc442007f8e8337bc4e1bd2741258bb89dc33c"
+        },
+        "tests::test_inference::Inference::test_roundtrip_donor_and_detect_damage": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "18adf7119fdecde817dde45e1d87610407cd69d300e8d0cbdcaf5d30d1a5a89d",
+          "body_hash": "3e3fd89eeb0a81822465c43202af1b5b73a8a3baff04335908e29dfe38aec1f3"
+        }
+      }
+    },
+    "operation.r3_host::validate_and_prepare_edit": {
+      "signatures": {
+        "noetome::experiment::check_edit": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "0bfec932647f96b4e75480ec6349a80429e80680d494d161d17b528d5bc2e0a0"
+        },
+        "noetome::experiment::donor_value": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "496cff0ad107c86b6bb041b2b3545cb2a5e02b2d97c16cea3b8fb331ad12cd86"
+        },
+        "noetome::experiment::prepare": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "1793ed658b26c7b7f8d6f7571eab2b84c89d1a1c2203f79bd661eccd95ad4a32"
+        },
+        "noetome::experiment::validate": {
+          "file": "noetome/experiment.py",
+          "signature_hash": "08b3dcf2a3673b2f38620afa3b4b1bb45d93b621f73a20e5bf62161f4a38018c"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_donor_and_alias": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "a804b7b2e9e3800392e8f6a907ad421f903d3ff127bd4a903e3209643ba742da",
+          "body_hash": "996c1c1110cc845833ac6f0272ec3142a60c5d8828eaa2a62c059174823c0167"
+        },
+        "tests::test_contract::Contracts::test_edit_rejections": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "b14f3282d2b5c1950c206ce4a75b9a058d48e3d1ce6bdcb43fc51c8e2e218d11",
+          "body_hash": "19132353fd3fcc7b85871ba54e5c2498c1a937ddf74ba7de4093e773531383bc"
+        },
+        "tests::test_contract::Contracts::test_reject_alias_before_dispatch": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "eddf3ca3c136884798ce97e2258091a3be31ee6ab185ff5036a8c123bd536dd4",
+          "body_hash": "eb28a6ecfa338833e57003f74469064c37e4626c3d12e13eebc46193424dc9f6"
+        }
+      }
+    },
+    "operation.strict_c_core::nt_phase": {
+      "signatures": {
+        "src::core::nt_phase": {
+          "file": "src/core.c",
+          "signature_hash": "3e25a37907cb595d362f3a1d21e9274d9bb6d4f33b24d85659f9eb0357a9f6dc"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "operation.strict_c_core::nt_run": {
+      "signatures": {
+        "src::core::nt_run": {
+          "file": "src/core.c",
+          "signature_hash": "9282b9b13dc56a2795147a9b80d7d405c28dbc27ad77f5a762ba0d09bdea1241"
+        }
+      },
+      "verifier_symbols": {
+        "tests::safety::main": {
+          "file": "tests/safety.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "646842dcc197a99166eff7c7f8118e88be080d647d6f8e410c32f46a3c12fe92"
+        },
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "operation.suffix_replay::audited_v_replay": {
+      "signatures": {
+        "experiments::replay::Session::audited": {
+          "file": "experiments/replay.py",
+          "signature_hash": "ca8847d7b7bd2485a38dfb07055fa84335a737d3e11a218feca84caf8245c650"
+        }
+      },
+      "verifier_symbols": {
+        "experiments::stale::isolation": {
+          "file": "experiments/stale.py",
+          "signature_hash": "bfbdd5d0462c91de68c5e6cb56d145a46bc6ad63770627e361add00ba78589ef",
+          "body_hash": "4031c89f52ea571a69015a4afb24cfd549c2e8b402cafc9c638f38d1014a1c3c"
+        },
+        "experiments::stale::main": {
+          "file": "experiments/stale.py",
+          "signature_hash": "6572a8be49743adb166217308d98ff8b21265c3607331a51df6c4406df4a71eb",
+          "body_hash": "1482b7710198828693001c46e7aee6aebfeaf6a8abe7d07270977fc8202c18e7"
+        }
+      }
+    },
+    "operation.suffix_replay::nt_suffix": {
+      "signatures": {
+        "src::suffix::nt_suffix": {
+          "file": "src/suffix.c",
+          "signature_hash": "f3b9b14aa1eea89cee62a716ab6936306484f4a6e9d16a9f7491045778102ce2"
+        }
+      },
+      "verifier_symbols": {
+        "tests::suffix_safety::main": {
+          "file": "tests/suffix_safety.c",
+          "signature_hash": "f12d8b96a00779808cf8afe8c342c963a48a2df1dc1175caacd5d2b50afff2ee",
+          "body_hash": "59865cb1cf50394dd78a876682aa2da96b38fc31745832e390864bda0be39d60"
+        }
+      }
+    },
+    "operation.trace_codec::unpack_trace": {
+      "signatures": {
+        "noetome::trace::unpack": {
+          "file": "noetome/trace.py",
+          "signature_hash": "6b6de8bd05835342b93974fd1cd9d34fe5a9a4ddcdf2fd23a1b0885ff2dc5f9a"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_contract::Contracts::test_event_faults": {
+          "file": "tests/test_contract.py",
+          "signature_hash": "1cbbc5149af3cd453d648127b9e536423c35c9ffa1e0461f609f00854b83abcd",
+          "body_hash": "be42e92c2d7670fb37bfb10aee1def0f8b916ae3c6d2f7cadf7282b98d36ea10"
+        }
+      }
+    },
+    "operation.upstream_r1::run_upstream": {
+      "signatures": {
+        "reference::r1::run": {
+          "file": "reference/r1.py",
+          "signature_hash": "3c06be892066fe287846be559be0b258114793bf16cbe1389f10ea72f57574a4"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_inference::Inference::test_reference_chain": {
+          "file": "tests/test_inference.py",
+          "signature_hash": "cf712dda6344d045f5cfa8e11f2559c17404207c4d1af60e1bdd7b5ab85193f7",
+          "body_hash": "95fb7fbcf962bfb10dc12d741dc2e5244a7a80bedb5281b7da852d190d0f85c7"
+        }
+      }
+    },
+    "operation.witness_oracle::reproduce_witnesses": {
+      "signatures": {
+        "scripts::witnesses::main": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5"
+        }
+      },
+      "verifier_symbols": {
+        "scripts::witnesses::main": {
+          "file": "scripts/witnesses.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5",
+          "body_hash": "326a2e28b3d4dcdde23c950a335204c7a22c9f1c06c6b1ab8690a2c66249ad49"
+        }
+      }
+    }
+  }
+}
