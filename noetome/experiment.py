@@ -3,8 +3,6 @@
 import ctypes as c
 import json
 import math
-import os
-import platform
 import resource
 import time
 from datetime import datetime, timezone
@@ -14,6 +12,7 @@ import numpy as np
 
 from .engine import Edit, Engine
 from .model import CHECKPOINT, REVISION, integer, sha, tokens
+from .provenance import host, tasks
 from .trace import SITES, numerical_digest, select
 
 SITES_EDITABLE = {
@@ -190,7 +189,9 @@ def run_to(ids, plan, output, engine=None):
                     "unit": edit.unit,
                 }
             )
+    before = tasks()
     arrays, stats = engine.run(ids, plan.get("trace", "none"), edit)
+    after = tasks()
     entries = {}
     for name, a in arrays.items():
         i = SITES.index(name)
@@ -234,17 +235,7 @@ def run_to(ids, plan, output, engine=None):
         "tensors": entries,
         "numerical_sha256": numerical_digest(arrays),
         "execution": stats,
-        "host": {
-            "os": platform.platform(),
-            "affinity": sorted(os.sched_getaffinity(0)),
-            "libc": list(platform.libc_ver()),
-            "numpy": np.__version__,
-            "python": platform.python_version(),
-            "threads": 1,
-            "libm_sha256": sha(Path("/usr/lib/libm.so.6").read_bytes())
-            if Path("/usr/lib/libm.so.6").is_file()
-            else None,
-        },
+        "host": host(before, after),
         "elapsed_ns_before_index": time.perf_counter_ns() - start,
         "process_peak_kib": peak_kib(),
     }

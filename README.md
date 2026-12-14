@@ -20,7 +20,7 @@ to inspect in full on a single CPU thread.
 > **Research preview · NOETOME-001A**
 > The strict engine matched upstream C bit for bit across 97 sequences.
 > Two values exceeded the frozen FP64 limits. The portable reference remains
-> **unreleased** pending [independent review](docs/001B.md).
+> **unreleased**. [Independent review](docs/001B-RECEIPT.md) confirmed the failure.
 
 ## A prediction that changes sign
 
