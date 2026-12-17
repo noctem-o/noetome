@@ -89,7 +89,8 @@ is SHA-256 lowercase hex unless specified. Closed records use these fields.
   code, stable and command. A completed child must report the same pid,
   cpu, threads (one computation thread), entry and exit [round, MXCSR,
   exceptions] and integer detail. N records observed byte count and both
-  plain FP triples. A records 44 reciprocal factors, 16 phase pairs and
+  plain FP triples, both full FP triples, then plain and full core ns.
+  A records 44 reciprocal factors, 16 phase pairs and
   3440 gate values. B records 3 alternative pushes, 6 pulls and intra/inter
   thread counts, then total OS tasks and how many have CUDA runtime names.
   This distinguishes the CPU thread setting from any helper created during
