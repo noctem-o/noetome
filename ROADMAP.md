@@ -24,11 +24,15 @@ are blocked. Every result concerns one small model on one workstation.
 
 ## Phase II · Discrete computational dynamics (DYN-001)
 
-*Status: next proposed work. Not implemented.*
+*Status: the bounded development instrument is implemented, integrated
+([`0f8178f`](https://github.com/noctem-o/noetome/commit/0f8178f96abaebd553fbc7c8a5c332700743efa6))
+and independently accepted for engineering use. The scientific study has not
+begun: the protocol is an unfrozen draft, and neither calibration nor
+confirmation is authorised.*
 
 Phase I measures what a finite intervention does. Phase II asks how a small
 perturbation propagates through the depth of the network, read as a
-discrete map from layer to layer:
+discrete map from layer to layer. The proposed study covers:
 
 - **Tangents.** Jacobian–vector products at a fixed trajectory, giving the
   directional derivative of each site with respect to a perturbation of an
@@ -43,12 +47,35 @@ discrete map from layer to layer:
 
 The pilot reversal motivates this phase. There the local slope and the finite
 effect disagree in sign. Binary32 finite differences degrade at steps of
-2⁻¹⁰ and 2⁻²⁰ and give exactly zero at 2⁻³⁰, where 1 ± h rounds to 1. A tangent measured directly, and checked against
-precision-convergent differences in binary64 and MPFR, would separate genuine
-sensitivity from the limits of the arithmetic.
+2⁻¹⁰ and 2⁻²⁰ and give exactly zero at 2⁻³⁰, where 1 ± h rounds to 1. A tangent
+measured directly, and checked against high-precision differences, is intended
+to separate genuine sensitivity from the limits of the arithmetic.
 
-**Prerequisites from the 001E-R3 audit.** They are recorded in
-[001F](docs/001F.md#5-preserved-scientific-dispositions--dyn-001-readiness-conditions):
+### What exists
+
+[DYN-001A](docs/DYN-001A.md) is the design. [DYN-001B](dynamics/README.md) is
+an opt-in instrument that compares a C tangent pass, PyTorch automatic
+differentiation and MPFR finite differences on **one permanently retired
+development input**, for two directions and a zero control. Its archives can be
+rechecked without running a model. An independent audit accepted it for
+engineering use after three blocking verifier defects were repaired
+([review history](docs/RESEARCH-STATUS.md#review-history)).
+
+### What does not
+
+None of the proposed experiments (D1–D5) has been run. There is no measured
+amplification, conditioning spectrum or transient, and no test of local
+prediction. No accuracy limit has been set for any tangent. The development
+input is excluded from every future panel, so its values cannot be used to set
+one. Engineering acceptance is necessary for this study. It is not evidence for
+any of its hypotheses.
+
+### Prerequisites
+
+**From the 001E-R3 audit.** They are recorded in
+[001F](docs/001F.md#5-preserved-scientific-dispositions--dyn-001-readiness-conditions).
+The development instrument now implements the first three, and each future run
+must still satisfy them. The fourth is open.
 
 1. Retain complete intermediate arrays wherever an intermediate site carries a
    scientific claim, rather than logits alone.
@@ -60,6 +87,27 @@ sensitivity from the limits of the arithmetic.
    quantities. They must not inherit the forward-trace limits, which were
    calibrated for a different quantity.
 
+**From the DYN-001B audits.** Before calibration limits are frozen, the study
+must also account for what the audits left open:
+
+- **Correlated cancellation.** The two FP64 tangent paths can agree far more
+  closely with each other than with the truth. Their agreement cannot set or
+  justify an accuracy limit. The diagnostic exposes this and does not resolve it.
+- **Softmax shift control.** A unit shift can hide rounding error. Probes that
+  are not powers of two exist as a separate diagnostic and are not yet part of
+  the draft protocol.
+- **Host dependence.** Bitwise replay of some coefficients depends on the
+  system mathematics library. A second physical host has not been tested.
+- **Runtime provenance.** The current probe records a bounded, synthetic
+  initialisation snapshot. It does not attest what each worker process loaded.
+
+**From the draft protocol.** Its
+[freeze checklist](docs/DYN-001-PROTOCOL-DRAFT.md#freeze-checklist) requires
+justified budgets, floors and ceilings, sealed and separate calibration and
+confirmation inputs, a custody rehearsal, and independent authorisation. The
+instrument must then qualify on D1 before any dependent result can be read.
+A failure at that stage would be recorded like any other.
+
 The [001D audit](docs/001D.md#phase-g--implications-for-future-continuous-computational-dynamics-dyn-001)
 lists the failure mechanisms such a study must keep apart: rounding and cancellation,
 discretisation error, perturbations too small to represent, numerical
@@ -68,7 +116,8 @@ that erases information.
 
 ## Phase III · Experimental computational substrates
 
-*Status: conditional on Phase II.*
+*Status: conditional on Phase II's scientific outcome. Engineering acceptance of
+DYN-001B does not meet that condition.*
 
 The introduction's “alternative computational substrates” names a direction,
 not a plan. Which computations would count as a substrate, and which would be

@@ -1,6 +1,6 @@
 ![Noetome — An instrument for computational anatomy](docs/assets/noetome-layered-emblem-refined.svg)
 
-<p align="center"><a href="#where-the-research-stands">Status</a> · <a href="#the-instrument">Instrument</a> · <a href="#quick-start">Quick start</a> · <a href="#method">Method</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="#documentation">Documentation</a></p>
+<p align="center"><a href="#where-the-research-stands">Status</a> · <a href="#the-instrument">Instrument</a> · <a href="#discrete-dynamics">Dynamics</a> · <a href="#quick-start">Quick start</a> · <a href="#method">Method</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="#documentation">Documentation</a></p>
 
 Noetome is an experimental research system for investigating the internal structure and dynamics of neural computation.
 
@@ -9,14 +9,23 @@ Through direct observation, controlled intervention, deterministic replay and nu
 Its research extends from the anatomy of frozen neural networks towards perturbation propagation, dynamical systems and alternative computational substrates.
 
 > [!NOTE]
-> **Experimental research baseline · NOETOME-001F.** The numerical metrology
+> **Phase I · scientific baseline (NOETOME-001F).** The numerical metrology
 > workstream was integrated into `main` at
 > [`06a92be`](https://github.com/noctem-o/noetome/commit/06a92be3c220bfe614cb490b71c733d2b350ad38)
 > on 14 December 2026. Several of its questions passed within frozen limits.
 > Others failed, are blocked or remain untested, and those results stay on the record.
-> The founding NOETOME-001A preview did not release a portable reference, and that
-> verdict still stands in the [original acceptance matrix](docs/ACCEPTANCE.md).
-> The maintained summary is [Research status](docs/RESEARCH-STATUS.md).
+> The founding NOETOME-001A preview failed Protocol v1 and did not release a
+> portable reference. That verdict still stands in the
+> [original acceptance matrix](docs/ACCEPTANCE.md).
+>
+> **Phase II · engineering baseline (NOETOME-DYN-001B).** Phase II's bounded
+> discrete-dynamics development instrument is implemented and independently
+> accepted for engineering use. Prospective scientific calibration and
+> qualification remain pending. The instrument was integrated at
+> [`0f8178f`](https://github.com/noctem-o/noetome/commit/0f8178f96abaebd553fbc7c8a5c332700743efa6)
+> on 17 December 2026.
+>
+> The maintained summary of both is [Research status](docs/RESEARCH-STATUS.md).
 
 Noetome is a measuring instrument, not an inference engine or a visualisation
 library. It runs one small, frozen language model on a CPU and records its
@@ -46,6 +55,10 @@ an earlier FAIL: the two protocols asked different questions.
 | Can the founding archive, or a fresh native trial, be verified? | **BLOCKED** | Archive unavailable; fresh native execution not authorised |
 | General continuation; continuous computational dynamics | **UNTESTED** | Outside the current instrument |
 
+These are all Phase I dispositions. Phase II has none yet. Its instrument has
+passed an engineering audit, which is a finding about software and records,
+not a scientific PASS ([discrete dynamics](#discrete-dynamics)).
+
 The C1 rows come from a single prospective confirmation with frozen inputs,
 limits and analysis ([protocol](docs/001C-PROTOCOL.md), [audit](docs/001D.md)).
 [Research status](docs/RESEARCH-STATUS.md) gives every disposition, its exact
@@ -74,8 +87,9 @@ model, and it is what lets measured discrepancies be traced to specific operatio
 | [R2](reference/fp64.py) | Named PyTorch weights evaluated in NumPy binary64, a separately written path |
 | [MPFR oracle](metrology/oracle.c) | A layer-major evaluator at 200 and 256 bits on scheduled trajectories |
 | [Metrology](metrology/) | Frozen comparisons, ten-process repeats, an independent recheck and reports |
+| [Discrete dynamics](dynamics/README.md) | Opt-in Phase II development instrument for directional derivatives, described [below](#discrete-dynamics) |
 
-The diagram is a conceptual map, not a dependency graph. The references share the
+The diagram is a conceptual map of Phase I, not a dependency graph. The references share the
 model, its intended equations and the host, so they reduce correlated
 risk rather than eliminate it ([design decisions](docs/DECISIONS.md)).
 
@@ -102,6 +116,59 @@ Finite-difference slopes taken in single precision are sensitive to step size; t
 shows that the final normalisation alone cannot explain the reversal.
 
 [101 measured doses per profile](results/curve.csv) · [Original 001A figure](results/response.svg) · [Step sensitivity](results/steps.csv)
+
+## Discrete dynamics
+
+The pilot shows why Phase II needs another kind of measurement. The local
+slope and the full effect have opposite signs, so removing the whole
+contribution does not reveal the local response, and the local response does
+not predict the full effect. Phase II asks the local question directly: if the state is nudged
+in a chosen direction at one site, what is the first-order change at every
+later site? That quantity is a directional derivative, or tangent. It describes
+how a perturbation propagates through the discrete layers of the network.
+
+Finite differences alone cannot settle it. A large step mixes in curvature, and
+a small one loses the signal to rounding. In the
+[pilot step study](results/steps.csv), strict FP32 returns exactly zero at the
+smallest step. A derivative computed by differentiation rules needs no step,
+but its rules and arithmetic still have to be checked. DYN-001B therefore
+compares several separately written paths:
+
+| Path | What it computes |
+|---|---|
+| **N** · [native FP64](dynamics/native.py) | The unperturbed trajectory, from the unchanged Phase I engine |
+| **A** · [C tangent](dynamics/tangent.c) | A forward derivative pass along N's recorded trajectory, recomputing N's operations and checking them byte for byte |
+| **B** · [PyTorch CPU](dynamics/ad.py) | Automatic differentiation of a separate float64 graph built from the named weights |
+| **C** · [MPFR](dynamics/mpfr.c) | No derivative rules: perturbed runs at 160, 256 and 384 bits, differenced over nine step sizes, so that step error and precision error can be examined separately |
+
+Each run is stored as an evidence archive with a receipt for every process.
+A [read-only verifier](dynamics/recheck.py) rebuilds the comparisons from the
+saved bytes without running a model. The paths are different implementations,
+but they share an author, a host, the weights and the intended mathematics.
+They are not statistically independent samples, and their agreement does not
+rule out a shared error.
+
+**Agreement is not accuracy.** The development measurement contains a clear
+example. For one entry of an attention head's derivative
+(`attention.mix.before_O [3,1,3,3]`), A and B differ by only 7.0 × 10⁻²⁰, yet
+both lie about 9.0 × 10⁻¹⁷ from the 384-bit reference. That is a relative error
+near 1.6 × 10⁻⁹, and about 1,280 times the difference between A and B. The audit
+attributes it to cancellation in a nearly saturated softmax, which affects both
+FP64 paths alike. It is one observation on one input. It is neither a general error
+bound nor evidence that FP64 fails elsewhere. The
+[diagnostics](dynamics/README.md#retrospective-softmax-diagnostics) make it visible;
+they do not remove it.
+
+**What has been accepted.** The instrument has measured one retired development
+input: four tokens, a perturbation entering block 0 at the last position, two
+directions and a zero control. It has not been applied to the pilot above. An
+independent model-led audit found three blocking defects in the verifier. The
+same auditor's closure audit confirmed their repair and returned **READY** for
+engineering acceptance. This means that the bounded instrument and its records behave as
+specified on that input. It does not say how accurate a derivative must be, and
+it qualifies no scientific result. That requires limits fixed in advance and
+new, sealed inputs. The [protocol](docs/DYN-001-PROTOCOL-DRAFT.md) for that study
+is still an unfrozen draft, and neither calibration nor confirmation is authorised.
 
 ## Quick start
 
@@ -168,7 +235,24 @@ To design your own measurement, supply 1–512 explicit token IDs in 0–511
 | Add | [Perturb one channel](experiments/add.json) | A specified vector at a chosen head |
 | Replace | [Borrow a grouped value](experiments/group-replacement.json) | A verified donor vector shared by two query heads |
 
-[Reproducibility](docs/REPRODUCIBILITY.md) covers the regression tests,
+### Optional: build the dynamics instrument
+
+DYN-001B is a separate, opt-in build. It also needs PyTorch on CPU and the
+MPFR, GMP and OpenSSL development headers. After `make fetch`:
+
+```sh
+scripts/cpu make build/fp64.so
+scripts/cpu make -f metrology/Makefile build/oracle
+scripts/cpu make -f dynamics/Makefile all build/dyn-wire-test build/dyn-tangent-test
+scripts/cpu python -m unittest discover -s dynamics -t .
+```
+
+This runs the development tests on synthetic values and the retired input. It
+records no measurement archive and yields no scientific result. The original
+measurement archives are private. The [dynamics instructions](dynamics/README.md)
+explain how to record and recheck your own.
+
+[Reproducibility](docs/REPRODUCIBILITY.md) covers the Phase I regression tests,
 the historical discrepancies, the full C1 procedure and read-only
 verification of retained evidence.
 
@@ -201,11 +285,14 @@ split, sealed with the exact inputs, binaries and analysis, and then applied to 
 single confirmation run. There was no rerun, exclusion or threshold change after
 the outcome was seen. Equality at a limit passes; one exceedance fails.
 
-**Engineering readiness is not scientific acceptance.** At the integrated
-baseline, 66 local regression tests pass. They check the engineering contract,
-not scientific claims. The only hosted CI workflow is an informational
-[AEL](docs/AEL-001.md) structural check. It runs no numerical tests and
-reported 37 pre-existing diagnostics at the integrated baseline. Scientific
+**Engineering readiness is not scientific acceptance.** Three separate local
+suites pass at the current baseline: 29 core tests, 37 metrology tests and
+95 dynamics tests. The closure audit also ran the dynamics suite itself. These
+tests check the engineering contract, not scientific claims, and none of them
+runs in hosted CI. The only hosted workflow is an informational
+[AEL](docs/AEL-001.md) structural check, which performs no numerical
+validation. It reported 37 diagnostics at the Phase I baseline and 53 on the
+DYN-001B pull request, where the new files have no declared owner. Scientific
 claims rest on their protocols and evidence. The independent reviews so far
 were model-led, used the same workstation and evidence, and are not external
 human peer review ([review history](docs/RESEARCH-STATUS.md#review-history)).
@@ -221,8 +308,8 @@ reached ([evidence assurance](docs/REPRODUCIBILITY.md#5-read-only-verification-o
 | Phase | Subject | Status |
 |---|---|---|
 | I | Computational anatomy: observation, intervention, replay, numerical metrology | Integrated experimental baseline |
-| II | Discrete computational dynamics: tangents, perturbation propagation, conditioning | Next (DYN-001); not implemented |
-| III | Experimental computational substrates | Conditional on Phase II |
+| II | Discrete computational dynamics: tangents, perturbation propagation, conditioning | Engineering instrument integrated and accepted (READY). Protocol not frozen; calibration and confirmation not authorised; scientific qualification not established |
+| III | Experimental computational substrates | Conditional on Phase II's scientific outcome |
 | IV | Continuous computational dynamics | Exploratory |
 | V | A Dynamics Laboratory for interactive measurement | Long-term aspiration |
 
@@ -241,6 +328,9 @@ The [roadmap](ROADMAP.md) states the questions, prerequisites and what would cou
 | [Protocol v1](docs/PROTOCOL.md) · [001A report](docs/REPORT.md) · [Original acceptance matrix](docs/ACCEPTANCE.md) | The founding experiment, preserved as recorded |
 | [001B review](docs/001B-RECEIPT.md) · [C1 protocol](docs/001C-PROTOCOL.md) · [001D audit](docs/001D.md) | Independent review and the prospective confirmation |
 | [001E](docs/001E.md) · [001E-R2](docs/001E-R2.md) · [001F](docs/001F.md) | Verifier remediation and integration records |
+| [DYN-001A design](docs/DYN-001A.md) · [Draft protocol](docs/DYN-001-PROTOCOL-DRAFT.md) | What Phase II proposes to measure, and the unfrozen plan for doing so |
+| [Dynamics instructions](dynamics/README.md) · [Archive schema](dynamics/schema.md) | Building, recording and rechecking with the current instrument |
+| [DYN-001B report](docs/NOETOME-DYN-001B-REPORT.md) | The original development measurement, preserved as written before the audits |
 | [Curvature](docs/CURVATURE.md) · [Phase control](docs/PHASE-CONTROL.md) · [Native trial](docs/NATIVE.md) · [Performance](docs/PERFORMANCE.md) | Supporting studies |
 
 Weights, generated binaries, raw traces and audit workspaces stay outside Git.
