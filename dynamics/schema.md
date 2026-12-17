@@ -192,3 +192,24 @@ Allow partial analysis files only at the eventual flat names and at most
 128 MiB apiece. Do not parse them as published results or count them as
 coverage. Closed archives require the entire inventory without `.next`.
 This offline reader does not defend against concurrent directory replacement.
+
+## Host-dependent coverage
+
+For engineering scope with a completed A call, inspect executable
+mappings of the **verifier** in `/proc/self/maps` (maximum 2 MiB).
+Require one identifiable `libm.so.6` image and a regular, nondeleted
+backing file up to 64 MiB with matching device and inode. Compare its
+SHA-256 with the recorded library. Never select a host path from archive
+contents. The JSON `libm` object records both digests, status
+(`match`, `mismatch` or `unavailable`) and the checked and blocked
+phase and sigmoid fields. Only a match enables bitwise pow/cos/sin and
+exp replay. Matching bytes alone do not attest dispatch, CPU features,
+interposition, Python implementation or the full execution environment.
+
+On mismatch or unavailable identity, continue the ordered reciprocal
+radius checks (including square root), all structural checks, repeats,
+and both complete arithmetic reconstructions when present. A blocked
+field prevents engineering success. Report `numerical: false` for
+incomplete engineering coverage and count reconstructed executions
+separately. A verified contradiction still takes precedence (1 before 3),
+and integrity faults override both (4). Inventory never needs host replay.

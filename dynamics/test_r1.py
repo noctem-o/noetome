@@ -6,8 +6,9 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from . import layout, recheck
+from . import layout, mapped, recheck
 from .test_contract import example
 from .test_roundtrip import c_fixture, fp_fixture
 
@@ -250,3 +251,69 @@ class IncompleteFiles(unittest.TestCase):
         (branch / "stderr").symlink_to("missing-target")
         with self.assertRaisesRegex(recheck.Integrity, "unexpected entry"):
             recheck.inspect(self.root, "inventory")
+
+
+class HostReplay(unittest.TestCase):
+    def test_profile(self):
+        image = mapped.Image(Path("libm.so.6"), 1, 2, False)
+        recorded = {"libm.so.6": "a" * 64}
+        for images, seen, state in [
+            ([image], "a", "match"),
+            ([image], "b", "mismatch"),
+            ([], "a", "unavailable"),
+            ([image, image], "a", "unavailable"),
+        ]:
+            with (
+                patch.object(mapped, "executable_images", return_value=images),
+                patch.object(mapped, "digest", return_value=seen * 64),
+            ):
+                self.assertEqual(recheck.libm_profile(recorded)["status"], state)
+        with patch.object(mapped, "executable_images", side_effect=PermissionError):
+            self.assertEqual(recheck.libm_profile(recorded)["status"], "unavailable")
+
+    def test_file_identity(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "test"
+            p.write_bytes(b"synthetic mapping")
+            info = p.stat()
+            img = mapped.Image(p, info.st_dev, info.st_ino, False)
+            self.assertEqual(mapped.digest(img, 64), recheck.hexd(p.read_bytes()))
+            for bad in (img._replace(deleted=True), img._replace(inode=0), img._replace(device=0)):
+                with self.assertRaises(ValueError):
+                    mapped.digest(bad, 64)
+            with self.assertRaises(ValueError):
+                mapped.digest(img, 1)
+
+    def test_selective_replay(self):
+        n, a = list(layout.schedule())[:2]
+        native = fp_fixture(n)
+        request = layout.request(a, native)
+        tape = recheck.separate(recheck.expected(n, b"", None)[0], native)
+        status = {"detail": [44, 16, 3440], "entry": [0, 8064, 0], "exit": [0, 8064, 0]}
+        for state in ("mismatch", "unavailable", "match"):
+            replay = {"status": state, "checked": [], "blocked": []}
+
+            # Zero-filled synthetic factors are wrong in both groups.
+            def verify(replay=replay):
+                return recheck.collect(
+                    {"0": {"native": native, "N": tape}},
+                    "0-A",
+                    a,
+                    fp_fixture(a),
+                    request,
+                    status,
+                    "engineering",
+                    replay,
+                )
+
+            if state == "match":
+                self.assertEqual(verify(), ["radius_inverse", "final_inverse", "phase", "sigmoid"])
+                self.assertEqual(replay["checked"], ["0-A/phase", "0-A/sigmoid"])
+            else:
+                with (
+                    patch.object(recheck.math, "pow", side_effect=AssertionError),
+                    patch.object(recheck.math, "exp", side_effect=AssertionError),
+                ):
+                    self.assertEqual(verify(), ["radius_inverse", "final_inverse"])
+                self.assertEqual(replay["blocked"], ["0-A/phase", "0-A/sigmoid"])
+                self.assertFalse(replay["checked"])

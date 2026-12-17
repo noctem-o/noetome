@@ -12,6 +12,7 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 
+from . import mapped
 from .reconstruct import Integrity, analysis_names, inspect_results, require
 
 VERSION = "noetome.dyn.v1"
@@ -639,8 +640,29 @@ def check_c(spec, request, data, anchor):
     return semantic
 
 
-def coefficient_checks(traces):
-    """Same-host local checks of the additional A outputs, using only the N records."""
+def libm_profile(libraries):
+    """Only matching executable libm images permit bitwise transcendental replay."""
+    recorded = libraries.get("libm.so.6")
+    current = None
+    try:
+        candidates = [
+            image
+            for image in mapped.executable_images()
+            if re.fullmatch(r"libm(?:-[0-9.]+)?\.so(?:\.[0-9]+)*", image.path.name)
+        ]
+        if len(candidates) == 1 and candidates[0].path.name == "libm.so.6":
+            current = mapped.digest(candidates[0], 64 << 20)
+    except (OSError, ValueError, OverflowError):
+        # No usable host identity. Other engineering evidence is still checkable.
+        pass
+    status = (
+        "unavailable" if not current or not recorded else "match" if current == recorded else "mismatch"
+    )
+    return {"recorded": recorded, "mapped": current, "status": status, "checked": [], "blocked": []}
+
+
+def coefficient_checks(traces, *, transcendentals):
+    """Keep ordered RMS and final factors checkable even without a matching libm."""
     tape = traces["N"]
     extra = traces["A"]
     issues = []
@@ -667,6 +689,8 @@ def coefficient_checks(traces):
         ),
     )
     check("final_inverse", (reciprocal(row[-64:]) for row in vectors("residual.post", 320)))
+    if not transcendentals:
+        return issues
     angles = [t * (1 / math.pow(10000.0, j / 4.0)) for t in range(4) for j in range(4)]
     check("phase", (fn(a) for a in angles for fn in (math.cos, math.sin)))
     try:
@@ -676,7 +700,7 @@ def coefficient_checks(traces):
     return issues
 
 
-def collect(collection, label, spec, data, request, status, scope):
+def collect(collection, label, spec, data, request, status, scope, replay=None):
     batch = collection.setdefault(label[0], {})
     key, path = spec["key"], spec["path"]
     bad = child_controls(spec, status)
@@ -698,7 +722,9 @@ def collect(collection, label, spec, data, request, status, scope):
         batch[key], issues = check_fp_rows(expected(spec, request, None)[0], data)
         bad += issues
         if path == "A" and scope == "engineering":
-            bad += coefficient_checks(batch)
+            matched = replay["status"] == "match"
+            replay["checked" if matched else "blocked"].extend([label + "/phase", label + "/sigmoid"])
+            bad += coefficient_checks(batch, transcendentals=matched)
     return bad
 
 
@@ -897,6 +923,7 @@ def inspect(root, scope, gate=None, expect=None):
     repeats = {}
     corroborated = 0
     collection = {}
+    replay = None
     previous = "complete"
     for i, (label, row) in enumerate(zip(ids, rows)):
         keys(row, "id state record receipt")
@@ -950,7 +977,9 @@ def inspect(root, scope, gate=None, expect=None):
         if toy:
             facts = check_toy(data, request)
         else:
-            facts = collect(collection, label, spec, data, request, rcpt["status"], scope)
+            if spec["path"] == "A" and scope == "engineering" and replay is None:
+                replay = libm_profile(m["build"]["libraries"])
+            facts = collect(collection, label, spec, data, request, rcpt["status"], scope, replay)
             durations = {"C": 3, "N": 2}.get(spec["path"])
             if spec["path"] == "C":
                 require(
@@ -996,11 +1025,16 @@ def inspect(root, scope, gate=None, expect=None):
             body["prerequisites"][parent] = "unsealed"
             parent = GATES[parent]
         return 3, dict(body, reason="reserved, no qualification seal")
-    body["numerical"] = closed
+    blocked = replay is not None and bool(replay["blocked"])
+    if replay is not None:
+        body["libm"] = replay
+    if blocked and closed:
+        body["reason"] = "bitwise transcendental replay blocked by libm " + replay["status"]
+    body["numerical"] = closed and not blocked
     body["reconstructed_executions"] = 2 if closed and not toy else 0
     if adverse:
         body["reason"] = "measured engineering contradiction"
-    return decide(scope, gate, {}, bool(adverse), not closed), dict(body, violations=adverse)
+    return decide(scope, gate, {}, bool(adverse), not closed or blocked), dict(body, violations=adverse)
 
 
 def main(argv=None):
