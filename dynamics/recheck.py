@@ -6,9 +6,12 @@ import math
 import re
 import stat
 import struct
+import subprocess
 import sys
 from hashlib import sha256
 from pathlib import Path
+
+from .reconstruct import Integrity, inspect_results, require
 
 VERSION = "noetome.dyn.v1"
 PARENT = "ca55d582c22a6c603b72562875298a06e61cd396"
@@ -23,15 +26,6 @@ GATES = {
 }
 NEEDS = {"D2": "P.gains", "D3": "S.spectra", "D4d": "P.gains", "D4o": "S.spectra", "D5": "F.effects"}
 SCOPES = ["inventory", "engineering", "qualification", *NEEDS]
-
-
-class Integrity(Exception):
-    """Contradiction or damage in a declared artifact."""
-
-
-def require(condition, why):
-    if not condition:
-        raise Integrity(why)
 
 
 def number(x, minimum=0, maximum=(1 << 63) - 1):
@@ -290,6 +284,100 @@ def check_endpoint_request(data, spec):
             )
 
 
+def bind_source(commit, source):
+    """Check the archived tree in local Git. No checkout, evaluator or network."""
+
+    def git(*args):
+        proc = subprocess.run(
+            ["git", "--no-replace-objects", "--no-lazy-fetch", *args],
+            capture_output=True,
+            check=False,
+        )
+        require(proc.returncode == 0, "unavailable or invalid source object")
+        return proc.stdout
+
+    git("merge-base", "--is-ancestor", PARENT, commit)
+    require(git("rev-parse", commit + "^{tree}").strip() == source["tree"].encode(), "tree identity")
+    names = git("diff", "--no-ext-diff", "--name-only", "-z", PARENT, commit).split(b"\0")[:-1]
+    require(
+        names
+        and all(x.startswith(b"dynamics/") or x == b"docs/NOETOME-DYN-001B-REPORT.md" for x in names),
+        "protected diff",
+    )
+    files = {}
+    fixed = {
+        "Makefile",
+        "src/core.c",
+        "src/core.h",
+        "scripts/build.py",
+        "scripts/cpu",
+        "reference/weights.lock.json",
+    }
+    for row in git("ls-tree", "-rz", commit).split(b"\0")[:-1]:
+        info, path = row.split(b"\t", 1)
+        name = path.decode("utf8")
+        if name.startswith(("dynamics/", "noetome/")) or name in fixed:
+            require(info.startswith((b"100644 blob ", b"100755 blob ")), "source type")
+            files[name] = hexd(git("cat-file", "blob", info.split()[-1].decode()))
+    same(source["files"], files, "source objects")
+    return json.loads(git("cat-file", "blob", PARENT + ":reference/weights.lock.json"))["files"]
+
+
+def bind_build(build, weights):
+    same(build["weights"], {k: v["sha256"] for k, v in weights.items()}, "locked weights")
+    require(
+        build["promoted"] == "8a3f80010cfa3b72ecbc9a1d6cc1ec2d6ab8a156f8516169b09eb11102120fcf",
+        "promoted weights",
+    )
+    for prefix in ("libc.so", "libm.so", "libmpfr.so", "libgmp.so", "libtorch_cpu.so", "libcrypto.so"):
+        require(any(k.startswith(prefix) for k in build["libraries"]), "library " + prefix)
+    require(all(re.fullmatch(r"[-\w.+]+", name) for name in build["libraries"]), "library keys")
+    strict = [
+        "gcc",
+        "-O2",
+        "-std=c11",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-Wall",
+        "-Wextra",
+        "-fno-fast-math",
+        "-fno-associative-math",
+        "-ffp-contract=off",
+        "-fexcess-precision=standard",
+        "-frounding-math",
+        "-fno-builtin-powf",
+        "-fno-builtin-sinf",
+        "-fno-builtin-cosf",
+        "-fno-builtin-expf",
+    ]
+    double = ["-fno-builtin-pow", "-fno-builtin-sin", "-fno-builtin-cos", "-fno-builtin-exp"]
+    drivers = set()
+    for target, record in build["binaries"].items():
+        require(type(record["version"]) is str and 0 < len(record["version"]) <= 256, "compiler version")
+        drivers.add((record["version"], record["driver_sha256"]))
+        if target == "build/fp64.so":
+            inputs = {"Makefile", "scripts/build.py", "src/core.c", "src/core.h"}
+            cmd = strict + [
+                "-DNT_FP64",
+                *double,
+                "-Werror",
+                "-fPIC",
+                "-shared",
+                "src/core.c",
+                "-o",
+                target,
+                "-lm",
+            ]
+        else:
+            mp = target == "build/dyn-mpfr"
+            path = "dynamics/mpfr.c" if mp else "dynamics/tangent.c"
+            inputs = {"dynamics/Makefile", "scripts/build.py", "dynamics/guard.h", path}
+            cmd = strict[:6] + ["-Werror"] + strict[6:] + double + [path, "-o", target]
+            cmd += (["-lmpfr", "-lgmp"] if mp else []) + ["-lcrypto", "-lm"]
+        same(record["command"], cmd, "arithmetic profile")
+        require(set(record["inputs"]) == inputs, "incomplete build inputs")
+    require(len(drivers) == 1, "compiler conflict")
+
+
 def development(m):
     require(hexd(canon(m["case"])) == CASE_HASH, "unregistered case")
     source = m["source"]
@@ -334,18 +422,217 @@ def development(m):
         require(type(receipt["inputs"]) is dict and receipt["inputs"], "build inputs")
         for f, v in receipt["inputs"].items():
             require(source["files"].get(f) == token(v), "source binding")
+    require(env["machine"] == "x86_64", "host architecture")
+    bind_build(build, bind_source(source["commit"], source))
     return list(calls())
 
 
+def child_controls(spec, status):
+    path = spec["path"]
+    details = status["detail"]
+    require(len(details) == {"N": 15, "A": 3, "B": 6, "C": 7}[path], "status arity")
+    bad = []
+
+    def check_fp(triple):
+        mode, mxcsr, flags = triple
+        require(0 <= mxcsr <= 65535 and flags & ~61 == 0, "FP representation")
+        if mode or mxcsr & 0xFFC0 != 0x1F80 or flags & 13:
+            bad.append("FP-policy")
+
+    check_fp(status["entry"])
+    check_fp(status["exit"])
+    if status["entry"][2]:
+        bad.append("uncleared")
+    if path == "N":
+        require(details[0] == 253680 and min(details[13:]) > 0, "native receipt")
+        for j in (1, 4, 7, 10):
+            check_fp(details[j : j + 3])
+    elif path == "A":
+        require(details == [44, 16, 3440], "reconstruction counts")
+    elif path == "B":
+        require(
+            details[:4] == [3, 6, 1, 1] and details[4] >= 1 and details[5] < details[4],
+            "transform status",
+        )
+    else:
+        active = int(spec["sign"] != 0)
+        require(details[:3] == [spec["p"], active, active] and min(details[4:]) > 0, "MPFR activity")
+        if details[3] & ~8:
+            bad.append("MPFR-status")
+    return bad
+
+
+def body_bytes():
+    seeds = [int(i == 5) for i in range(64)] + [0.125, -0.125] * 32 + [0] * 64
+    return struct.pack("<4i256d", 1, 17, 91, 17, *seeds, *([0.125, 0.125, -0.125, -0.125] * 16))
+
+
+def separate(fields, data):
+    pos = 0
+    result = {}
+    for name, _, shape, _ in fields:
+        end = pos + math.prod(shape) * 8
+        value = data[pos:end]
+        if name == "shift" or name.endswith(("/attention.scores", "/attention.probabilities")):
+            for slot in range(160):
+                start = slot * 32 + 8 * (slot // 40 + 1)
+                require(not any(value[start : (slot + 1) * 32]), "masked sign or value")
+        result[name] = value
+        pos = end
+    return result
+
+
+def check_fp_rows(fields, packet):
+    groups = separate(fields, packet)
+    issues = []
+    if "plain" in groups and groups["plain"] != groups["primal/logits"]:
+        issues.append("plain")
+    for name, data in groups.items():
+        if name.endswith("/residual.attention"):
+            require(
+                data == groups[name.removesuffix("residual.attention") + "ffn.rms.input"],
+                "duplicate boundary",
+            )
+        if name in ("primal/embedding", "primal/residual.pre"):
+            continue
+        if name.startswith(("push/", "conditional/")):
+            earlier = len(data) * 3 // 4
+            if "/zero/" in name or name.endswith("/embedding"):
+                earlier = len(data)
+            if any(x != 0.0 for (x,) in struct.iter_unpack("<d", data[:earlier])):
+                issues.append("zero-or-cone/" + name)
+    if any(not math.isfinite(x) for (x,) in struct.iter_unpack("<d", packet)):
+        issues.append("nonfinite")
+    return groups, issues
+
+
+def check_c(spec, request, data, anchor):
+    check_endpoint_request(request, spec)
+    bits = spec["p"]
+    stride = 9 + bits // 8
+    full = 11 + 29680 * stride
+    decode_frame(data[:full], bits, 3, 29680)
+    semantic = []
+    pos = 11
+    skip = None
+    for i in range(22):
+        width = math.prod(axes(i)[1][1:]) if i not in (8, 9) else None
+        extent = (4 * width if width else 5 * 8 * 10) * stride
+        end = pos + extent
+        if i == 12:
+            skip = data[pos:end]
+        if i == 13:
+            require(skip == data[pos:end], "MPFR duplicate boundary")
+        if anchor is not None:
+            prior = end if i == 0 else pos + (width * 3 if width else 5 * 8 * 6) * stride
+            if data[pos:prior] != anchor[pos:prior]:
+                semantic.append(f"prefix/{i}")
+        pos = end
+    require(pos == full, "causal domain")
+    if anchor is None:
+        require(len(data) == full and not spec["sign"], "anchor extent")
+        return semantic
+    cut = 11 + 64 * stride
+    u = data[full : full + cut]
+    v = data[full + cut :]
+    before = decode_frame(u, bits, 4, 64)
+    after = decode_frame(v, bits, 5, 64)
+    offset = 11 + (4 + 3 * 5) * 64 * stride
+    require(
+        u[11:] == anchor[offset : offset + 64 * stride]
+        and v[11:] == data[offset : offset + 64 * stride],
+        "before/after association",
+    )
+    dose = decode_frame(request, bits, 1, 64)
+    for j, ((a, r), (b, s), (d, t)) in enumerate(zip(before, after, dose, strict=True)):
+        k = min(r, s, t)
+        if (b << (s - k)) - (a << (r - k)) != d << (t - k):
+            semantic.append(f"realised-dose/{j}")
+    if spec["direction"] == "zero" and data[:full] != anchor[:full]:
+        x = decode_frame(data[:full], bits, 3, 29680)
+        y = decode_frame(anchor[:full], bits, 3, 29680)
+        if x != y:
+            semantic.append("active-zero")
+    return semantic
+
+
+def coefficient_checks(traces):
+    """Same-host local checks of the additional A outputs, using only the N records."""
+    tape = traces["N"]
+    extra = traces["A"]
+    issues = []
+
+    def vectors(name, n):
+        return struct.iter_unpack(f"<{n}d", tape["primal/" + name])
+
+    def reciprocal(row):
+        total = 0.0
+        for a in row:
+            total += a * a
+        return 1.0 / math.sqrt(total / 64 + 1e-5)
+
+    def check(name, items):
+        if b"".join(struct.pack("<d", v) for v in items) != extra[name]:
+            issues.append(name)
+
+    check(
+        "radius_inverse",
+        (
+            reciprocal(row)
+            for pair in zip(vectors("residual.pre", 64), vectors("ffn.rms.input", 64), strict=True)
+            for row in pair
+        ),
+    )
+    check("final_inverse", (reciprocal(row[-64:]) for row in vectors("residual.post", 320)))
+    angles = [t * (1 / math.pow(10000.0, j / 4.0)) for t in range(4) for j in range(4)]
+    check("phase", (fn(a) for a in angles for fn in (math.cos, math.sin)))
+    try:
+        check("sigmoid", (1.0 / (1.0 + math.exp(-a)) for (a,) in vectors("ffn.w1", 1)))
+    except OverflowError:
+        issues.append("gate-overflow")
+    return issues
+
+
 def collect(collection, label, spec, data, request, status, scope):
-    # Additional numerical reconstruction is installed in the separate verifier stage.
-    if spec["path"] == "C":
-        check_endpoint_request(request, spec)
-    return []
+    batch = collection.setdefault(label[0], {})
+    key, path = spec["key"], spec["path"]
+    bad = child_controls(spec, status)
+    if path == "C":
+        anchor = batch[f"C{spec['p']}"] if spec["sign"] else None
+        bad += check_c(spec, request, data, anchor)
+        batch[key] = data
+    else:
+        body = body_bytes()
+        if path == "N":
+            require(request == body[:16], "IDs")
+            batch["native"] = data
+        elif path == "A":
+            n = batch.pop("native")
+            packet = b"DYA1f64\0" + bytes.fromhex(events()[0]) + sha256(n).digest() + body + n
+            require(request == packet, "trace authentication")
+        else:
+            require(request == body, "B control")
+        batch[key], issues = check_fp_rows(expected(spec, request, None)[0], data)
+        bad += issues
+        if path == "A" and scope == "engineering":
+            bad += coefficient_checks(batch)
+    return bad
 
 
 def check_analysis(root, index, collection, adverse, scope):
-    raise NotImplementedError("production analysis not yet available")
+    reports = inspect_results(
+        root / "analysis",
+        index["analysis"],
+        collection,
+        SITES,
+        axes,
+        scope == "engineering",
+        read,
+        canon,
+        parse,
+    )
+    for name, violations in reports.items():
+        adverse.extend(name + "/" + violation for violation in violations)
 
 
 def fixture_contract():
@@ -434,6 +721,19 @@ def receipt_info(row, i, manifest, attempt, build, stable, log, cmd, cpu, path, 
     same(parse(lines[0]), status, "child status bytes")
 
 
+def unfinished(root, ident):
+    # A crash may leave a partial file or even a durable record pending
+    # publication. It never turns an unfinished row into repeat evidence.
+    branch = root / "branches" / ident
+    if branch.exists() or branch.is_symlink():
+        files = directory(branch, {"payload.bin", "request.bin", "record.json", "stderr"}, False)
+        for name in files:
+            read(branch / name, 2 << 20)
+    receipt = root / "receipts" / (ident + ".json")
+    if receipt.exists() or receipt.is_symlink():
+        read(receipt, 65536)
+
+
 def inspect(root, scope, gate=None, expect=None):
     if not root.exists() and not root.is_symlink():
         raise FileNotFoundError("archive root")
@@ -475,7 +775,7 @@ def inspect(root, scope, gate=None, expect=None):
     top = {"manifest.json", "index.json", "branches", "receipts"}
     if not toy and closed:
         top.add("analysis")
-    directory(root, top if closed or toy else top | {"analysis"}, closed)
+    directory(root, top if closed or toy else top | {"analysis", ".next"}, closed)
     written = set()
     allowed = set()
     seen = {"pid": set(), "launch": set(), "end": 0}
@@ -494,6 +794,8 @@ def inspect(root, scope, gate=None, expect=None):
             require(not closed and row["record"] is None and row["receipt"] is None, "false closure")
             if st != "planned":
                 allowed.add(label)
+                require(st != "error" or index["state"] == "interrupted", "unreported child failure")
+                unfinished(root, label)
             continue
         written.add(label)
         allowed.add(label)
@@ -535,6 +837,11 @@ def inspect(root, scope, gate=None, expect=None):
             facts = check_toy(data, request)
         else:
             facts = collect(collection, label, spec, data, request, rcpt["status"], scope)
+            durations = {"C": 3, "N": 2}.get(spec["path"])
+            if durations:
+                require(
+                    sum(rcpt["status"]["detail"][-durations:]) <= rcpt["elapsed_ns"], "child durations"
+                )
         adverse.extend(label + "/" + f for f in facts)
         if i < len(schedule):
             repeats[spec["key"]] = calculated
@@ -557,12 +864,22 @@ def inspect(root, scope, gate=None, expect=None):
         "receipts": len(written),
         "equal_digest_pairs": corroborated,
         "complete": closed,
+        "prerequisites": {},
+        "reason": None if closed else index["reason"] or "incomplete",
     }
     if scope == "inventory":
         body["numerical"] = False
         return (0 if closed else 3), body
     if scope != "engineering":
+        parent = GATES[gate] if scope == "qualification" else NEEDS[scope]
+        while parent:
+            body["prerequisites"][parent] = "unsealed"
+            parent = GATES[parent]
         return 3, dict(body, reason="reserved, no qualification seal")
+    body["numerical"] = closed
+    body["reconstructed_executions"] = 2 if closed and not toy else 0
+    if adverse:
+        body["reason"] = "measured engineering contradiction"
     return decide(scope, gate, {}, bool(adverse), not closed), dict(body, violations=adverse)
 
 
@@ -571,16 +888,16 @@ def main(argv=None):
     cli.add_argument("archive", type=Path)
     cli.add_argument("--scope", choices=SCOPES, required=True, action="append")
     cli.add_argument("--gate", choices=GATES, action="append")
-    cli.add_argument("--expect", help="external sha256 of completed index.json")
+    cli.add_argument("--expect", action="append", help="external sha256 of completed index.json")
     args = cli.parse_args(argv)
     if len(args.scope) != 1 or len(args.gate or []) != int(args.scope[0] == "qualification"):
         cli.error("one scope, --gate only and always with qualification")
-    if args.expect and not re.fullmatch("[a-f0-9]{64}", args.expect):
+    if args.expect and (len(args.expect) != 1 or not re.fullmatch("[a-f0-9]{64}", args.expect[0])):
         cli.error("invalid SHA-256")
     scope, gate = args.scope[0], (args.gate or [None])[0]
     try:
         try:
-            code, result = inspect(args.archive.absolute(), scope, gate, args.expect)
+            code, result = inspect(args.archive.absolute(), scope, gate, (args.expect or [None])[0])
         except Integrity as exc:
             code, result = 4, {"integrity": str(exc)}
         except Exception as exc:  # noqa: BLE001 - CLI boundary maps internal errors to exit 2
