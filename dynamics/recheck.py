@@ -509,6 +509,12 @@ def push_controls(groups):
         pre = struct.unpack_from("<64d", groups[prefix + "residual.pre"], 3 * 5 * 64 * 8)
         if not after == requested == pre:
             bad.append("write/" + label)
+        # These are copies at the cut. The intervening addition is an arithmetic check above.
+        row = slice(i * 512, (i + 1) * 512)
+        if groups["before"][row] != groups[prefix + "embedding"][-512:]:
+            bad.append("before-copy/" + label)
+        if groups["after"][row] != groups[prefix + "residual.pre"][960 * 8 : 1024 * 8]:
+            bad.append("after-copy/" + label)
         if "pull" in groups:  # B has a second, independently indexed insertion.
             for site in SITES:
                 a, b = groups[prefix + site], groups[f"conditional/{label}/{site}"]
@@ -524,6 +530,23 @@ def push_controls(groups):
     return bad
 
 
+def residual_joins(embedding, pre, post, stride, edited):
+    """Compare stored copies including zero signs, without decoding FP64 or DYO1."""
+    width = 64 * stride
+    bad = []
+    for t in range(4):
+        row = 5 * t * width
+        copied = not (edited and t == 3)
+        if copied and embedding[t * width : (t + 1) * width] != pre[row : row + width]:
+            bad.append(f"embedding-pre/{t}")
+        for layer in range(4):
+            start = row + layer * width
+            end = start + width
+            if post[start:end] != pre[end : end + width]:
+                bad.append(f"post-pre/{t}/{layer}")
+    return bad
+
+
 def check_fp_rows(fields, packet):
     groups = separate(fields, packet)
     issues = push_controls(groups) if "slope" in groups else []
@@ -535,8 +558,12 @@ def check_fp_rows(fields, packet):
                 data == groups[name.removesuffix("residual.attention") + "ffn.rms.input"],
                 "duplicate boundary",
             )
-        if name in ("primal/embedding", "primal/residual.pre"):
-            continue
+        if name.endswith("/residual.pre"):
+            role = name.removesuffix("/residual.pre")
+            joins = residual_joins(
+                groups[role + "/embedding"], data, groups[role + "/residual.post"], 8, role != "primal"
+            )
+            issues.extend(role + "/" + failure for failure in joins)
         if name.startswith(("push/", "conditional/")):
             earlier = len(data) * 3 // 4
             if "/zero/" in name or name.endswith("/embedding"):
@@ -557,10 +584,13 @@ def check_c(spec, request, data, anchor):
     semantic = []
     pos = 11
     skip = None
+    boundaries = {}
     for i in range(22):
         width = math.prod(axes(i)[1][1:]) if i not in (8, 9) else None
         extent = (4 * width if width else 5 * 8 * 10) * stride
         end = pos + extent
+        if i in (0, 1, 19):
+            boundaries[i] = data[pos:end]
         if i == 12:
             skip = data[pos:end]
         if i == 13:
@@ -571,6 +601,9 @@ def check_c(spec, request, data, anchor):
                 semantic.append(f"prefix/{i}")
         pos = end
     require(pos == full, "causal domain")
+    semantic.extend(
+        residual_joins(boundaries[0], boundaries[1], boundaries[19], stride, anchor is not None)
+    )
     if anchor is None:
         require(len(data) == full and not spec["sign"], "anchor extent")
         return semantic

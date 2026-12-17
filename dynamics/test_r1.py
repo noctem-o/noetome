@@ -4,7 +4,7 @@ import struct
 import unittest
 
 from . import layout, recheck
-from .test_roundtrip import fp_fixture
+from .test_roundtrip import c_fixture, fp_fixture
 
 
 def fp_rows(path, *edits):
@@ -109,3 +109,47 @@ class Receipts(unittest.TestCase):
         for flags in (64, 72, 1 << 32):
             with self.assertRaisesRegex(recheck.Integrity, "undefined MPFR"):
                 controls("C", [160, 0, 0, flags, 1, 1, 1, 1])
+
+
+class Continuity(unittest.TestCase):
+    def test_fp_all_roles(self):
+        for path, role in (
+            ("N", "primal"),
+            ("B", "primal"),
+            ("A", "push/e5"),
+            ("B", "push/alternating"),
+            ("B", "conditional/zero"),
+        ):
+            with self.subTest(path=path, role=role):
+                self.assertIn(
+                    role + "/post-pre/3/0",
+                    fp_rows(path, (role + "/residual.pre", (3 * 5 + 1) * 64, 1.0)),
+                )
+                self.assertIn(
+                    role + "/post-pre/0/3", fp_rows(path, (role + "/residual.post", 3 * 64 + 63, -0.0))
+                )
+                self.assertIn(role + "/embedding-pre/1", fp_rows(path, (role + "/embedding", 64, -0.0)))
+        self.assertIn("primal/embedding-pre/3", fp_rows("N", ("primal/residual.pre", 960, 1.0)))
+
+    def test_write_signs(self):
+        self.assertIn("after-copy/e5", fp_rows("A", ("after", 0, -0.0)))
+        self.assertIn("before-copy/zero", fp_rows("B", ("before", 128, -0.0)))
+        for path in "AB":
+            self.assertFalse(fp_rows(path))
+
+    def test_mpfr_copies(self):
+        schedule = {s["key"]: s for s in layout.schedule()}
+        for p in (160, 256, 384):
+            key = f"C{p}"
+            anchor = c_fixture(schedule[key])
+            width = 9 + p // 8
+            for name in (key, key + "-e5-0m"):
+                job = schedule[name]
+                args = layout.request(job)
+                base = None if name == key else anchor
+                raw = c_fixture(job)
+                self.assertFalse(recheck.check_c(job, args, raw, base))
+                for offset, expected in [(64, "embedding-pre/1"), (256 + 16 * 64, "post-pre/3/0")]:
+                    data = bytearray(raw)
+                    data[11 + offset * width] = 1  # opposite sign on canonical zero
+                    self.assertIn(expected, recheck.check_c(job, args, bytes(data), base))

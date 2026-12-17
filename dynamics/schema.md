@@ -152,3 +152,28 @@ not proof of idleness. C records MPFR flags from the six-bit domain
 0x3f. Undefined bits invalidate the receipt (4). A defined flag other
 than inexact (0x08) is an engineering violation (1). Inventory checks
 receipt integrity without grading measured policy violations.
+
+## Controls on each completed branch
+
+Check every observed POST against the next PRE in the same position,
+for layers 0 through 3, with **byte equality** including zero signs.
+This covers N and B primals, all A and B pushes, B conditional tuples
+and every C anchor and endpoint at its own precision. Compare embedding
+to layer-0 PRE the same way, except at position 3 for a tangent or
+edited C endpoint. There the insertion is live. Check the FP64 before
+and after copies against the embedding tangent and observed push PRE,
+respectively. Check C before and after frames against the anchor and
+endpoint PRE, and check the exact signed dose separately.
+
+Arithmetic controls use numerical equality. Require zero before, the
+literal direction after and at push PRE, slope from the final two
+ordered logit tangents and agreement of all B conditional and full push
+sites for each direction. Both zero signs are numerical zero. Preserve
+all signs in the source, typed copies and repeat digests.
+
+A discontinuity or failed FP64 control in consistent, correctly encoded
+observations is a measured engineering contradiction (1), even for a
+completed prefix. A malformed record, inconsistent duplicated field,
+incorrect frame association or false derived claim invalidates evidence
+(4). The complete report still has to reconstruct independently. A later
+integrity error takes precedence over earlier measured contradictions.
