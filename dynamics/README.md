@@ -135,3 +135,23 @@ the new manifest's `build.runtime`. Historical v1 records remain linked-only.
 The engineering recheck also reports mapped libm coverage for bitwise phase
 and sigmoid replay. An unavailable or different image blocks those checks,
 while other checks continue.
+
+## Retrospective softmax diagnostics
+
+After checking a stationary private copy with its external pin, run
+
+```sh
+scripts/cpu python -m dynamics.diagnostics "$DYN_ARCHIVE" --expect "$DYN_PIN"
+```
+
+This separate tool checks the pinned inventory, then uses execution 0.
+It reads the original scores and probabilities, replays the ordered A
+formula in Python and calls local PyTorch forward AD on B's valid rows.
+It reports raw FP64 hex values in valid probability order for constant
+directions 1 and 3, nonzero counts, maximum absolute response divided by
+the shift, and whether unit replay matched the stored entries. It also
+shows signed discrepancies at the two audit-selected saturated-head
+coordinates against the saved C384 step-8 central quotient. Subtract
+the exact dyadics before display rounding. A zero denominator yields
+JSON null. The ratios illustrate cancellation without establishing any
+resolution floor. Save stdout separately. No measurement or gate consumes it.
