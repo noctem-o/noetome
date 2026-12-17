@@ -69,7 +69,10 @@ laboratory reproduction.
    lookup, expose all intermediates as outputs, and pull back the POST
    and margin probes. Check the full-tensor directional derivative with
    a seed zero off the final row against an independently indexed
-   conditional insertion. Test the transforms on every operator.
+   conditional insertion. With scores indexed by (position, head, key)
+   apply `torch.softmax(scores[t, :, :t+1], dim=-1)` to each valid slice.
+   Pad only the observation copy. Never introduce a masked infinity into
+   the differentiated graph. Test the transforms on every operator.
 4. **Build C without altering [the old oracle](../metrology/oracle.c).**
    Retain layer-major evaluation, separate offset checks, descending
    reductions, independent group ownership and rational constants.
@@ -80,16 +83,31 @@ laboratory reproduction.
    test adapter. Check the new codec on signed zero, very small values
    and cancellation where the high FP64 parts coincide. Perturb at
    working precision, keep every endpoint and rederive central results
-   from exact stored dyadics. No analytic rule belongs in this path.
+   from exact stored dyadics. Exercise the active add-zero request at
+   both signs independently of the unedited anchor. Size residual and
+   history buffers to the validated `plan.n` and attention scratch
+   to `8*plan.n` per row, with matching release counts. Measure startup,
+   weight initialisation, evaluation and serialisation separately.
+   No analytic rule belongs in this path.
 5. **Add A as an offline companion.** Use
    [`Engine(profile="fp64")`](../noetome/engine.py) and `run(ids, "full")`
-   unchanged. Validate every [site](TRACE.md), event order digest and
-   promoted weight identity. Bind the read-only array descriptors to
+   unchanged. The result is `arrays, info`. The engine already checks
+   the headers while unpacking. Independently enumerate the full event
+   sequence and require `info["order"]` equal to the SHA-256 hex digest
+   of its concatenated little-endian `<5i` headers. Check `event_bytes`
+   against $4060T+8(7220T+40T(T+1))$. Store both in the branch record.
+   No raw tape is returned. Validate every [site](TRACE.md) and promoted
+   weight identity. Bind the read-only array descriptors to
    the source manifest. Use an isolated FP environment and scratch
    arrays. Reject an unknown profile, shape, event, unsupported cut
    or aliased output before computation. Compile with the FP64 arithmetic
-   constraints of the [native build](../Makefile), including disabled
-   contraction, reassociation and relevant builtins.
+   constraints of the [native build](../Makefile). Mirror `STRICT`
+   and the double-precision builtin exclusions. Pin `-O2 -fno-fast-math`,
+   `-fno-associative-math -ffp-contract=off -fexcess-precision=standard`,
+   `-frounding-math -fno-builtin-powf -fno-builtin-sinf`,
+   `-fno-builtin-cosf -fno-builtin-expf -fno-builtin-pow -fno-builtin-sin`
+   and `-fno-builtin-cos -fno-builtin-exp`. Record the full expanded
+   flags, compiler and libm identity. Still require the bit checks.
 6. **Cross-check and stop.** On the development case compare every
    anchor, site, margin, VJP contraction and grid endpoint as applicable.
    Keep the full step table even on a disagreement. Run planned faults
@@ -153,7 +171,10 @@ and bounded sizes.
 
 Use original [site names, axes and shapes](TRACE.md). Store dense little-endian
 C-order `<f8` per FP64 tensor and ordered `<i4` input IDs. Include zero
-rows and all logits. Preserve `(position,layer,head,key)` versus
+rows and all logits. Earlier-row tangents must equal zero numerically.
+Multiplication can produce negative zero. Preserve measured sign bits
+and require identical signs across same-path repeats. Preserve
+`(position,layer,head,key)` versus
 `(position,layer,group,channel)`. For each layer and head only keys
 `[0,t+1)` are measured for query `t`. Dense tails must be positive zero.
 Only a declared compact layout may omit structural padding. Count
@@ -163,19 +184,52 @@ reciprocal radii as `[T,5,2]` plus `[T]` final and gate sigmoids as
 `[T,5,172]`. Keep separate namespaces for observed, reconstructed,
 predicted and comparison data.
 
-For C pack valid scalars in declared site and C-index order with
-precision $p$ in the descriptor. For the proposed byte-aligned precisions
-use one sign byte (0 or 1), a signed little-endian 64-bit exponent $e$
-and a little-endian unsigned $p$-bit integer $M$. The value is
-$(-1)^{\mathrm{sign}} M 2^e$. Require the high bit for nonzero
-significands, and exponent zero with preserved sign for zero. Reject
-nonfinite values, invalid exponents outside the sealed profile, count or
-length mismatches and surplus bytes. Use [exact MPFR export](DYN-001A-SOURCES.md#arithmetic)
-and a round-trip test. Store requested dose, represented operand, measured
-before/after activation and actual displacement separately. C anchors and
-both signed endpoints suffice to reconstruct all differences losslessly.
-Keep the derived arrays as well if a decision reads them, with explicit
-precision and rounding.
+### C wire contract
+
+Use the same closed byte layout for C requests and site payloads.
+The 11-byte header is ASCII `DYI1` (input) or `DYO1` (output), then
+unsigned little-endian `u16 p, u8 kind, u32 count`. No padding or trailing
+bytes. One input frame per endpoint, bound to the independent manifest
+of IDs, cut, direction, anchor, signed offset and owner. Kind 0 has no
+scalars (unedited anchor), 1 has 64 PRE additions $t v_i$ in channel
+order, 2 has one MIX factor $1-(\alpha+t)$ including at $t=0$.
+Output kind 3 has $7220T+40T(T+1)$ valid site scalars in site-ID then
+C-index order, skipping masked keys. For a write also store kinds 4 and 5
+(before and after). Both have 64 components for PRE or 8 for MIX.
+
+Each scalar is `u8 sign, i64 e, uint_p M`, little-endian, two's-complement
+exponent, exactly $9+p/8$ bytes. Value $(-1)^{\rm sign}M2^e$, sign 0
+or 1. For nonzero $M$ require its top bit. For zero require $e=0$,
+preserving output sign. Use positive zero for requested zeros except
+signed-zero fixtures. Check $-65536\le e\le65536$ before any shift,
+absolute value or exponent arithmetic. Check precision, kind, expected
+count and length against the sealed request before allocation. Allow only
+160, 256 and 384 bits (also 200 for development parity). Pin MPFR
+`emin=-1073741823` and `emax=1073741823` separately from the wire limit.
+Record `mpfr_signbit`, special-case `mpfr_zero_p` and otherwise store
+`mpz_abs` of the signed integer from `mpfr_get_z_2exp`. Never encode the
+raw zero exponent. An out-of-format finite result blocks C. A malformed
+completed frame is an integrity fault.
+
+Kind 2 is reserved for later F. Reject it in the development runner.
+Independently regenerate PRE displacements from the literal direction
+and signed dyadic step. Require exact integer import and scaling and
+an exact PRE addition (zero MPFR ternary returns). A future scale
+product may round. Check it against the correctly rounded product.
+Keep the requested and represented operands, actual displacement and
+complete before/after arrays distinct. Preserve all [MPFR](DYN-001A-SOURCES.md#arithmetic)
+endpoints and the derived arrays used by decisions. Exact differences
+can be wider than $p$ bits. Use a separately bounded lossless format
+and rederive them independently from source frames.
+
+For a golden example at $p=160$, a PRE request header has hex
+`44594931 a000 01 40000000`. The test scalar $-7/2$ has sign 1,
+$e=-158$ and $M=224\cdot 2^{152}$. Encode either zero with its sign
+and 28 zero bytes. Round-trip all precisions and reject a malformed
+sign, zero, top bit, exponent (including minimum int64), length or count
+before reconstructing any large integer.
+
+### Identity and retention
 
 Hash file bytes with SHA-256. Also bind each stable numerical digest to
 an ordered list of tensor names, roles, descriptors, coordinates and raw
@@ -189,6 +243,47 @@ invalid scalar types or incomplete writes. Evidence hashes identify
 contents, not proof of execution.
 
 ## Entry checks and stop line
+
+Require one explicit `--scope` and no combined exit. Require `--gate`
+for `qualification` only and forbid it elsewhere. Invalid arguments
+return 2. Record scope, gate, prerequisite decisions,
+coverage, reasons and exit in separate records.
+
+| Scope | Within-scope decision | Required qualification |
+|---|---|---|
+| `inventory` | File and record coverage only | None |
+| `engineering` | Development contract and fixture outcomes | None |
+| `qualification` | Selected instrument gate only | See gate order below |
+| `D2`, `D4d` | Each named scientific prediction separately | `P.gains` |
+| `D3`, `D4o` | Each named scientific prediction separately | `S.spectra` |
+| `D5` | Smallest-dose prediction | `F.effects` |
+
+Gate order is `P.D1` first, then `P.gains`, `S.D1` or `F.D1`.
+`S.spectra` requires `S.D1` and `F.effects` requires `F.D1`. Require
+all ancestors. Reconstruct them from the bound evidence. D4 requires
+qualified measurements regardless of the truth of D2 or D3.
+
+After integrity (4) and operational (2) checks, a failed, missing or
+incomplete prerequisite **withholds** the dependent verdict and returns
+3. Within an eligible scope use 1 for a measured contradiction, 3 for
+remaining incompleteness or an unresolved required decision, otherwise
+0, in that order. Thus incomplete or failed D1 plus an adverse D2 or
+D5 observation gives 3 in that hypothesis scope. A qualified instrument
+can return 0 for qualification and 1 for a disconfirmed hypothesis.
+Never convert a scientific negative into an engineering fault.
+In particular a nonfinite measurement violates the instrument gate
+that requires finiteness. It cannot itself refute a dependent hypothesis.
+
+Implement only inventory, engineering and isolated synthetic decisions
+in DYN-001B. Reserve all real qualification and hypothesis modes.
+A valid request for a reserved decision without its required seal is
+blocked (3). Missing or conflicting scope arguments are a usage error
+(2). Exercise the [protocol's decision fixtures](DYN-001-PROTOCOL-DRAFT.md#7-mandatory-challenge-set)
+without model thresholds. Require separate layer and path-pair losses,
+including the B-internal and cross-path dualities, unit score shifts
+and `post5.last`, `logits.last`, `margin.last`. The comparator and
+verifier must independently compute both precision gaps and the step
+test. Neither chooses a floor or fits either ceiling during development.
 
 Proposed entry points are a separate build, an explicit development-only
 runner and an offline verifier. Test their help, bad arguments, empty or

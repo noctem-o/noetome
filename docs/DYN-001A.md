@@ -1,7 +1,8 @@
 # NOETOME-DYN-001A · Discrete computational dynamics
 
-**DESIGN READY** for a bounded development instrument, subject to independent
-design review. No derivative has been qualified. No confirmation has been run.
+**DESIGN READY** for a bounded development instrument, subject to targeted
+independent [re-audit](#review-dispositions) and separate authorisation.
+No derivative has been qualified. No confirmation has been run.
 The [protocol](DYN-001-PROTOCOL-DRAFT.md) is a **draft**.
 
 [Implementation handoff](DYN-001B-HANDOFF.md) · [Annotated sources](DYN-001A-SOURCES.md) · [Design record](../results/dyn-001a/design.json)
@@ -454,7 +455,8 @@ explain the distinction between matrix error and solver error.
 - For a nonzero map use [Roy–Vetterli effective rank](DYN-001A-SOURCES.md#finite-operators)
   $\exp(-\sum_i p_i\log p_i)$ with $p_i=\sigma_i/\sum_j\sigma_j$ and
   $0\log0=0$. A zero map has no such distribution. Retain uncertain
-  tail mass in a sensitivity calculation. Never label a truncated
+  tail mass in a sensitivity calculation and intersect the result with
+  the mathematical range $[1,64]$ for this map. Never label a truncated
   entropy the full effective rank.
 - Right vectors span input directions and left vectors their outputs.
   For simple separated top values compare the outgoing left vector of
@@ -463,7 +465,9 @@ explain the distinction between matrix error and solver error.
   intervening matrix is $V_{l+1}^T U_l$. For separated clusters compare
   projectors and principal cosines from the cross-basis SVD. For a
   degenerate cluster, signs and individual basis vectors have no stable
-  meaning. If the outer gap fails, withhold even the cluster comparison.
+  meaning. Require both external separation and the [projector sensitivity
+  test](DYN-001-PROTOCOL-DRAFT.md#d3--what-does-the-complete-conditional-spectrum-resolve).
+  Disjoint value ranges alone do not ensure stable orientation.
   Analyse insensitive subspaces by the same rule. Such local claims
   require separate local qualification.
 
@@ -579,18 +583,21 @@ $m(a,b)-m(a,0)-m(0,b)+m(0,0)$. One write cannot establish that interaction.
 | Independent tensor program and derivative-free MPFR stencils | Higher development and runtime cost, but different ordering, representations and failure modes. | **B and C**, both necessary for qualification. |
 
 **A.** Invoke the unchanged [FP64 engine](../noetome/engine.py) plain and
-with full observation. Require bit-identical logits. In a separate process
-consume authenticated, read-only arrays. Run the tangent in token order
+with full observation. Require bit-identical logits. Check the returned
+order digest against an independent enumeration of event headers. The
+companion receives authenticated read-only arrays, not raw event bytes.
+Run the tangent in token order
 with its own zero-initialised K/V tangent store and floating-point status.
 Read the primal at matching cuts. A disabled derivative entails no new
 code path, allocation or flag handling in inference. Require identical
-primal identity before and after the companion pass.
+primal identity before and after the companion pass. Earlier tangent rows
+may contain either sign of zero. Preserve their bits for repeats.
 
 **B.** Independently load the named checkpoint, check its tie, shapes and
 exact learned scalars against the binary image. Write a pure, layer-major,
 CPU binary64 PyTorch graph. Use paired real rotations expressed as matrices,
-an explicit group-to-head expansion, a lower-triangular mask, library
-softmax over valid keys, and out-of-place activation insertion. Differentiate
+an explicit group-to-head expansion, causal slices ending at the current
+key, library softmax on each slice and out-of-place activation insertion. Differentiate
 the output tuple with [forward and reverse transforms](DYN-001A-SOURCES.md#differentiation-and-verification).
 Do not import A's trace for computation or reuse [R2](../reference/fp64.py)
 or the pilot tangent. Treat unsupported transforms or unexpected casts as
@@ -631,9 +638,11 @@ Agreement and convergence here are empirical.
 Compare earliest divergence in physical event order and retain the largest
 absolute error and largest **excess over allowance** separately, following
 the lesson of [001E](001E.md). The [draft protocol](DYN-001-PROTOCOL-DRAFT.md)
-specifies masks, reference convergence, calibration by observable, explicit
-abstention, isolated confirmation and evidence reconciliation. It requires
-an independent scientific ceiling before calibration. If the measured
+separates step adequacy from each precision gap and from calibration
+discrepancies. A coarser reference may veto, never widen, a comparison.
+Freeze independent implementation-accuracy and scientific-utility ceilings
+before calibration. Grade each layer and path pair separately, including
+internal B duality versus cross-path duality. If the measured
 resolution cannot support the intended distinction, narrow the claim or
 redesign in a new round. Do not inflate the allowance on a sensitive case.
 
@@ -658,7 +667,11 @@ arrays only after its gate. A second allocation for D3 needs all basis
 directions qualified on its own inputs and all five prefix matrices.
 D4's operator question can share that allocation if sealed in advance.
 D5 needs a separate qualification of a MIX scale parameter, including a
-nonzero anchor. The historical pilot and all screened heads remain outside.
+nonzero anchor. F deliberately revisits block 0 head 3 on fresh contexts
+and independently assigned margins. The [screen](../experiments/curvature.py#L84-L104)
+covered every layer–head pair. Prior inputs, rankings and measured curves
+are excluded from the new panels. F tests a selected site's predictions,
+with no claim of discovery on an unseen head.
 
 **Defer D6 to NOETOME-NUMERICS-002.** It would compare profile-specific
 linear rules at their own trajectories, re-anchored local actions, requested
@@ -726,18 +739,21 @@ D1's 12 primary pushes cost about 12–120 ms in A plus primal calls,
 0.064–0.64 s in A and 0.64–6.4 s in B. Five sets of 64 B reverse rows
 add 3.2–32 s before local composition checks. MPFR dominates.
 
-| One split, one execution | C endpoints per context per precision | C runs / token evaluations | Estimated C time | Packed C payload |
+| One split, one execution | Core endpoints per context per precision | Total C runs / token evaluations | Estimated C time | Packed site payload |
 |---|---:|---:|---:|---:|
-| D1, six contexts, two directions | 1 + 2 × 18 | 666 / 6,216 | 5–21 min | 2.04 GB |
+| D1, six contexts, two directions | 1 + 2 × 18 | 672 / 6,240 | 5–21 min | 2.04 GB |
 | D2, D4 directional and operator reductions | Reuse sealed inputs | 0 additional | Array analysis | Derived records only |
-| D3, two length-8 contexts, 64 columns and one off-basis | 1 + 65 × 18 | 7,026 / 56,208 | 47–187 min | 18.04 GB |
-| D5, six contexts, two anchors and seven finite doses including both anchors | 7 + 2 × 18 | 774 / 7,224 | 6–24 min | 2.37 GB |
+| D3, two length-8 contexts, 64 columns and one off-basis | 1 + 65 × 18 | 7,032 / 56,256 | 47–188 min | 18.05 GB |
+| D5, six contexts, two anchors and seven finite doses including both anchors | 7 + 2 × 18 | 780 / 7,248 | 6–24 min | 2.37 GB |
 
 Each direction uses nine paired steps at each of 160, 256 and 384 bits.
 Count even overlapping endpoints separately. Storage uses one sign byte,
 eight exponent bytes and $p/8$ significand bytes per valid scalar, hence
 127 bytes summed over the three precisions. Multiply by $V(T)$ and the
-second column and sum over contexts. D1 has 56 tokens per split, 3.66 MB
+second column and sum over contexts. Totals add two active zero-direction
+calls at each precision on the first context of each split (six extra
+runs and $254V(T_{\rm first})$ bytes). Exclude headers and write records.
+D1 has 56 tokens per split, 3.66 MB
 per set of dense FP64 traces. D3's two cases together need about 64 MB
 per set of 64 FP64 tangents. Reserve extra space for reverse probes,
 controls, finite comparisons, metadata and interrupted writes. Recompute
@@ -753,13 +769,26 @@ secants per context) add 73 MB. Allow roughly 6 GB per P execution,
 failure reserves under these assumptions. These figures are storage
 scenarios, not quotas or bounds on variable-width dyadic encodings.
 
-A calibration split and confirmation split with one full repeat each
-multiply the base costs by four. D1 then needs about 8.15 GB for C endpoints alone (roughly 24 GB
-for the broader storage scenario) and 21–83 min of C computation. An independent reproduction of one split
+A calibration split and confirmation split of equal size with one full
+repeat each multiply the base costs by four. D1 then needs about 8.18 GB
+for C site payloads (roughly 24 GB for the broader storage scenario) and
+21–83 min of C computation. An independent reproduction of one split
 adds one row's cost (twice if also repeating), plus build, I/O and checks.
 Reading 2.04 GB once at an assumed 100 MB/s costs about 20 s before
 decoding and recomputation. A verifier should stream rather than keep all
 endpoints resident. No model timing or qualification was run for this design.
+
+The two-context S example would mean 28,128 C evaluations and roughly
+200 GB over four executions. Additional calibration pairs raise this
+estimate. The [existing evaluator](../metrology/oracle.c#L60-L83)
+initialises 260,032 weight scalars and two 512-by-64 buffers per evaluator.
+Even after sizing buffers to the actual length, short runs can spend much
+of their time in setup. Benchmark start-up, RSS, archive and independent
+recheck costs before approving S. Keep all sites. Even retaining only
+five last-row POSTs and logits per basis endpoint, with the full anchor
+and off-basis pair grid, needs at least
+$2\cdot127(19\cdot60640+1152\cdot832)$ bytes per split, about 0.54 GB,
+before controls. That saving would surrender intermediate verification.
 
 ## 10. A future link to arithmetic defects
 
@@ -831,6 +860,57 @@ Before applying any of these interpretations, require that a deliberately
 wrong derivative is detectable **with the same proposed tolerance**.
 Otherwise a very consistent result can still be scientifically uninformative.
 
+### Review dispositions
+
+The independent design review of `d4eee7a5f7e467c6121ce1703ea7a75014f40b74`
+identified four prerequisites for development. The original design left
+too much to the calibration sample and the verifier implementer. These
+are the author's revisions and bounded checks. They do not constitute
+independent closure or a replication on another system. References below
+are to the [draft](DYN-001-PROTOCOL-DRAFT.md) and [handoff](DYN-001B-HANDOFF.md).
+
+| Finding | Disposition | Reason, change and remaining test |
+|---|---|---|
+| DYN-R-01 | Modified | Pooled drift can both veto convergence and excuse divergence. Draft §§4–5 separate the precision pairs and fix a step budget before seeing discrepancies. Retest the two step branches and accidental zeros below. |
+| DYN-R-02 | Accepted | Usefulness alone let a degraded candidate set its own limit. Draft §5 requires a separately justified numerical ceiling and small faults under the same table. Numerical reviewer and experiment owner must substantiate both ceilings before calibration. |
+| DYN-R-03 | Accepted | Draft §§4–5 and handoff wire contract specify exact frames, bounded exponents, unit-shift loss and the three Taylor groups. A scalar MPFR 4.2.2 probe returned the minimum exponent for signed zeros and a negative integer for $-7/2$. Require independent golden-byte and malformed-frame tests in development. |
+| DYN-R-04 | Accepted | Draft §8 and handoff entry checks give one exit per scope. Static truth cases distinguish a blocked prerequisite from a negative result. The verifier implementer must exercise failed and missing D1 with adverse D2/D5 data, plus a qualified negative result. |
+| DYN-R-05 | Accepted | The pilot code confirms prior selection. Report §8 and draft §§2–3, 6 retain a targeted F follow-up. The custodian must verify fresh inputs and outcome-independent pair assignment before F. |
+| DYN-R-06 | Accepted | A larger cross-path discrepancy can hide an internal transpose error. Draft §5 splits pairs and depths. Test an error between the two limits, without assuming any universal dilution factor. |
+| DYN-R-07 | Modified | Draft §§3–5, 7 exercise active zero writes, a live query, coarse Taylor diagnostics, floor-limited responses and a cancelled step. The stated attention result needs width eight, with two active entries. Recalculation separated all four omissions. Require actual mutant detection. |
+| DYN-R-08 | Accepted | A user account alone cannot prove secrecy. Draft §2 assigns a witnessed custody rehearsal and privilege review before calibration. No isolation is claimed here. |
+| DYN-R-09 | Modified | Report §§5, 9 and draft §6 add a gap test, rank bounds and a multi-channel metric diagnostic. Keep complete columns. Defer S size approval to the numerical and resource leads after coverage and cold-start tests. |
+| DYN-R-10 | Modified | Report §7 and handoff implementation order follow the actual `info["order"]` interface, signed zeros, causal slices and FP64 flags. Require a wrong-order rejection, padding and repeat tests, and bitwise coefficient checks on the future build. |
+
+**Reproducible decision examples.** These artificial scalars exercise
+inequalities only. They supply no network thresholds. For a unit-scale
+toy loss take $F_0=2^{-50}$, $S=2^{-54}$, $H_{23}=2^{-180}$,
+$H_{12}=2^{-96}$ for tangents and $2^{-140}$ for primals, with exact
+reductions. Use a toy numerical cap $2^{-36}$ and utility cap $10^{-3}$.
+
+- Set $d_7=10^{-18}$, $d_8=5\cdot10^{-17}$, coarse drift $10^{-17}$
+  and fine drift zero. The old pooled allowance $2^{-54}$ and shape
+  rule admitted 50-fold growth. Both the new coarse and shape checks
+  independently reject it.
+- For $g(t)=t+2^{64}(t^5-(h_6^2+h_7^2)t^3)$, exact dyadic subtraction
+  gives $d_7=0$, $d_8\approx2.11\cdot10^{-22}$ and finest derivative
+  error below $10^{-24}$. The longer check admits this cancellation.
+  Separately, a primal precision change rising from $10^{-47}$ to
+  $3\cdot10^{-47}$ or $d_7$ rising from $10^{-20}$ to $3\cdot10^{-20}$
+  with $d_8=d_7/256$ exceeds the old rounded doubling rule but meets
+  these independent budgets, with other drifts zero.
+- For $M=1.5\cdot10^{-5}$ the proposed $T=2^{-15}$ would satisfy
+  utility while missing the roughly $10^{-5}$ radial gain lost by
+  dropping epsilon at unit RMS. The numerical cap vetoes
+  it. For $M=0$ a computed loss still allows one ulp at unity under
+  the toy floor. A structural identity permits no such discrepancy.
+- A symmetric positive two-by-two block with gap $2.1\rho$ and a
+  symmetric off-diagonal change $0.7\rho$ rotates its leading vector by
+  $\tfrac12\arctan(1.4/2.1)\approx16.85^\circ$ despite separated values.
+  The new gap test withholds orientation. Independent entropy extremes
+  for identity singular values with radius 0.05 gave an upper estimate
+  of 88.77. Intersecting with the true dimension caps it at 64.
+
 ## 12. Decision for independent review
 
 1. **Formulation.** Use a causal sequence map and its last-position
@@ -848,13 +928,15 @@ Otherwise a very consistent result can still be scientifically uninformative.
 5. **Strongest failure mode.** The paths may agree on an unintended cut
    or share a causal omission. No precision increase repairs that. Even
    correct paths may fail to resolve the small margin or tail of interest.
-6. **DYN-001B.** Proceed to bounded development after independent design
-   review and separate authorisation. No missing mathematical prerequisite
+6. **DYN-001B.** Proceed to bounded development only after targeted
+   independent re-audit and separate authorisation. No missing mathematical prerequisite
    prevents that work. Qualification still requires an implementation,
    measured discrimination and cost, reviewed ceilings, sealed inputs and
    comparators, and an independent verifier. The feasibility of obtaining
    all of those at useful resolution is open.
-7. **Review first.** Challenge the PRE injection and live self paths,
+7. **Review first.** Recheck DYN-R-01 through DYN-R-04 on the revised
+   formulas, wire examples and mixed-state decisions, then the native
+   interface corrections in DYN-R-10. Challenge the PRE injection and live self paths,
    rounded-coefficient semantics, independent reference ownership, convergence
    and abstention rules, fault sensitivity, confirmation custody, archive
    completeness and cost. Review spectral and finite-effect extensions again

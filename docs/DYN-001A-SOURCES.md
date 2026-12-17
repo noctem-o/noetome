@@ -44,8 +44,10 @@ calibration algorithm and stopping rules are design proposals.
   Smaller steps reduce truncation until subtraction error dominates. Vary
   working precision independently and keep the unfavourable end of the grid.
 - [GNU MPFR 4.2.2 manual](https://www.mpfr.org/mpfr-4.2.2/mpfr.html),
-  especially rounding modes, flags and `mpfr_get_z_2exp`. Correct rounding
-  of individual operations allows precise recording of finite approximants.
+  especially exponent range, flags, `mpfr_get_z_2exp` and `mpfr_signbit`.
+  Integer extraction is signed. Zero needs an explicit sign check. The
+  [wire limits and canonical zero](DYN-001B-HANDOFF.md#c-wire-contract)
+  are Noetome design choices, separate from MPFR's arithmetic range.
   Johansson, [*Arb*](https://arxiv.org/abs/1611.02831), describes interval
   arithmetic with radii. It illustrates the additional work required for
   validated enclosures beyond agreement across precisions.
@@ -66,6 +68,9 @@ calibration algorithm and stopping rules are design proposals.
   Theorems 1 and 4. Weyl's absolute displacement bound and Wedin's
   separated-subspace result explain why an accurate largest singular value
   does not guarantee a usable smallest one or a unique leading direction.
+  The [draft's projector test](DYN-001-PROTOCOL-DRAFT.md#d3--what-does-the-complete-conditional-spectrum-resolve)
+  derives a conservative criterion for the computed inputs. Its empirical
+  radius and prospective usefulness threshold are design choices.
 - Roy and Vetterli, [*The Effective Rank*](https://www.eurasip.org/Proceedings/Eusipco/Eusipco2007/Papers/a5p-h05.pdf)
   (2007), eq. 1 and Definition 1. Entropy of normalised singular values, distinct from a
   rank count obtained by thresholding and from entropy of squared values.

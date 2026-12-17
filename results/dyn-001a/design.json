@@ -5,6 +5,13 @@
   "base_revision": "e20dc046a32a685aa4cf40254e2ca9e3f67815d7",
   "phase_i_ancestor": "06a92be3c220bfe614cb490b71c733d2b350ad38",
   "disposition": "DESIGN READY",
+  "review_response": {
+    "audited_head": "d4eee7a5f7e467c6121ce1703ea7a75014f40b74",
+    "authority": "Author adjudication only. Targeted independent re-audit pending.",
+    "register": "docs/DYN-001A.md#review-dispositions",
+    "accepted": ["DYN-R-02", "DYN-R-03", "DYN-R-04", "DYN-R-05", "DYN-R-06", "DYN-R-08"],
+    "modified": ["DYN-R-01", "DYN-R-07", "DYN-R-09", "DYN-R-10"]
+  },
   "scope": "Prospective design for discrete activation dynamics of frozen stories260K on CPU",
   "artifacts": {
     "report": "docs/DYN-001A.md",
@@ -44,43 +51,50 @@
     "step_base": 2,
     "step_exponents": [-8, -12, -16, -20, -24, -28, -32, -36, -40],
     "signs": [-1, 1],
-    "selection": "Full Cartesian grid, fixed finest estimate, independent precision and step gates"
+    "selection": "Full Cartesian grid, fixed finest estimate, separate 160-256 and 256-384 caps, independent final step budget and scalar shape test",
+    "extra_c_zero_control": "Two active zero-direction writes at k=8 per precision on the first context of each split and execution, additional to core counts"
   },
   "allocations_per_split": {
-    "P": {"contexts": 6, "lengths": [4, 8, 16], "directions_per_context": 2, "c_endpoints_per_context_per_precision": 37},
-    "S": {"contexts": 2, "lengths": [8], "directions_per_context": 65, "c_endpoints_per_context_per_precision": 1171},
-    "F": {"contexts": 6, "lengths": [4, 8, 16], "anchors": [0, 0.5], "finite_doses": ["0", "1/4096", "1/256", "1/16", "1/4", "1/2", "1"], "c_endpoints_per_context_per_precision": 43}
+    "P": {"contexts": 6, "lengths": [4, 8, 16], "directions_per_context": 2, "core_c_endpoints_per_context_per_precision": 37},
+    "S": {"confirmation_contexts": 2, "calibration_contexts": null, "lengths": [8], "directions_per_context": 65, "core_c_endpoints_per_context_per_precision": 1171},
+    "F": {"contexts": 6, "lengths": [4, 8, 16], "anchors": [0, 0.5], "finite_doses": ["0", "1/4096", "1/256", "1/16", "1/4", "1/2", "1"], "core_c_endpoints_per_context_per_precision": 43}
+  },
+  "qualification_gates": {
+    "P.D1": [], "P.gains": ["P.D1"],
+    "S.D1": ["P.D1"], "S.spectra": ["S.D1"],
+    "F.D1": ["P.D1"], "F.effects": ["F.D1"]
   },
   "experiments": [
     {
-      "id": "D1", "allocation": "P", "requires": [],
+      "id": "D1", "allocation": "P", "qualification_target": "P.D1",
       "measurement": "Last-row PRE axis and signed unit JVPs at every valid site and fixed readout",
       "hypothesis": "All required comparisons agree within prospectively calibrated limits with adequate reference resolution"
     },
     {
-      "id": "D2", "allocation": "P", "requires": ["D1"],
+      "id": "D2", "allocation": "P", "required_gate": "P.gains",
       "measurement": "Local and cumulative Euclidean gains of the two propagated seeds",
       "hypothesis": "At least one context and POST depth has the two cumulative gains on opposite sides of one"
     },
     {
-      "id": "D3", "allocation": "S", "requires": ["D1"],
+      "id": "D3", "allocation": "S", "required_gate": "S.spectra",
       "additional_gate": "Qualify basis and off-basis actions on S",
       "measurement": "Five conditional prefix matrices per context, direct SVD, resolved extrema, condition, effective rank and separated subspaces",
       "hypothesis": "At least one reproducible final spectrum straddles one",
       "separate_question": "Can finite inverse conditioning be resolved on both contexts?"
     },
     {
-      "id": "D4d", "allocation": "P", "requires": ["D2"],
+      "id": "D4d", "allocation": "P", "required_gate": "P.gains",
       "measurement": "Intermediate and final cumulative gain of each fixed seed",
       "hypothesis": "Some seed grows above one before ending below one"
     },
     {
-      "id": "D4o", "allocation": "S", "requires": ["D3"],
+      "id": "D4o", "allocation": "S", "required_gate": "S.spectra",
       "measurement": "Top singular values of conditional prefixes",
       "hypothesis": "Some context has an expanding prefix and a final map contracting every direction"
     },
     {
-      "id": "D5", "allocation": "F", "requires": ["D1"],
+      "id": "D5", "allocation": "F", "required_gate": "F.effects",
+      "selection": "Targeted follow-up of previously screened block 0 head 3 on fresh contexts and independently assigned margins. No unseen-head claim.",
       "additional_gate": "Qualify last-row block 0 head 3 MIX removal derivatives on F",
       "measurement": "Two slopes, seven finite margin doses, signed remainders and sampled prediction losses",
       "hypothesis": "At the smallest positive dose every context has correct predicted sign and lower absolute error than predicting no change"
@@ -88,23 +102,28 @@
   ],
   "dependency_semantics": "Prerequisites are instrument gates, independent of the truth of upstream scientific hypotheses",
   "prerequisites": {
-    "development": ["independent design review", "separate DYN-001B authorisation", "protected baseline and authenticated inputs"],
-    "qualification": ["reviewed implementations and verifier", "predeclared utility ceilings", "analytic and fault discrimination", "resource preflight", "disjoint calibration", "independent custody and sealed comparator and inventory", "separate authorisation"]
+    "development": ["targeted independent re-audit", "separate DYN-001B authorisation", "protected baseline and authenticated inputs"],
+    "qualification": ["reviewed implementations and verifier", "predeclared reference budgets, positive computed floors and separate numerical and scientific ceilings", "analytic and small-fault discrimination", "resource preflight", "disjoint calibration", "witnessed custody rehearsal and sealed comparator and inventory", "separate authorisation"],
+    "S": ["coverage and calibration size review", "cold-start, memory, full-column storage and recheck preflight"]
   },
   "proposed_gates": [
     "Exact provenance, primal non-interference, masks, injection and causality",
     "Pairwise A-B, A-C, B-C comparison, duality and Taylor tests",
-    "Separate reference drift and absolute, mixed and norm losses per observable",
-    "Calibration only, upward powers of two, hard ceilings and no case-dependent widening",
+    "Losses by observable, layer and path pair, separate B-internal and cross-path duality, explicit last-row Taylor groups and unit score shift",
+    "Check reference adequacy before calibration losses. For computed losses round max(F0, 2M) up to a power of two and reject above either ceiling. Exact zero only by contract.",
+    "Effective rank in [1,64] for nonzero maps, projector sensitivity and actual loss gates, fixed multichannel metric diagnostic",
     "Complete coverage and resolved denominators, signs, spectral gaps and rank claims where required",
     "Independent reconstruction, matched fresh process receipts and repeatability",
     "One prospective attempt per allocation, preserve failure and reopen only on a new disjoint round"
   ],
   "evidence": {
     "coverage": "Complete valid intermediate arrays on all claimed paths including C endpoints",
+    "wire": "DYI1/DYO1 exact dyadic frames as in protocol section 4, encoded exponent in [-65536,65536]",
     "retain": ["manifest and ordered index", "exact directions and realised writes", "primal and tangent arrays", "precision and build identities", "derived arrays and solver residuals", "all process receipts", "independent recheck", "adverse and unresolved outcomes"],
     "fresh_repeats_per_split": 1,
     "repeat_requirement": "coverage.repeat_corroboration.per_process_receipts_reconciled",
+    "verifier_scopes": ["inventory", "engineering", "qualification", "D2", "D3", "D4d", "D4o", "D5"],
+    "dependent_verdict": "After integrity and operational checks, failed or incomplete prerequisites withhold the verdict and return 3. Exit 1 applies only within an eligible scope.",
     "verifier_exits": {"0": "scoped success", "1": "measured failure", "2": "operational or internal error", "3": "blocked or incomplete", "4": "integrity error"}
   },
   "open_questions": [
@@ -113,5 +132,5 @@
     "Can the smallest conditional singular values be separated from numerical error?"
   ],
   "deferred": ["D6 to NOETOME-NUMERICS-002", "full sequence spectra", "higher and mixed derivatives", "shadow arithmetic", "continuous dynamics", "GPU and new substrates"],
-  "next": "Independent design review, then separately authorised DYN-001B development only"
+  "next": "Targeted independent re-audit of DYN-R-01 through DYN-R-04 and DYN-R-10 before any separately authorised DYN-001B development"
 }

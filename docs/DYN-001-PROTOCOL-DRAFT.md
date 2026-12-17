@@ -36,10 +36,12 @@ directions, endpoints or deterministic repeats as independent samples.
 
 ## 2. Information separation
 
-1. **Historical.** Exclude Phase I panels, witnesses, pilot 3 and screened
-   interventions from calibration and confirmation. Retain the corrected
-   sign denominator and dose semantics. Historical diagnostics can explain
-   choices but supply no thresholds.
+1. **Historical.** Exclude Phase I inputs, witnesses, pilot curves and
+   screened outcomes from calibration and confirmation. Retain the corrected
+   sign denominator and dose semantics. F deliberately reuses the pilot's
+   block 0 head 3 hypothesis. All 40 head locations were screened. Only
+   the contexts and independently assigned contrasts are prospective.
+   Historical diagnostics can explain choices but supply no thresholds.
 2. **Synthetic.** Public hand-solvable fixtures and intentional faults
    exercise mathematics, evidence and decision code. They never enter
    estimated network error maxima.
@@ -47,7 +49,7 @@ directions, endpoints or deterministic repeats as independent samples.
    permanently retired cases. Include adverse and abandoned attempts in
    an input-hash registry. No developer access to unseen outcomes.
 4. **Calibration.** Lock the implementation, generator, group definitions,
-   guard algorithm, utility ceilings, controls and resource rules first.
+   reference budgets, floors, both kinds of ceiling, controls and resource rules first.
    Run the assigned calibration panel and its repeat. Derive and publish
    a signed-off comparator table with inputs, maxima, coordinates and
    rationale. An inadequate panel or failed discrimination stops the round.
@@ -73,12 +75,29 @@ or post-outcome changes. A diagnostic replay names the original attempt.
 A changed protocol, build, comparator or repaired run requires independent
 review, a new ID and disjoint calibration and confirmation panels.
 
+**Custody gate before calibration.** The custodian and reviewer must
+demonstrate the boundary on dummy files. On the proposed workstation
+use a custodian-controlled unprivileged account separate from development,
+private directories (0700), files (0600) and a sealed runner without
+developer access. Keep secrets out of arguments, shared caches and logs.
+Have a separate witness retain a timestamped commitment before calibration,
+the sealed inventory digest before launch and an append-only sequence of
+signed launch, access, interruption and closure records outside the
+runner's control. Reconcile time order, identities and hash links.
+Test denied developer reads, premature disclosure and a deleted log entry.
+Document administrator, backup and debugger access. A privileged owner
+can bypass local permissions. Require explicit review of who is trusted
+and separation of those privileges from the blinded developer, or use
+independently administered execution. Unverifiable separation blocks
+prospective use. A local digest alone cannot establish blinding.
+
 ## 3. Proposed case construction
 
 Use the [locked stories260K files](../reference/weights.lock.json).
 One split of P or F has six contexts, one each of `distinct` and
-`alternate` at $T=4,8,16$. S has just the two length-8 contexts, newly
-generated. These short synthetic probes stress changing and repeated
+`alternate` at $T=4,8,16$. S proposes two fresh length-8 confirmation
+contexts. Its two-context calibration example is for costing pending
+the allocation gate in §6. These short synthetic probes stress changing and repeated
 values while allowing full C coverage. There is no natural-text,
 long-context or population claim.
 
@@ -97,7 +116,9 @@ A proposed deterministic generator avoids library-specific PRNG state.
   Never tokenise, append a marker or stop on a drawn ID. Independently
   sort 0 through 511 with label `margin`.
   The first two IDs in this order define the final logit contrast for
-  every branch in that context, irrespective of rank.
+  every branch in that context, irrespective of rank. In F the selection
+  rule never consults pilot rankings. An accidental match of a pair of
+  IDs on a new context is possible. Record it without redrawing.
 - For P use $e_j$ where $j$ is the lowest six bits of the `axis` digest
   at index 0. For the other direction use entry $+1/8$ on an even
   `seedvec` digest, $-1/8$ on an odd one, indexed by channel 0 through
@@ -123,8 +144,12 @@ Order contexts by increasing length then `distinct` before `alternate`.
 Use the direction order above, then precision ascending, step index
 ascending and minus before plus. Fix order independently of completion
 time. Include the zero-direction control for each anchor in A and B.
-For C its two endpoints are the identical anchor evaluated afresh in the
-scheduled repeat. Do not use a zero seed in gain or sign denominators.
+In C also run two **active writes** at $k=8$ with a zero direction at
+each precision on the first context of every split and execution. Use
+both signs, PRE add-zero for P/S and unit MIX scale at the zero anchor
+for F. Require a write receipt, numerical equality to the anchor and
+zero difference at every site. A second unedited run cannot test this
+input path. Exclude these six extra endpoints from gain and sign denominators.
 
 ## 4. Measurement contract
 
@@ -142,13 +167,16 @@ scheduled repeat. Do not use a zero seed in gain or sign denominators.
   coefficient and edit records in the [handoff](DYN-001B-HANDOFF.md).
   All 22 sites, positions and valid keys are mandatory. Check structural
   padding for positive zero when dense, then exclude it. At each earlier
-  position require zero JVP and unchanged within-path primals under the
-  injection. Compare signed zero bits where byte identity is required.
+  position require numerical zero JVP (either zero sign) and unchanged
+  within-path primals under the injection. Require bit equality, including
+  zero signs, for same-path repeats.
   Check every fixed weight and shape, duplicate boundary, dose, owner,
   valid key count, attention mass, tangent row sum, finiteness and event
   identity. No structural zeros may be imputed from missing evidence.
 - Independently check A–B, A–C and B–C on each anchor and every valid
-  tangent scalar. Retain all logits and the signed margin slope separately.
+  tangent scalar of each nonzero direction. Check the §3 zero controls
+  against exact zero on each scheduled path. Retain all logits and the
+  signed margin slope separately.
   In B pull back each of the five last-row POST covectors (same probe
   vector, one depth per pull) and the final two-logit contrast. Compare
   $w^TJv$ for each A and B push with $(J^Tw)^Tv$ using B. Contract at
@@ -164,9 +192,35 @@ scheduled repeat. Do not use a zero seed in gain or sign denominators.
 
 ### Independent refinement in C
 
+Use the same closed byte layout for C requests and site payloads.
+The 11-byte header is ASCII `DYI1` (input) or `DYO1` (output), then
+unsigned little-endian `u16 p, u8 kind, u32 count`. No padding or trailing
+bytes. One input frame per endpoint, bound to the independent manifest
+of IDs, cut, direction, anchor, signed offset and owner. Kind 0 has no
+scalars (unedited anchor), 1 has 64 PRE additions $t v_i$ in channel
+order, 2 has one MIX factor $1-(\alpha+t)$ including at $t=0$.
+Output kind 3 has $7220T+40T(T+1)$ valid site scalars in site-ID then
+C-index order, skipping masked keys. For a write also store kinds 4 and 5
+(before and after). Both have 64 components for PRE or 8 for MIX.
+
+Each scalar is `u8 sign, i64 e, uint_p M`, little-endian, two's-complement
+exponent, exactly $9+p/8$ bytes. Value $(-1)^{\rm sign}M2^e$, sign 0
+or 1. For nonzero $M$ require its top bit. For zero require $e=0$,
+preserving output sign. Use positive zero for requested zeros except
+signed-zero fixtures. Check $-65536\le e\le65536$ before any shift,
+absolute value or exponent arithmetic. Check precision, kind, expected
+count and length against the sealed request before allocation. Allow only
+160, 256 and 384 bits (also 200 for development parity). Pin MPFR
+`emin=-1073741823` and `emax=1073741823` separately from the wire limit.
+Record `mpfr_signbit`, special-case `mpfr_zero_p` and otherwise store
+`mpz_abs` of the signed integer from `mpfr_get_z_2exp`. Never encode the
+raw zero exponent. An out-of-format finite result blocks C. A malformed
+completed frame is an integrity fault.
+
 Propose a rectangular grid, no adaptation. At each
 $p\in\lbrace 160,256,384\rbrace$ bits evaluate the anchor and both signs of
-$h_k=2^{-(8+4k)}$, $k=0,\ldots,8$, for every direction. With $Y_p(t)$
+$h_k=2^{-(8+4k)}$, $k=0,\ldots,8$, for every nonzero direction. Use
+the separate zero schedule in §3. With $Y_p(t)$
 the entire site tuple at displacement $t$ from that anchor, form
 
 $$
@@ -179,8 +233,10 @@ $1-(\alpha\pm h_k)$ at the target precision. Verify actual operand
 values and the before/after result of each rounded write independently.
 At the zero removal anchor the negative step amplifies the head slightly.
 Use that smooth extension for derivative checks only. Never clip a step.
-For PRE require exact intended displacements in C. For scale the factor
-must be exact, and the product must be the correctly rounded product of
+Require exact import by integer and power of two. Independently rebuild
+each input from the case definition, never via FP64. For PRE require
+exact displacement construction and addition (zero MPFR ternary returns).
+For scale the factor must be exact and the product correctly rounded from
 the recorded mix and factor. Check for lost nonzero displacements,
 asymmetry and zero span. An unrepresentable requested perturbation
 blocks this reference. A zero input component is an exact null, a
@@ -197,20 +253,34 @@ contribute $e/h$. Hence refine $p$ at **fixed** $h$ and vice versa
 ([finite differences and MPFR](DYN-001A-SOURCES.md#arithmetic)).
 The finest estimate is eligible only after the following checks.
 
-For each required scalar at the finest three steps define $P$ as the
-maximum absolute change between adjacent precisions at matching steps.
-Let $d_i=|D_{384,i}-D_{384,i-1}|$ for $i=7,8$. Require
+**Precision and step are separate gates.** Apply the loss functions in
+§5 at matched steps, with the finer result as comparator. Require every
+160 to 256 change within $H_{12}$ and every 256 to 384 change within
+$H_{23}$, separately for anchors, endpoints, one-sided increments,
+central quotients and required derived outputs on their scheduled grid.
+For fixed finite evaluations check precision only. For each quantity
+derived from central estimates also require the 384-bit change from
+$k=7$ to 8 within its step allowance $S$ in each applicable loss.
+All caps are independent of observed calibration discrepancies.
+
+Additionally for **each** tangent scalar, including the margin slope,
+let $N=\max_{k=6,7,8}|D_{384,k}-D_{256,k}|$ and
+$d_i=|D_{384,i}-D_{384,i-1}|$ for $i=6,7,8$. With $S$ its absolute
+step cap, require $d_8\le S$ and either
 
 $$
-d_8\le d_7/16+8P .
+d_8\le d_7/16+8N
+\quad\text{or}\quad
+\left(\max(d_7,d_8)\le S/256\quad\text{and}\quad d_8\le d_6/256+8N\right).
 $$
 
-This modest contraction check permits stronger, approximately 256-fold
-second-order decay, vanishing leading terms and exact linear plateaus.
-Also gate the **sizes** of both changes and the precision spread against
-the budgets in §5. Record all earlier ratios including reversals. For
-anchors and finite effects check both adjacent precision changes directly.
-A stable central value alone cannot detect an incorrect graph. A failed
+Reducing $h$ sixteenfold gives 256-fold decay of a leading quadratic
+error. The second branch handles a cancelled $d_7$ only deep inside the
+budget with a longer comparison. Record the branch and all earlier
+ratios including reversals. Coarse precision loss cannot enlarge either
+allowance. Even exact grid agreement cannot certify a derivative. For
+example $t\prod_{k=0}^8(1-t^2/h_k^2)$ vanishes at every sampled point
+including zero yet has derivative one at zero. A failed
 convergence check leaves the C comparison blocked. Preserve separately
 any demonstrated A–B or analytic contradiction. Do not choose a better
 step, increase precision or drop a difficult coordinate during confirmation.
@@ -223,30 +293,42 @@ review before calibration. They have no confidence-level interpretation.
 
 ### Groups and losses
 
-Separate primal and tangent groups by named site, and keep each of the
-following as its own group where applicable. Pool over the scheduled
-lengths, cases, seeds, depths and path pairs within a group, never across
-allocations. Store each comparison even when pooling.
+Index each loss by allocation, observable, primal/tangent role, layer
+or prefix depth (global where absent), and comparison. Separate A–B,
+A–C and B–C, and isolate B-push versus B-pull from A-push versus B-pull
+at every probe. Keep per-path identities separate. Only pool scheduled
+lengths, cases and seeds within these cells. Keep every comparison.
+Reference caps are keyed to the C quantity and loss, common to both C
+comparisons. No borrowing between cells with insufficient data.
 
 | Group | Losses and mandatory extras |
 |---|---|
 | Each primal site, each tangent site | Maximum absolute and mixed element error, plus full valid array 2-norm error. Require all three. No averaging away an isolated defect. |
-| Attention mass, tangent mass, shift invariance | Absolute scalar residual to 1 or 0 per legal row. Keep sums of magnitudes too. |
-| Margin value, slope, each POST duality residual, margin duality | Separate absolute and mixed losses. Record both contractions and constituent values. Duality uses the B pullback contraction as comparator. |
+| `post5.last`, `logits.last`, `margin.last` | Last-row block-4 POST (depth 5, 64 entries), logits (512) and signed margin. Separate primal, tangent and C increment records. Use the three array losses or scalar absolute and mixed losses. |
+| Attention mass, tangent mass, shift invariance | Absolute mass residuals to 1 and 0 per valid row. For shift use the largest absolute output of the unit-shift push defined below. Keep sums of magnitudes too. |
+| Each POST duality residual, margin duality | Separate absolute and mixed losses. Record both contractions and constituent values. Duality uses the B pullback contraction as comparator. |
 | Residual length, local gain, cumulative gain | Separate absolute and mixed losses, plus ratio and threshold guards in §6. Relative gains are descriptive unless separately sealed. |
 | Matrix columns, direct action, product consistency | Element losses and Frobenius discrepancy per matrix, Euclidean discrepancy per action. Compare ordered product and off-basis push separately. |
 | Singular values, solver residuals, orthogonality, condition, entropy rank, projectors | Absolute spectrum error by index and common worst error, reconstruction and triplet norms, both orthogonality norms. Independent scalar or projector allowances only for predeclared, resolved outputs. |
-| F effects, predicted changes, remainders, slope differences | Distinct absolute and mixed losses, all from within-path contrasts. Compare predictions **across evaluators** here. Prediction versus observation is a scientific test in §6. |
+| F effects, predicted changes, remainders, slope differences and improvement $L$ | Distinct absolute and mixed losses, all from within-path contrasts. Compare predictions **across evaluators** here. Prediction versus observation is a scientific test in §6. |
 
 For a candidate entry $a$ and comparator $c$, take
 $L_a=|a-c|$ and $L_m=|a-c|/(s+|c|)$ with $s$ one unit of the
 named observable in the sealed coordinates. For arrays also take
-$L_n=\Vert a-c\Vert_2$ over all valid entries in that context and
-direction. Matrix 2-norm of the flattened entries means Frobenius here.
+$L_n=\Vert a-c\Vert_2$ over all valid entries of that cell in the
+context and direction. Matrix 2-norm of the flattened entries means
+Frobenius here.
 Use B as comparator for A–B, and C for the two C comparisons. For
 invariants use the known answer. Pure relative errors are descriptive
 only beyond the absolute resolution floor. A conditioning estimate may
 explain a discrepancy, never relax a limit.
+
+For the shift control inject $\dot z=\mathbf 1$ **locally** over the
+valid keys in each A and B anchor row. Retain the actual push and grade
+$L_{\rm shift}=\max_i|\dot p_i|$ against zero, per path. Also recompute
+$\max_i|p_i(1-\sum_j p_j)|$ exactly on its recorded probabilities as a
+mass diagnostic. A rounded dot or library rule may differ from this
+algebraic prediction. A mass-only check would miss a faulty push.
 
 Use exact dyadic absolute comparisons where possible, cross-multiply
 mixed limits and compare squared norms by exact accumulation for audit.
@@ -259,63 +341,79 @@ event order. Compare unrounded records. Equality at a limit is allowed.
 
 ### Calibration algorithm
 
-1. **Before measuring calibration**, an independent reviewer specifies
-   the smallest changes worth distinguishing in the named units and
-   hard upper limits $B_{g,j}$ on each loss for group $g$, loss $j$.
-   Document the scientific use and the smallest discriminating positive
-   control for each. Reject a ceiling that would erase such a control.
-   Missing or unjustified ceilings block calibration. These choices,
-   reference schedules, minimum coverage and fault expectations may not
-   be functions of calibration or confirmation outcomes.
-2. First exercise exact fixtures, then collect the entire disjoint
-   calibration panel and repeat. Require unambiguous schema, input,
-   causal, exact-zero, byte, flag, convergence-shape and custody checks.
-   Include every calibration observation, even the worst. Split
-   derivative, scalar and derived calculations as in the table.
-3. For each loss take $M_{g,j}$ as the largest observed discrepancy
-   across all required comparisons. Let $R_{g,j}$ be the largest same-loss
-   change in its C reference on the last three steps at 384 bits
-   (adjacent pairs) and between adjacent precisions on each of those
-   steps. For primals and fixed finite evaluations use precision changes
-   only. Include both adjacent-precision changes of each signed endpoint
-   and of each one-sided increment at **all** steps in the corresponding
-   primal site's drift, with a separate margin group. For a derived C
-   output, recompute that output on each matched
-   grid slice before taking changes. For mixed losses use the finer
-   member as $c$. Include independent reduction or solver drift where
-   applicable. For exact targets without a numerical reference set
-   reference drift to zero. Missing required references are never zero.
-4. Let $Q(x)$ round a positive value upward to the least power of two
-   at least $x$, with $Q(0)=0$. Set $U_{g,j}=Q(2R_{g,j})$ and
-   $T_{g,j}=Q(\max(2M_{g,j},8U_{g,j}))$.
-   The first guard allows one doubling of observed reference drift.
-   The second leaves at least an eightfold separation between tolerated
-   drift and comparison tolerance. These margins are chosen for ease
-   of audit, not fitted reliability. A zero maximum
-   and zero drift yield a zero tolerance. Structural identities always
-   use exact checks. A group with no eligible calibration observations
-   has no comparator. Do not silently substitute another group's value.
-5. Reject the design for this round if $T_{g,j}>B_{g,j}$, if a required
-   group lacks coverage or if the final checks would accept any targeted
-   numerical mutant. No clipping, exclusion or rebinning. Verify correct
-   controls and held-back synthetic faults with the candidate table,
-   including a just-over-limit perturbation. Repeat the calculation in
-   an independent implementation. Seal all inputs, $M,R,U,T,B$, maxima
-   and the rules that produced them **before** releasing confirmation.
-6. In confirmation require each reference drift at most $U$ and each
-   discrepancy at most $T$, in addition to §4. No threshold adapts to
-   the case. One valid measured excess defeats its gate. A reference
-   unable to support a comparison leaves that comparison incomplete.
-   A missing optional derived limit precludes a claim for that quantity
-   and must be declared before confirmation.
+1. **Before calibration** freeze a budget sheet per group and loss.
+   Classify structural identities (e.g. unchanged embeddings and legal
+   zero tangents) by proof or contract. Only these use exact equality.
+   For every computed loss require a justified positive dyadic floor
+   $F_0$ for resolution, even if a small panel might give zero error.
+   Record the units, scale, sources and two independent upper limits.
+   - A numerical reviewer sets $B^{\rm num}$ for implementation accuracy
+     from a separate error analysis, e.g. reduction lengths, unit
+     roundoff, input scales, cancellation and propagation through the
+     specified operations, challenged on analytic and retired fixtures.
+     Account for both paths and uncertainty in reference reductions.
+     A forward-trace ceiling or candidate's observed worst error is
+     insufficient. Justify $F_0$ from the rounding resolution at the
+     stated scale, independently of measured panel errors.
+   - The experiment owner sets $B^{\rm sci}$ from the smallest useful
+     effect and the required positive and negative controls. A number
+     can be scientifically useful yet implausibly inaccurate for FP64.
+     Document both rationales separately. Missing support blocks the round.
+2. Freeze $H_{12},H_{23},S$ from independent reference analysis and
+   step and precision fixtures, in the same losses, plus a cap $R_{\rm red}$ on
+   independent reduction or solver drift. Require $0<H_{23}<H_{12}$
+   where precision is assessed. Require $S>0$ for step tests and
+   $8H_{23}\le S/256$ for the scalar shape check in §4. Enforce
+   $H_{23}+S+R_{\rm red}\le F_0/8$ where applicable. Omit only inapplicable terms,
+   e.g. $S$ for anchors, both precision terms for B-internal duality,
+   $R_{\rm red}$ for exact reductions. A required term cannot be omitted for lack
+   of evidence. Apply the shared C budget against **both** comparison
+   floors. C-only endpoints and increments use dedicated precision
+   caps in the corresponding primal units, checked against the primal
+   floors. On a Taylor increment also require twice its fine precision
+   cap to be at most $h_k/8$ times the smaller matching tangent floor,
+   so noisy increments cannot hide a first-order residual. These
+   C-only diagnostics have no fitted $M$ or $T$. Recompute
+   derived C measurements at matched grid cells on their resolved
+   domains. No budget depends on either split's maxima.
+3. Exercise exact fixtures, then collect all calibration cases and one
+   fresh repeat. Reconcile coverage, process receipts, structure and
+   arithmetic status. Require §4 and every applicable budget before using
+   a reference. Preserve ineligible comparisons and the reason. Never
+   drop a hard case to obtain a seal. A failed reference check blocks
+   that comparison, without excusing an independently established fault.
+4. For each computed comparison loss let $M$ be the maximum discrepancy across
+   the complete eligible calibration cell, including the worst case.
+   Set $T=Q(\max(F_0,2M))$, where $Q$ rounds upward to the least power
+   of two at least as large as its positive argument. Require
+   $T\le\min(B^{\rm num},B^{\rm sci})$. The factor two is a reviewable
+   guard, with no confidence interpretation. Neither step changes nor
+   precision changes set $T$. Reject an excessive table. No clipping,
+   enlarging budgets, rebinning or substituting another group's value.
+5. Test the candidate table on correct and damaged synthetic controls
+   and on separately labelled mutant copies of the calibration inputs.
+   Predeclare mutations, exposed cells, expected detection stage and
+   required coverage before calibration. Include an unintended FP32
+   intermediate and omitted RMS epsilon on ordinary nonzero activations.
+   Require a measured excess in the targeted comparison for each
+   numerical mutant, including subtle faults, and a just-over-limit
+   check. Exercise paired B-push and B-pull faults that preserve their
+   mutual agreement but disagree with A or C. A crash or unrelated
+   failure cannot satisfy the test. Mutants never
+   enter $M$. A surviving required mutant or missing mandatory coverage
+   prevents sealing.
+6. Independently reconstruct every limit and decision. Seal the budget
+   sheet, evidence, maxima and their coordinates, table and rules before
+   confirmation. Apply the same reference gates and every pair's own
+   $T$ unchanged to confirmation. A verified excess defeats its gate.
+   Missing optional derived limits bar those claims. Identify all optional
+   outputs before release.
 
-Apply this algorithm in dependency order. Lock the primitive and array
-limits first, then test the calibration Taylor predictions using those
-limits. Derive length and matrix budgets next, then the scalar, ratio
-and subspace rules on their resolved domains. Freeze eligibility from
-the prerequisite gates, never from the error of the quantity being graded.
-Report all ineligible rows. If calibration fails a mandatory gate, do
-not seal. A new round must justify any revised policy.
+Apply the algorithm in dependency order. Lock array and readout limits
+first, test Taylor predictions, then derive length and matrix budgets,
+then ratios and subspaces. Determine eligibility from prerequisite gates
+before grading the derived error. Include all ineligible rows in coverage.
+A failed mandatory gate requires a new reviewed round.
 
 ### Taylor cross-check
 
@@ -326,41 +424,42 @@ $$
 r_k^\pm=\Vert Y(\pm h_k)-Y(0)\mp h_k d\Vert_2 .
 $$
 
-Check the final-row POST at depth 5, logits and fixed margin separately.
-For the scalar use absolute value. Use the same norm on all **valid**
-output rows when testing the corresponding full site. The initial
-zero-tangent rows must contribute zero. First require endpoint and
-increment drift within the frozen primal $U$ for that output. Excess
-drift blocks the check before it can inflate the noise estimate. Let
-$n_k$ be $h_k$ times the **tangent** allowance ($T_n$ for a vector,
-$T_a$ for the margin slope) plus twice the largest adjacent-precision
-change of that one-sided C increment in the same norm. Retain all steps.
-On fixed pairs
-$k\to k+1$ for $k=2,3,4$ require
+Test `post5.last`, `logits.last` and `margin.last` separately, under
+their own §5 groups. Use absolute value for the margin. For each of A
+and B take the matching A–C or B–C tangent norm limit $T_n$ (absolute
+slope limit $T_a$ for the margin). Require both precision gates on each
+endpoint and signed increment first. Set $n_k$ to $h_k$ times that tangent
+limit plus twice the **256 to 384** change of the one-sided increment
+in the same norm. Retain all steps and both signs. For each pair starting
+at $k=0,\ldots,4$ evaluate
 
 $$
 r_{k+1}^\pm\le n_{k+1}+(r_k^\pm+n_k)/16^{3/2}.
 $$
 
-This checks decay faster than first order until reaching the empirical
-noise range. A smooth nonzero quadratic term would decrease by 256.
-Flag a pair as rate-informative only if both residuals exceed their
-respective $n$. Report flat, higher-order and floor-limited cases
-separately. For each of A and B require at least one informative pair
-per nonzero direction at the final POST or logits. Lack of information
-blocks a required rate claim even with pointwise agreement. Both signs
-must satisfy the inequality on every scheduled output. Known affine
-controls must remain within the noise range and the polynomial fixture
-must show the expected rate.
-A resolved violation falsifies this finite-scale consistency gate. It
-can also mean the chosen steps do not reach the local regime. Diagnose
-only after preserving the attempt. This test follows the
-[Taylor verification principle](DYN-001A-SOURCES.md#differentiation-and-verification)
-and does not use a central estimate to grade its own one-sided residual.
+A quadratic term decreases by 256, a linear error by 16. Require the
+inequality at $k=2,3,4$ on every output and both signs. A resolved
+violation falsifies this finite-scale check even if a coarser pair looks
+good. The larger steps $k=0,1$ are diagnostic for departures from the
+local regime and may supply rate evidence. Show all five pairs.
+
+Count rate evidence only where both residuals exceed their respective
+$n$ and the inequality holds. For each path and nonzero direction
+require at least one such pair on POST or logits, with one exception.
+If **all** three outputs on **both** signs lie within noise at steps
+2 through 5, permit pointwise qualification without a rate claim,
+provided all direct comparisons hold and the nonlinear and wrong-slope
+fixtures discriminate under the table. Mark this case floor-limited.
+Never infer exact affinity from it. Otherwise missing rate evidence
+blocks the check. Require known affine controls within noise and verify
+the polynomial's analytic rate separately. The
+[Taylor test](DYN-001A-SOURCES.md#differentiation-and-verification)
+uses one-sided increments, independently of the central quotient.
 
 ## 6. Decisions on the sealed panel
 
-Use the following resolution convention consistently. For a scalar $z$
+After checking all separate pair limits, use their maximum for the
+corresponding resolution radius only. For a scalar $z$
 with absolute allowance $T_a$, use the range from the smallest path value
 minus $T_a$ to the largest plus $T_a$. For a norm include the underlying
 vector allowance $T_n$ by taking the larger radius. Intersect with known
@@ -383,12 +482,13 @@ A universal hypothesis is contradicted by one resolved counterexample
 and supported only if all required cases resolve favourably. Otherwise
 report unresolved. For a conjunction rule out a case if any required
 predicate is definitively false. Never issue positive panel claims from
-an incomplete run. Publish verified contradictions even with missing work.
+an incomplete run. Publish verified contradictions even with missing work
+**within the same eligible scope**. Apply §8 prerequisites first.
 
 ### D1 · Can a specified direction be measured?
 
-Require all six P contexts, both unit directions each, zero controls in
-A and B, all specified sites, three pairwise comparisons, all probe pulls,
+Require all six P contexts, both unit directions each, the §3 zero controls
+in A, B and C, all specified sites, three pairwise comparisons, all probe pulls,
 grid cells, Taylor checks and repeat reconciliation. This means 12
 nonzero directional cases, not 12 independent samples. Every valid entry
 of every comparison is in scope. Require the exact seed and no earlier
@@ -414,13 +514,26 @@ D2 predicts at least one such pair. An unresolved local ratio does not
 invalidate a resolved cumulative gain from the known unit input.
 An absent contrast does not rule out anisotropy outside the two seeds.
 
-Record a sensitivity analysis with the *same* raw perturbation and a
-fixed weight of four on squared channel 0 at **every** boundary. Normalise
-by its own seed norm. This diagnostic can defeat a claim of metric
-robustness. It cannot change the primary Euclidean decision. If it is
-to carry a numerical claim, seal a separate calibration group.
+For D2 and D4d use the *same* raw perturbation in a diagnostic norm
+$\Vert W x\Vert_2$ with diagonal $W$ equal to 2 on even channels and
+1 on odd channels at **every** boundary. Normalise by the seed's own
+weighted norm. For D4o recompute singular values of $W M W^{-1}$
+for all prefixes. A changed answer challenges metric robustness.
+These diagnostics never change the primary Euclidean decision. Numerical
+claims about them would require their own calibration groups.
 
 ### D3 · What does the complete conditional spectrum resolve?
+
+**Before allocating S**, the numerical lead must justify and freeze
+calibration coverage on retired examples, including early and late
+columns, both families, narrow gaps and unresolved tails. Two contexts
+are a costing unit, insufficient by themselves to establish coverage.
+For additional pairs append a predeclared replicate number to the S
+calibration split identifier in §3. The resource owner must demonstrate
+bounded start-up, RSS, storage and independent recheck at that size
+including repeats and failure reserves. Absent either review, defer S.
+Keep the full 22-site D1 requirement on every column. A POST-only
+study would need a narrower, separately reviewed claim.
 
 For each of two new S contexts collect 65 D1 directions including the
 off-basis control. Assemble $M_{k:0}$ for each $k=1,\ldots,5$ from
@@ -461,11 +574,13 @@ independently at increased precision and gate $b$ itself. This reasoning
 does not bound shared errors in the supplied matrix.
 
 Calibrate matrix Frobenius discrepancies, individual and worst spectrum
-losses, $b$ and solver diagnostics separately. For each sorted singular
-value enlarge the across-path range by radius at least the largest of
+losses, $b$ and solver diagnostics separately. Use absolute losses to
+zero for $b$ and residual norms. For each sorted singular
+value enlarge the across-path range by radius equal to the largest of
 the spectral absolute allowances and $T_{M,F}+2T_b$, where $T_{M,F}$
 is the matrix discrepancy allowance and $T_b$ the absolute allowance
-on $b$. Never expand a pass limit using this radius. It limits what
+on $b$. Use the maximum applicable allowances here after grading each
+pair and solver separately. Never expand a pass limit using this radius. It limits what
 can be interpreted.
 
 - D3 predicts at least one final spectrum with its largest value strictly
@@ -478,13 +593,18 @@ can be interpreted.
 - For effective rank use the full distribution in the [design](DYN-001A.md#finite-horizon-conditioning).
   Propagate positive total-mass ranges to normalised weights, clipped to
   [0,1]. Bound each entropy contribution by endpoints and its possible
-  maximum at $1/e$, then exponentiate the summed extremes. Withhold a
-  point interpretation if this range exceeds the sealed useful width.
+  maximum at $1/e$, then exponentiate the summed extremes. Intersect
+  with $[1,64]$ for a nonzero map. An empty intersection requires an
+  arithmetic recheck. Withhold a point interpretation if the resulting
+  range exceeds the sealed useful width.
   Report the uncertain tail mass. Never delete small singular values.
 - For subspaces merge adjacent overlapping singular ranges transitively.
   Use only clusters separated on both available sides. Compare equal-index
   left and right projectors in Frobenius norm across paths, including
-  higher-precision solves. Give no individual direction inside a cluster.
+  higher-precision solves. Form them from the nearest orthogonal polar
+  factors of the full computed bases and recheck at increased precision.
+  Also require the sensitivity test below.
+  Give no individual direction inside a multi-index cluster.
   Condition, entropy and subspace comparisons need their own usable
   calibration examples and limits. If absent, keep the arrays and mark
   the derived claim unavailable. A missing required matrix or failed
@@ -493,6 +613,33 @@ can be interpreted.
   A correct spectrum can coexist with a wrong orientation. Alignment
   between successive **local** maps and their commutators remains a
   separate extension.
+
+**Gap sensitivity.** For a proper cluster of size $r$ take the smallest
+raw boundary gap $g$ over the compared spectra. Let $\rho$ be the common
+maximum radius used above, covering matrix and both solver allowances.
+In addition to disjoint cluster ranges require $g>\rho$ and
+
+$$
+\frac{2\sqrt r\,\rho}{g-\rho}\le J_r .
+$$
+
+The numerical reviewer must justify a useful projector tolerance
+$0<J_r<1$ before calibration. Require actual left and right projector
+losses within both their table limits and this tolerance. Otherwise
+withhold orientation, including a claimed isolated vector ($r=1$).
+The whole space gives no directional information.
+
+This conservative [Wedin-type test](DYN-001A-SOURCES.md#finite-operators)
+concerns the matrices reconstructed with orthogonal factors. For a
+change $E$ of operator norm at most $\rho$, project the new singular
+equations for each inside index onto each old outside pair. The two
+overlaps solve a symmetric two-by-two system with diagonal $\sigma'_i$
+and off-diagonal $-\sigma_j$. Its least singular value is at least
+$g-\rho$ by Weyl. The two projected right sides from $E v'_i$ and
+$E^T u'_i$ have combined squared norm at most $2\rho^2$ per inside
+index, summed over outside indices. A projector's squared Frobenius
+change is twice its squared outside overlap. This gives the bound
+above. It cannot control errors common to all input matrices.
 
 ### D4 · Can growth coexist with contraction?
 
@@ -518,7 +665,9 @@ long-time stability.
 
 ### D5 · When does local prediction lose practical value?
 
-Use six fresh F contexts. Qualify the parameter derivatives at both
+Use six fresh F contexts for a targeted follow-up at the previously
+screened block 0 head 3. No unseen-head or all-head inference.
+Qualify the parameter derivatives at both
 anchors including the $-z_{\rm before}$ injection, all 22 sites and
 both signed slopes. Scale controls must include zero incoming tangent
 and nonzero operand tangent. For each context run fresh full A, B and C
@@ -570,6 +719,28 @@ change on an independent full recomputation to check earlier byte
 isolation. Require a designed nonzero response inside the cone. Preserve
 each mutation, its expected detection rule and the actual evidence.
 
+**Simultaneous query, key and value fixture.** A constant query cannot
+expose a dropped query derivative. Use eight channels per head and pad
+the following two active entries with six zeros. Let $q=(1,1)$,
+$k_0=(1,0)$, $k_1=(0,1)$, $v_0=0$, $v_1=(4,2)$. Push
+$\dot q=(2,0)$, $\dot k_1=(0,3)$, $\dot v_1=(1,-1)$ with the prefix
+fixed. At the tie the score difference varies by $1/\sqrt8$, so
+
+$$
+\dot u=(1/2,-1/2)+(1,1/2)/\sqrt8 .
+$$
+
+Delete each term and the prefix separately. All four wrong answers
+must be distinguished. Equal values hide both score paths. Equal keys
+hide the query path. Check those blind controls too.
+
+**Decision fixtures.** Require the [review counterexamples](DYN-001A.md#review-dispositions)
+in both comparator and verifier tests with synthetic budgets only.
+Include a coarse precision failure despite an acceptable final change,
+a cancelled penultimate change, a zero-error computed group, and a
+utility-compliant fault exceeding the numerical ceiling. Require a
+within-B duality fault to fail even when below the cross-path allowance.
+
 ## 8. Evidence, stopping and independent recheck
 
 Use [the companion format](DYN-001B-HANDOFF.md#evidence-contract).
@@ -605,10 +776,40 @@ seed, rebuild on the sealed profile, then run in a new directory citing
 the original allocation. A different toolchain is a labelled portability
 study. Neither replaces the original result.
 
+Require one explicit `--scope` and no combined exit. Require `--gate`
+for `qualification` only and forbid it elsewhere. Invalid arguments
+return 2. Record scope, gate, prerequisite decisions,
+coverage, reasons and exit in separate records.
+
+| Scope | Within-scope decision | Required qualification |
+|---|---|---|
+| `inventory` | File and record coverage only | None |
+| `engineering` | Development contract and fixture outcomes | None |
+| `qualification` | Selected instrument gate only | See gate order below |
+| `D2`, `D4d` | Each named scientific prediction separately | `P.gains` |
+| `D3`, `D4o` | Each named scientific prediction separately | `S.spectra` |
+| `D5` | Smallest-dose prediction | `F.effects` |
+
+Gate order is `P.D1` first, then `P.gains`, `S.D1` or `F.D1`.
+`S.spectra` requires `S.D1` and `F.effects` requires `F.D1`. Require
+all ancestors. Reconstruct them from the bound evidence. D4 requires
+qualified measurements regardless of the truth of D2 or D3.
+
+After integrity (4) and operational (2) checks, a failed, missing or
+incomplete prerequisite **withholds** the dependent verdict and returns
+3. Within an eligible scope use 1 for a measured contradiction, 3 for
+remaining incompleteness or an unresolved required decision, otherwise
+0, in that order. Thus incomplete or failed D1 plus an adverse D2 or
+D5 observation gives 3 in that hypothesis scope. A qualified instrument
+can return 0 for qualification and 1 for a disconfirmed hypothesis.
+Never convert a scientific negative into an engineering fault.
+In particular a nonfinite measurement violates the instrument gate
+that requires finiteness. It cannot itself refute a dependent hypothesis.
+
 | Exit | Meaning for the declared verifier scope |
 |---|---|
 | 0 | All required checks in that scope succeeded. A successful inventory is inventory only. |
-| 1 | At least one measured numerical or scientific requirement contradicted on valid evidence, even if other rows are incomplete. |
+| 1 | A valid measured contradiction in an eligible engineering, qualification or hypothesis scope, even with other rows incomplete in that scope. |
 | 2 | Operational or internal failure, e.g. bad CLI, missing requested root, execution exception, unexpected verifier or output serialisation error. |
 | 3 | Blocked or incomplete with no measured contradiction, including interrupted work, unqualified reference, absent necessary coverage or an unresolved required decision. |
 | 4 | Integrity fault, e.g. malformed evidence, missing bytes from a declared completed branch, hash, domain, schema, decision or receipt contradiction. |
@@ -617,7 +818,7 @@ Distinguish a missing scheduled receipt (3) from a falsely claimed,
 inconsistent or damaged completed set (4). Preserve cause-specific status
 for every gate. If evidence integrity cannot be established, exit 4.
 If the checker itself cannot complete reliably, exit 2. On trustworthy
-results precedence is 1, then 3, then 0. Keep native status codes in their
+results in an eligible scope precedence is 1, then 3, then 0. Keep native status codes in their
 own namespace. A captured nonfinite output or forbidden arithmetic flag
 under a valid profile violates the finite-output requirement (1).
 An unsupported environment before measurement blocks it. Do not map
@@ -628,8 +829,9 @@ scientific result cannot be misreported as a failed program.
 
 ### Freeze checklist
 
-Before calibration, sign off the panel policy, exact approved scope,
-calibration identities, exclusion list, hidden seed commitment, ceilings,
+Before calibration, sign off the panel policy, approved scopes and gate
+graph, calibration identities, exclusion list, custody rehearsal, hidden
+seed commitment, precision, step and solver budgets, floors, both ceilings,
 mutant expectations, uninformative-rate rules and the complete comparator
 algorithm. Before confirmation independently verify an immutable seal over
 
