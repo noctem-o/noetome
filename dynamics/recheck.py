@@ -482,9 +482,41 @@ def separate(fields, data):
     return result
 
 
+def push_controls(groups):
+    """Completed A/B calls are evidence even if the run never reaches analysis."""
+    bad = []
+    if any(v != 0 for (v,) in struct.iter_unpack("<d", groups["before"])):
+        bad.append("before")
+    directions = body_bytes()
+    for i, label in enumerate(LABELS):
+        prefix = f"push/{label}/"
+        logits = struct.unpack_from("<512d", groups[prefix + "logits"], -512 * 8)
+        slope = struct.unpack_from("<d", groups["slope"], i * 8)[0]
+        if slope != logits[7] - logits[19]:
+            bad.append("slope/" + label)
+        after = struct.unpack_from("<64d", groups["after"], i * 64 * 8)
+        requested = struct.unpack_from("<64d", directions, 16 + i * 64 * 8)
+        pre = struct.unpack_from("<64d", groups[prefix + "residual.pre"], 3 * 5 * 64 * 8)
+        if not after == requested == pre:
+            bad.append("write/" + label)
+        if "pull" in groups:  # B has a second, independently indexed insertion.
+            for site in SITES:
+                a, b = groups[prefix + site], groups[f"conditional/{label}/{site}"]
+                # Numeric equality, including either sign of zero. Padding is checked separately.
+                if a != b and any(
+                    x != y
+                    for x, y in zip(
+                        struct.iter_unpack("<d", a), struct.iter_unpack("<d", b), strict=True
+                    )
+                ):
+                    bad.append("conditional/" + label)
+                    break
+    return bad
+
+
 def check_fp_rows(fields, packet):
     groups = separate(fields, packet)
-    issues = []
+    issues = push_controls(groups) if "slope" in groups else []
     if "plain" in groups and groups["plain"] != groups["primal/logits"]:
         issues.append("plain")
     for name, data in groups.items():
