@@ -122,3 +122,33 @@ with unfinished work. Inventory success covers structure only. Missing
 prerequisites block dependent scientific scopes. Only fixtures can exercise
 positive gate states. Never pass a qualification seal or interpret an
 engineering exit as scientific approval.
+
+## Interpreting development receipts on Linux x86-64 glibc
+
+These checks apply to saved v1 records. In each outer and inner triple,
+`fegetround` reports x87 rounding (0, 0x400, 0x800 or 0xc00). The low
+16 bits of MXCSR encode the separate SSE state. The combined
+`fetestexcept(FE_ALL_EXCEPT)` mask is 0x3d. Every corresponding set
+MXCSR bit must occur in the combined report. Extra x87 flags are possible.
+An impossible mask, mode or subset relation is a receipt fault (4).
+A consistent measurement with non-nearest rounding, control bits other
+than `MXCSR & 0xffc0 == 0x1f80`, invalid, division by zero or overflow
+violates engineering policy (1). Require cleared combined flags at entry,
+including both N inner entries. Inexact and underflow at exit are recorded
+and permitted. These records do not separately attest the x87 trap mask.
+
+The protected native [environment self-test](../src/core.c) records the
+entry state before operating on half the minimum normal. Using that
+subnormal operand can set MXCSR.DE (0x02). This bit lies outside 0x3d
+and survives `feclearexcept(FE_ALL_EXCEPT)`. Both historical N calls per
+execution report inner exit 0x1fa2 (default controls, inexact and DE)
+with combined 0x20. DE alone neither fails the check nor identifies the
+origin of any later denormal operands.
+
+B reports one intra-op and one inter-op thread. The recorded OS task
+and CUDA-named helper pair must be [1,0] or [2,1]. Other counts contradict
+this single-computation-thread profile (4). A name is limited telemetry,
+not proof of idleness. C records MPFR flags from the six-bit domain
+0x3f. Undefined bits invalidate the receipt (4). A defined flag other
+than inexact (0x08) is an engineering violation (1). Inventory checks
+receipt integrity without grading measured policy violations.

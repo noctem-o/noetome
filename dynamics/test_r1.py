@@ -49,3 +49,63 @@ class CompletedBranch(unittest.TestCase):
         )
         # Arithmetic controls admit either zero sign. Byte copies and repeats are separate.
         self.assertFalse(fp_rows("B", ("conditional/e5/logits", 3 * 512, -0.0)))
+
+
+def controls(path, detail, entry=(0, 0x1F80, 0), exit_state=(0, 0x1F80, 0)):
+    spec = next(s for s in layout.schedule() if s["path"] == path)
+    return recheck.child_controls(spec, {"entry": entry, "exit": exit_state, "detail": detail})
+
+
+class Receipts(unittest.TestCase):
+    def setUp(self):
+        self.a = [44, 16, 3440]
+        self.inner = [0, 0x1F80, 0, 0, 0x1FA2, 32]
+
+    def test_sse_subset_of_combined(self):
+        for bit in (1, 4, 8, 16, 32):
+            with self.assertRaisesRegex(recheck.Integrity, "MXCSR exception"):
+                controls("A", self.a, exit_state=(0, 0x1F80 | bit, 0))
+        for mxcsr, flags in ((0x1F80, 32), (0x1F82, 0), (0x1FA2, 32), (0x1F90, 48)):
+            self.assertFalse(controls("A", self.a, exit_state=(0, mxcsr, flags)))
+        self.assertEqual(controls("A", self.a, entry=(0, 0x1F82, 0)), [])
+        for mxcsr, flags in ((0x1F81, 33), (0x1F80, 4), (0x1F88, 8)):
+            self.assertEqual(controls("A", self.a, exit_state=(0, mxcsr, flags)), ["FP-policy"])
+
+    def test_fp_domain_and_policy(self):
+        for triple in [(7, 8064, 0), (0, 8064, 2), (0, 65536, 0), (0, 8064, 64)]:
+            with self.assertRaisesRegex(recheck.Integrity, "FP representation"):
+                controls("A", self.a, entry=triple)
+        for triple in [(0x800, 8064, 0), (0, 0x5F80, 0), (0, 0x1FC0, 0), (0, 0x9F80, 0)]:
+            self.assertEqual(controls("A", self.a, exit_state=triple), ["FP-policy"])
+        self.assertEqual(controls("A", self.a, entry=(0, 8064, 32)), ["uncleared"])
+
+    def test_inner_native(self):
+        detail = [253680, *self.inner, *self.inner, 1, 1]
+        self.assertFalse(controls("N", detail))
+        for i in (1, 4, 7, 10):
+            bad = detail.copy()
+            bad[i + 1] |= 1
+            with self.assertRaisesRegex(recheck.Integrity, "MXCSR exception"):
+                controls("N", bad)
+        for i, name in ((3, "plain"), (9, "full")):
+            bad = detail.copy()
+            bad[i] = 32
+            self.assertEqual(controls("N", bad), ["uncleared-" + name])
+        detail[3] = detail[9] = 32
+        self.assertEqual(controls("N", detail), ["uncleared-plain", "uncleared-full"])
+
+    def test_task_counts(self):
+        for pair in ([1, 0], [2, 1]):
+            self.assertFalse(controls("B", [3, 6, 1, 1, *pair]))
+        for pair in ([64, 0], [2, 0], [0, 0], [1, 1], [3, 2], [64, 63]):
+            with self.assertRaisesRegex(recheck.Integrity, "transform status"):
+                controls("B", [3, 6, 1, 1, *pair])
+
+    def test_mpfr_flag_domain(self):
+        for flags in range(64):
+            self.assertEqual(
+                controls("C", [160, 0, 0, flags, 1, 1, 1, 1]), ["MPFR-status"] if flags & ~8 else []
+            )
+        for flags in (64, 72, 1 << 32):
+            with self.assertRaisesRegex(recheck.Integrity, "undefined MPFR"):
+                controls("C", [160, 0, 0, flags, 1, 1, 1, 1])

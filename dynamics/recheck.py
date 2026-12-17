@@ -435,8 +435,14 @@ def child_controls(spec, status):
 
     def check_fp(triple):
         mode, mxcsr, flags = triple
-        require(0 <= mxcsr <= 65535 and flags & ~61 == 0, "FP representation")
-        if mode or mxcsr & 0xFFC0 != 0x1F80 or flags & 13:
+        # x86-64 glibc. fegetround reads x87, fetestexcept reports x87 OR SSE.
+        # MXCSR.DE (bit 1) is outside FE_ALL_EXCEPT and can remain sticky.
+        require(
+            mode in (0, 0x400, 0x800, 0xC00) and 0 <= mxcsr <= 0xFFFF and not flags & ~0x3D,
+            "FP representation",
+        )
+        require(not (mxcsr & 0x3D & ~flags), "MXCSR exception missing from combined flags")
+        if mode or mxcsr & 0xFFC0 != 0x1F80 or flags & 0x0D:
             bad.append("FP-policy")
 
     check_fp(status["entry"])
@@ -447,16 +453,20 @@ def child_controls(spec, status):
         require(details[0] == 253680 and min(details[13:]) > 0, "native receipt")
         for j in (1, 4, 7, 10):
             check_fp(details[j : j + 3])
+        for offset, call in ((3, "plain"), (9, "full")):
+            if details[offset]:
+                bad.append("uncleared-" + call)
     elif path == "A":
         require(details == [44, 16, 3440], "reconstruction counts")
     elif path == "B":
         require(
-            details[:4] == [3, 6, 1, 1] and details[4] >= 1 and details[5] < details[4],
+            details[:4] == [3, 6, 1, 1] and details[4:] in ([1, 0], [2, 1]),
             "transform status",
         )
     else:
         active = int(spec["sign"] != 0)
         require(details[:3] == [spec["p"], active, active] and min(details[4:]) > 0, "MPFR activity")
+        require(not details[3] & ~0x3F, "undefined MPFR flags")
         if details[3] & ~8:
             bad.append("MPFR-status")
     return bad
