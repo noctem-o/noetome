@@ -430,7 +430,7 @@ def development(m):
 def child_controls(spec, status):
     path = spec["path"]
     details = status["detail"]
-    require(len(details) == {"N": 15, "A": 3, "B": 6, "C": 7}[path], "status arity")
+    require(len(details) == {"N": 15, "A": 3, "B": 6, "C": 8}[path], "status arity")
     bad = []
 
     def check_fp(triple):
@@ -838,6 +838,10 @@ def inspect(root, scope, gate=None, expect=None):
         else:
             facts = collect(collection, label, spec, data, request, rcpt["status"], scope)
             durations = {"C": 3, "N": 2}.get(spec["path"])
+            if spec["path"] == "C":
+                require(
+                    rcpt["start_ns"] <= rcpt["status"]["detail"][4] <= rcpt["end_ns"], "C start time"
+                )
             if durations:
                 require(
                     sum(rcpt["status"]["detail"][-durations:]) <= rcpt["elapsed_ns"], "child durations"

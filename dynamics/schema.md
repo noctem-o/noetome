@@ -95,7 +95,9 @@ is SHA-256 lowercase hex unless specified. Closed records use these fields.
   thread counts, then total OS tasks and how many have CUDA runtime names.
   This distinguishes the CPU thread setting from any helper created during
   reverse mode by a CUDA-linked build. C records precision, kind, active writes, MPFR flags and
-  three monotonic durations in ns for initialisation, evaluation and export.
+  UTC epoch ns just before weight loading, then three monotonic durations
+  in ns for initialisation, evaluation and export. Subtract launch UTC ns
+  from that first timestamp for startup through request parsing.
   Store any failed call's partial bytes and actual exit separately. The
   runner and offline analysis are bookkeeping processes outside the scored
   call census. A PID or hash alone cannot prove independent execution.

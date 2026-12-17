@@ -422,6 +422,10 @@ int main(int argc, char **argv) {
     request();
     REQUIRE(!mpfr_set_emin(-1073741823) && !mpfr_set_emax(1073741823));
     mpfr_clear_flags();
+    /* UTC boundary for launch-to-setup accounting. Durations use monotonic time. */
+    struct timespec setup;
+    REQUIRE(!clock_gettime(CLOCK_REALTIME, &setup));
+    int64_t setup_ns = (int64_t)setup.tv_sec * 1000000000 + setup.tv_nsec;
     int64_t start = now();
     weights();
     Eval state;
@@ -439,8 +443,9 @@ int main(int argc, char **argv) {
     int64_t written = now();
     unsigned flags = mpfr_flags_save();
     char detail[180];
-    snprintf(detail, sizeof(detail), "%d,%d,%d,%u,%" PRId64 ",%" PRId64 ",%" PRId64, plan.bits,
-             plan.kind, state.edits, flags, ready - start, evaluated - ready, written - evaluated);
+    snprintf(detail, sizeof(detail), "%d,%d,%d,%u,%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64,
+             plan.bits, plan.kind, state.edits, flags, setup_ns, ready - start, evaluated - ready,
+             written - evaluated);
     destroy(&state);
     mpfr_free_cache();
     finish(&env, detail);

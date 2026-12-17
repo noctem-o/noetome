@@ -122,9 +122,11 @@ assert 'torch' not in sys.modules and 'numpy' not in sys.modules"""
     def test_unknown_precision_status(self):
         job = {"path": "C", "sign": 1, "p": 256}
         fp = {"entry": [0, 8064, 0], "exit": [0, 8064, 0]}
-        self.assertRaises(r.Integrity, r.child_controls, job, {**fp, "detail": [256, 0, 0, 8, 1, 1, 1]})
+        self.assertRaises(
+            r.Integrity, r.child_controls, job, {**fp, "detail": [256, 0, 0, 8, 2, 1, 1, 1]}
+        )
         self.assertEqual(
-            r.child_controls(job, {**fp, "detail": [256, 1, 1, 9, 1, 1, 1]}), ["MPFR-status"]
+            r.child_controls(job, {**fp, "detail": [256, 1, 1, 9, 2, 1, 1, 1]}), ["MPFR-status"]
         )
 
     def test_complete_result_conflicting_pin(self):
