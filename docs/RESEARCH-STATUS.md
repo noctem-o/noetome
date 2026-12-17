@@ -7,10 +7,12 @@ and a primary record disagree, the record wins, and this page should be correcte
 
 | | |
 |---|---|
-| Status as of | 14 December 2026 |
-| Integrated scientific baseline | [`06a92be`][base] (`06a92be3c220bfe614cb490b71c733d2b350ad38`), tree `4cf5c81811921000f5d3664c056e3c2373f8a2a1` |
-| Documentation base | `8998ce8` (`main`; adds only README and banner changes after the baseline) |
-| Independently audited verifier revision | [`aa38167`][r2] (`aa381672d33d19ba5e45106009d0f12690def3fa`) |
+| Status as of | 17 December 2026 |
+| Integrated scientific baseline (Phase I) | [`06a92be`][base] (`06a92be3c220bfe614cb490b71c733d2b350ad38`), tree `4cf5c81811921000f5d3664c056e3c2373f8a2a1` |
+| Integrated engineering baseline (Phase II) | [`0f8178f`][dyn-merge] (`0f8178f96abaebd553fbc7c8a5c332700743efa6`), tree `68ad319cccdb8f5f0af9e3aab71cfcbd22508ebf` |
+| Independently audited dynamics revision | [`2b744a8`][dyn-head] (`2b744a8a445b3c8e36a24372eaa19e7a133db1e0`), the same tree as the engineering baseline |
+| Earlier documentation base | `8998ce8` (`main`; adds only README and banner changes after the Phase I baseline) |
+| Independently audited Phase I verifier revision | [`aa38167`][r2] (`aa381672d33d19ba5e45106009d0f12690def3fa`) |
 | Author-verified final remediation | [`3d07b28`][f] (NOETOME-001F; not separately audited) |
 | C1 protocol freeze and seal | [`bcdaf6c`][freeze] (protocol) and [`c08c223`][seal] (seal) |
 
@@ -31,7 +33,20 @@ levels:
 4. **Reconstructed.** The quantity was recomputed directly from retained arrays.
 5. **Reproduced.** A fresh, independent execution obtained it again.
 
-Each row below says which level its evidence reached.
+Each scientific disposition below says which level its evidence reached.
+
+**Engineering claims.** Phase II has engineering findings but no scientific
+dispositions. Its claims carry a separate set of labels, which are not
+equivalent to PASS or FAIL:
+
+| Label | Meaning here |
+|---|---|
+| ESTABLISHED | Checkable from the public repository: commits, trees, source and documents |
+| INDEPENDENTLY REPRODUCED | Obtained or repeated by the auditor in a separate session, on the same workstation. The report is private |
+| AUTHOR-REPORTED | Stated by the implementer and not separately reproduced |
+| INFERRED | An interpretation of the evidence, not a direct observation |
+| UNVERIFIED | Known to be untested |
+| PROSPECTIVE | Proposed only. Nothing has been measured |
 
 ## What can be investigated today
 
@@ -47,6 +62,10 @@ Each row below says which level its evidence reached.
   profiles, including sign, magnitude and finite-difference behaviour.
 - Verify retained archives without inference, with distinct outcomes for
   numerical failure, incomplete evidence and integrity faults.
+- Record directional derivatives at all 22 sites for one fixed, retired
+  development input, by three differently implemented paths, with the Phase II
+  [development instrument](../dynamics/README.md). It accepts no other case and
+  has no acceptance limits.
 
 These are capabilities of an experimental instrument on one model. They are not
 evidence about natural mechanisms, other models or language behaviour.
@@ -69,7 +88,7 @@ evidence about natural mechanisms, other models or language behaviour.
 | 12 | Distribution-dependent error ordering | **PASS** within tested panel | Strict−R2 logit RMS ordered shuffle > story > uniform on 48/48 matched triplets; a non-semantic confound is disclosed | Reconstructed | [001D Phase E][d-e] |
 | 13 | Original founding archive | **BLOCKED** | The founding study's scripts and raw archive were not available; 001A is a reconstruction | — | [Acceptance matrix][acceptance]; [001B][b-receipt] |
 | 14 | Fresh directly encoded native execution | **BLOCKED** | The isolated 001A guest trial passed its isolation and arithmetic checks with no distinct benefit; a fresh run was not authorised | — | [Native trial][native]; [001D][d-verdicts] #21 |
-| 15 | General continuation; continuous computational dynamics | **UNTESTED** | The CLI rejects continuation; no dynamics instrumentation exists | — | [Acceptance matrix][acceptance]; [001D][d-verdicts] #22 |
+| 15 | General continuation; continuous computational dynamics | **UNTESTED** | The CLI rejects continuation; no continuous-dynamics instrumentation exists. The discrete instrument ([Phase II](#phase-ii-engineering-status)) does not address this question | — | [Acceptance matrix][acceptance]; [001D][d-verdicts] #22 |
 
 The 001D audit also recorded seven supporting checks, all **PASS** within C1
 scope, by its own numbering ([001D §2][d-verdicts]):
@@ -98,7 +117,7 @@ Two corrections in the record are worth knowing:
 
 ## C1 in brief
 
-The prospective confirmation (C1) is the central experiment of the current
+The prospective confirmation (C1) is the central experiment of the Phase I
 baseline. Inputs were drawn with a sealed seed from TinyStories validation records
 disjoint from the calibration split, on which the limits had been fixed. The run executed
 once, on one pinned core of the recorded workstation.
@@ -131,6 +150,65 @@ These remain part of the scientific record and are reproducible.
 - **Phase64 on C1.** 5 breaches on 4 strings.
 - **Binary32 sign recovery.** 53 of 82.
 
+## Phase II engineering status
+
+DYN-001B is a bounded development instrument for discrete perturbation
+propagation. Its closure audit gave two separate verdicts:
+
+| Decision | Verdict | What it covers |
+|---|---|---|
+| Engineering acceptance | **READY** | The instrument, its records and its verifier, on one permanently retired development input |
+| Scientific calibration and prospective experiments | **NOT READY / NOT AUTHORIZED** | D1–D5, all limits, and any qualification of the instrument |
+
+**No scientific qualification may be inferred from engineering acceptance.** A
+closed engineering finding does not resolve a scientific question. Phase II has
+no PASS, FAIL or other scientific disposition.
+
+| Claim | Status | Basis |
+|---|---|---|
+| Design (DYN-001A) and implementation (DYN-001B) are integrated; the merged tree equals the audited tree | ESTABLISHED | [PR #8][pr8], [PR #9][pr9]; tree `68ad319` at `2b744a8` and `0f8178f` |
+| The verifier uses only saved bytes, Git objects and the Python standard library, never a model | ESTABLISHED | [`recheck.py`](../dynamics/recheck.py), [`reconstruct.py`](../dynamics/reconstruct.py) |
+| 95/95 dynamics tests (65 original, 30 added in remediation) | INDEPENDENTLY REPRODUCED | Closure audit; also rerun for this update |
+| 19/19 archive challenges gave the specified exit (15 integrity, 3 contradiction, 1 incomplete) | INDEPENDENTLY REPRODUCED | Closure audit |
+| 15 witness suites from the first audit, over 32 scope invocations, now behave as required | INDEPENDENTLY REPRODUCED | Closure audit |
+| 65 new adversarial probes found no new P0, P1 or P2 bypass and three P3 observations | INDEPENDENTLY REPRODUCED | Closure audit |
+| Three production binaries rebuild bit for bit | INDEPENDENTLY REPRODUCED | Closure audit; also rebuilt for this update |
+| Historical archive rechecks cleanly: 240 process receipts, 120 matching pairs, 2 reconstructed executions | INDEPENDENTLY REPRODUCED | Closure audit, same host |
+| 2,353 measurement files and 18,869 sealed remediation files match their recorded hashes | INDEPENDENTLY REPRODUCED | Closure audit. This shows unchanged bytes, not how they were produced |
+| All 29,681 compared values, for the unperturbed run and each direction, checked against a separate 512-bit evaluator | INDEPENDENTLY REPRODUCED | First audit. Not repeated at closure, because no measured byte had changed |
+| Run time, memory use and toolchain of the original measurement | AUTHOR-REPORTED | [DYN-001B report](NOETOME-DYN-001B-REPORT.md) |
+| The FP64 discrepancy described below comes from softmax saturation | INFERRED | First audit's analysis of the retained values |
+| Behaviour on a second physical host, another toolchain or another input | UNVERIFIED | Only synthetic library mismatches were tested |
+| Gains, spectra, transients and local prediction (D1–D5) | PROSPECTIVE | [Draft protocol](DYN-001-PROTOCOL-DRAFT.md), unfrozen |
+
+### Audit findings
+
+The first audit found no P0, three P1, four P2 and two P3 issues. The closure
+audit examined the remediated revision [`2b744a8`][dyn-head].
+
+| Finding | Severity | Closure disposition |
+|---|---|---|
+| F-01 · Controls on completed branches were skipped in interrupted archives | P1 | Closed |
+| F-02 · Receipt checks for floating-point state, threads and MPFR flags were inconsistent | P1 | Closed |
+| F-03 · Cross-layer continuity and interrupted-archive file checks were missing | P1 | Closed |
+| F-04 · A unit shift could hide softmax rounding error | P2 | Closed in engineering scope, by a separate diagnostic |
+| F-05 · Correlated FP64 cancellation | P2 | **Visible, not resolved.** Any change of numerical method is deferred |
+| F-06 · Libraries loaded at run time were not recorded | P2 | **Partially remediated.** The probe is a synthetic initialisation snapshot, not an attestation of each worker. The historical archive remains `linked-only` |
+| F-07 · Bitwise replay depends on the host's mathematics library | P2 | Closed on one host and for synthetic mismatches. A second host is unverified |
+| F-08 · A sticky denormal flag was undocumented | P3 | Closed |
+| F-09 · Sign changes of zero were not reported | P3 | Closed |
+| NEW-01 · The probe can map a different OpenMP library from the real PyTorch worker | P3 | Open, non-blocking |
+| NEW-02 · The DYN-001B report predates the remediation | P3 | Kept as a historical record; this page supplements it |
+| NEW-03 · Minor verifier edge cases | P3 | Open, non-blocking |
+
+None of the P1 findings changed an archived numerical value.
+
+**F-05 in numbers.** At `attention.mix.before_O [3,1,3,3]`, direction *e*₅, the C
+and PyTorch tangents differ by 6.99 × 10⁻²⁰. They lie 8.95 × 10⁻¹⁷ and 8.96 × 10⁻¹⁷
+from the 384-bit finite-difference reference, a relative error near 1.6 × 10⁻⁹. The first
+audit confirmed the reference at 512 bits. This is one observation on one
+input. It is not a general error bound, and it sets no accuracy limit.
+
 ## Engineering readiness
 
 Engineering checks show that the software behaves as specified. They do not
@@ -138,19 +216,22 @@ establish any scientific claim.
 
 | Check | Result | Where it ran |
 |---|---|---|
-| Core regression suite (`make test`) | 29/29 | Locally, at 001F and again at `8998ce8` |
-| Metrology suites (remediation, metrics, oracle, lab) | 37/37 | Locally, at 001F and again at `8998ce8` |
+| Core regression suite (`make test`) | 29/29 | Locally, at 001F, at `8998ce8` and again at `0f8178f` |
+| Metrology suites (remediation, metrics, oracle, lab) | 37/37 | Locally, at 001F, at `8998ce8` and again at `0f8178f` |
+| Dynamics development suite | 95/95 | Locally, by the closure auditor at `2b744a8` and again at `0f8178f` |
 | C sanitizers (ASan/UBSan, five programs plus the oracle) | PASS | Locally, during 001D |
 | Rebuilt binaries against the C1 seal | 7/7 SHA-256 identical | Locally, 001D, 001E-R3 and again at `8998ce8` |
 | Hosted CI | One informational AEL structural check | GitHub Actions, non-blocking |
 
-There is no hosted scientific regression suite. The AEL check is structural
-only and reported 37 pre-existing diagnostics at the baseline (1 broken anchor,
-19 unowned files, 17 drift). Reconciling them is the separate
+There is no hosted scientific regression suite: none of the local suites above
+runs in CI. The AEL check is structural only and is not numerical validation. It
+reported 37 pre-existing diagnostics at the Phase I baseline (1 broken anchor,
+19 unowned files, 17 drift) and 53 on PR #9, where 16 new files under
+`dynamics/` have no declared owner. Reconciling them is the separate
 [PR #3](https://github.com/noctem-o/noetome/pull/3) workstream. AEL remains an
 optional architectural research track ([AEL-001](AEL-001.md)).
 
-The verifier's final exit-code fix (R3-01) was verified by its author and
+The Phase I verifier's final exit-code fix (R3-01) was verified by its author and
 was not separately audited.
 
 ## Evidence and its limits
@@ -183,12 +264,18 @@ a computation was executed.
 | TinyStories validation file | Fetched and verified by `python -m metrology.fetch` |
 | Binaries, traces, C1 inputs and archives | Regenerated locally ([Reproducibility](REPRODUCIBILITY.md)) |
 | Founding 001A run directories, C1 raw archive (about 21 GB), repeat receipts, audit workspaces, native guest evidence | Private, on the research workstation; not published |
+| DYN-001B measurement and verification archives, audit reports, audit scripts and raw audit output | Private, on the research workstation; not published. [PR #9][pr9] summarises the audit results |
 
 Claims marked *Reconstructed* or *Receipt-reconciled* above rest partly on
 these private archives. Committed receipts such as
 [`results/001d/audit.json`](../results/001d/audit.json) record what was
 checked, but an external reader can only reach the *Recorded* level for them
-without rerunning the experiment.
+without rerunning the experiment. The same holds for the Phase II audit claims.
+So that a later release can be matched to what was read here, the SHA-256
+identities of the two DYN-001B audit reports are:
+
+- first audit: `d15bb98966fe44b8fdc9ed5ae8585f8767d7b1bc25bcf71bc3e7507cbcfacdb5`
+- closure audit: `666ce405fbe5e4bf8c7432d4aa8ad555ec610a90f7bdca2d7129bc557f2cdb69`
 
 ## Review history
 
@@ -203,6 +290,19 @@ without rerunning the experiment.
 | 001E-R2 remediation | Gemini 4 Neon, author | [`aa38167`][r2] | Four findings addressed |
 | 001E-R3 final audit | Claude Opus 5.5, auditor | [`aa38167`][r2] | Ready to merge as experimental research |
 | 001F remediation and integration | Gemini 4 Neon, author; not separately audited | [`3d07b28`][f] | Integrated at [`06a92be`][base] |
+| DYN-001A design | GPT-6.3 Astra, author | `d4eee7a` | Design and draft protocol proposed for review |
+| DYN-001A-R and R2 design reviews | Gemini 4 Neon, reviewer; reports private | `d4eee7a`, then [`ca55d58`][dyn-design] | Ready after specified remediation; then ready for bounded development, ten findings closed |
+| DYN-001B implementation | GPT-6.3 Astra, author | [`00a499b`][dyn-measured] | One development measurement and a fresh repeat recorded |
+| DYN-001B-R1 audit | Gemini 4 Neon, auditor | [`bb57bf7`][dyn-r1] | **READY AFTER SPECIFIED REMEDIATION**: 3 P1, 4 P2, 2 P3 |
+| DYN-001B-R1 remediation | GPT-6.3 Astra, author | [`2b744a8`][dyn-head] | Eight commits; no measured value changed |
+| DYN-001B-R1 closure audit | Gemini 4 Neon, auditor | [`2b744a8`][dyn-head] | **READY** for engineering acceptance; calibration **NOT READY / NOT AUTHORIZED** |
+| DYN-001A design integration | [PR #8][pr8] | [`1fbe56f`][dyn-design-merge] | Merged 17 December 2026 |
+| DYN-001B implementation integration | [PR #9][pr9] | [`0f8178f`][dyn-merge] | Merged 17 December 2026; tree identical to the audited revision |
+
+The [DYN-001B report](NOETOME-DYN-001B-REPORT.md) describes the work at
+`00a499b`, before either R1 audit. Its test count of 65 is correct for that
+revision. The audits supplement that report; they were not part of the original
+experiment.
 
 All reviews were carried out by language models working on the same workstation,
 under the same human research direction and with shared evidence. They tested
@@ -217,6 +317,14 @@ evidence limitation is removed. Add rows; do not rewrite historical ones. Link
 each new claim to the commit that records it, and update the date and base
 revision at the top.
 
+[pr8]: https://github.com/noctem-o/noetome/pull/8
+[pr9]: https://github.com/noctem-o/noetome/pull/9
+[dyn-design]: https://github.com/noctem-o/noetome/commit/ca55d582c22a6c603b72562875298a06e61cd396
+[dyn-design-merge]: https://github.com/noctem-o/noetome/commit/1fbe56ff810d0cd808ad174b69f2fec20ca010e0
+[dyn-measured]: https://github.com/noctem-o/noetome/commit/00a499bf469f788398775b793999622ccd099ab8
+[dyn-r1]: https://github.com/noctem-o/noetome/commit/bb57bf73c9a4a1b3f28aca4f460cbbed7fcfc38c
+[dyn-head]: https://github.com/noctem-o/noetome/commit/2b744a8a445b3c8e36a24372eaa19e7a133db1e0
+[dyn-merge]: https://github.com/noctem-o/noetome/commit/0f8178f96abaebd553fbc7c8a5c332700743efa6
 [base]: https://github.com/noctem-o/noetome/commit/06a92be3c220bfe614cb490b71c733d2b350ad38
 [r2]: https://github.com/noctem-o/noetome/commit/aa381672d33d19ba5e45106009d0f12690def3fa
 [f]: https://github.com/noctem-o/noetome/commit/3d07b284f0a23cf8db51336cad391dfec0e2f218
