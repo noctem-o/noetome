@@ -250,3 +250,16 @@ The reader checks recorded structure and agreement. To verify the actual
 installed bytes repeat the separate probe and compare its object to
 `build.runtime`. Neither import snapshots nor linked dependencies prove
 which functions executed, expose every later load or track in-memory edits.
+
+## Signed zeros at the active C control
+
+The [draft, §3](../docs/DYN-001-PROTOCOL-DRAFT.md) requires numerical
+equality to the anchor at every site under a real add-zero operation.
+An edited endpoint and an unedited anchor have different call identities.
+Report any opposite signs of exact zeros between them under
+`active_zero_sign_changes`, keyed by endpoint, with count and first
+zero-based valid ordinal. The change alone does not violate numerical
+equality. The stronger byte checks still apply to the unaffected prefix
+(including the whole embedding), direct copies, before/after associations
+and same-path repeats. Never discard the original signs or accept negative
+zero in a structural padding slot.

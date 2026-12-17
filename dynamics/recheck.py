@@ -626,12 +626,12 @@ def check_fp_rows(fields, packet):
     return groups, issues
 
 
-def check_c(spec, request, data, anchor):
+def check_c(spec, request, data, anchor, sign_changes=None):
     check_endpoint_request(request, spec)
     bits = spec["p"]
     stride = 9 + bits // 8
     full = 11 + 29680 * stride
-    decode_frame(data[:full], bits, 3, 29680)
+    values = decode_frame(data[:full], bits, 3, 29680)
     semantic = []
     pos = 11
     skip = None
@@ -675,10 +675,16 @@ def check_c(spec, request, data, anchor):
         if (b << (s - k)) - (a << (r - k)) != d << (t - k):
             semantic.append(f"realised-dose/{j}")
     if spec["direction"] == "zero" and data[:full] != anchor[:full]:
-        x = decode_frame(data[:full], bits, 3, 29680)
-        y = decode_frame(anchor[:full], bits, 3, 29680)
-        if x != y:
+        baseline = decode_frame(anchor[:full], bits, 3, 29680)
+        if values != baseline:
             semantic.append("active-zero")
+        # Draft §3 specifies numerical equality for an active addition. Retain
+        # sign-only changes as observations even alongside a numerical failure.
+        if sign_changes is not None:
+            for i, (x, y) in enumerate(zip(values, baseline, strict=True)):
+                off = 11 + i * stride
+                if x[0] == y[0] == 0 and data[off] != anchor[off]:
+                    sign_changes.append(i)
     return semantic
 
 
@@ -742,13 +748,16 @@ def coefficient_checks(traces, *, transcendentals):
     return issues
 
 
-def collect(collection, label, spec, data, request, status, scope, replay=None):
+def collect(collection, label, spec, data, request, status, scope, replay=None, zero_signs=None):
     batch = collection.setdefault(label[0], {})
     key, path = spec["key"], spec["path"]
     bad = child_controls(spec, status)
     if path == "C":
         anchor = batch[f"C{spec['p']}"] if spec["sign"] else None
-        bad += check_c(spec, request, data, anchor)
+        changes = []
+        bad += check_c(spec, request, data, anchor, changes)
+        if changes and zero_signs is not None:
+            zero_signs[label] = {"count": len(changes), "first": changes[0]}
         batch[key] = data
     else:
         body = body_bytes()
@@ -966,6 +975,7 @@ def inspect(root, scope, gate=None, expect=None):
     corroborated = 0
     collection = {}
     replay = None
+    zero_signs = {}
     previous = "complete"
     for i, (label, row) in enumerate(zip(ids, rows)):
         keys(row, "id state record receipt")
@@ -1021,7 +1031,9 @@ def inspect(root, scope, gate=None, expect=None):
         else:
             if spec["path"] == "A" and scope == "engineering" and replay is None:
                 replay = libm_profile(m["build"]["libraries"])
-            facts = collect(collection, label, spec, data, request, rcpt["status"], scope, replay)
+            facts = collect(
+                collection, label, spec, data, request, rcpt["status"], scope, replay, zero_signs
+            )
             durations = {"C": 3, "N": 2}.get(spec["path"])
             if spec["path"] == "C":
                 require(
@@ -1069,6 +1081,8 @@ def inspect(root, scope, gate=None, expect=None):
             body["prerequisites"][parent] = "unsealed"
             parent = GATES[parent]
         return 3, dict(body, reason="reserved, no qualification seal")
+    if not toy:
+        body["active_zero_sign_changes"] = zero_signs
     blocked = replay is not None and bool(replay["blocked"])
     if replay is not None:
         body["libm"] = replay

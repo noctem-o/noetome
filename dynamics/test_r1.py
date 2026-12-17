@@ -317,3 +317,33 @@ class HostReplay(unittest.TestCase):
                     self.assertEqual(verify(), ["radius_inverse", "final_inverse"])
                 self.assertEqual(replay["blocked"], ["0-A/phase", "0-A/sigmoid"])
                 self.assertFalse(replay["checked"])
+
+
+class ZeroSigns(unittest.TestCase):
+    def test_numeric_zero_and_prefix(self):
+        plan = {s["key"]: s for s in layout.schedule()}
+        job = plan["C160-zero-8m"]
+        anchor = c_fixture(plan["C160"])
+        data = bytearray(c_fixture(job))
+        last = 29679
+        data[11 + 29 * last] = 1
+        status = {"detail": [160, 1, 1, 8, 1, 1, 1, 1], "entry": [0, 8064, 0], "exit": [0, 8064, 0]}
+        notes = {}
+        issues = recheck.collect(
+            {"0": {"C160": anchor}},
+            "0-C160-zero-8m",
+            job,
+            bytes(data),
+            layout.request(job),
+            status,
+            "engineering",
+            zero_signs=notes,
+        )
+        self.assertEqual(issues, [])
+        self.assertEqual(notes, {"0-C160-zero-8m": {"count": 1, "first": last}})
+        # The earlier prefix is separately required to be bit-identical.
+        data[11 + 29 * (29680 - 2048)] = 1
+        self.assertEqual(recheck.check_c(job, layout.request(job), data, anchor), ["prefix/21"])
+        # A nonzero discrepancy remains adverse even alongside a sign change.
+        data[11 + 29 * last + 28] = 0x80
+        self.assertIn("active-zero", recheck.check_c(job, layout.request(job), data, anchor))
