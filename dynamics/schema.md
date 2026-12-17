@@ -91,7 +91,9 @@ is SHA-256 lowercase hex unless specified. Closed records use these fields.
   exceptions] and integer detail. N records observed byte count and both
   plain FP triples. A records 44 reciprocal factors, 16 phase pairs and
   3440 gate values. B records 3 alternative pushes, 6 pulls and intra/inter
-  thread counts. C records precision, kind, active writes, MPFR flags and
+  thread counts, then total OS tasks and how many have CUDA runtime names.
+  This distinguishes the CPU thread setting from any helper created during
+  reverse mode by a CUDA-linked build. C records precision, kind, active writes, MPFR flags and
   three monotonic durations in ns for initialisation, evaluation and export.
   Store any failed call's partial bytes and actual exit separately. The
   runner and offline analysis are bookkeeping processes outside the scored
