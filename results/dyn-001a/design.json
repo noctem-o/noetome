@@ -1,0 +1,117 @@
+{
+  "schema": "noetome.dyn.design.v1",
+  "assignment": "NOETOME-DYN-001A",
+  "repository": "noctem-o/noetome",
+  "base_revision": "e20dc046a32a685aa4cf40254e2ca9e3f67815d7",
+  "phase_i_ancestor": "06a92be3c220bfe614cb490b71c733d2b350ad38",
+  "disposition": "DESIGN READY",
+  "scope": "Prospective design for discrete activation dynamics of frozen stories260K on CPU",
+  "artifacts": {
+    "report": "docs/DYN-001A.md",
+    "protocol": "docs/DYN-001-PROTOCOL-DRAFT.md",
+    "handoff": "docs/DYN-001B-HANDOFF.md",
+    "sources": "docs/DYN-001A-SOURCES.md"
+  },
+  "status": {
+    "protocol": "DRAFT",
+    "implementation": "not undertaken",
+    "calibration": "not run",
+    "confirmation": "not run",
+    "scientific_result": null,
+    "comparator_values": null,
+    "confirmation_identities": null,
+    "seal": null
+  },
+  "historical_authority": ["docs/RESEARCH-STATUS.md", "results/001f/integration.json"],
+  "target": {
+    "function": "Real equations with exact binary32 weights, rational epsilon 1/100000 and fixed causal mask",
+    "full_depth_dimension": "64*T",
+    "initial_cut": "residual.pre[T-1,0,:]",
+    "injection": "add alpha*v at alpha=0",
+    "domain": "64 activation coordinates, Euclidean unit seeds",
+    "fixed": ["IDs", "length", "positions", "checkpoint", "earlier rows", "ordered logit pair"],
+    "live": ["current query", "current key", "current value", "both skips", "all descendants"],
+    "outputs": ["full primal and tangent arrays at 22 sites", "five final-row POST vectors", "all logits", "fixed margin slope"],
+    "excluded_inference": ["derivative of bits or IDs", "full sequence spectrum from a diagonal block", "asymptotic or continuous stability"]
+  },
+  "references": {
+    "A": "Separate ordered FP64 C forward tangent over immutable native FP64 tape",
+    "B": "Independent named-weight CPU PyTorch FP64 full-sequence JVP and VJP",
+    "C": "Lossless MPFR primal endpoints for central differences and one-sided Taylor tests"
+  },
+  "proposed_grid": {
+    "precision_bits": [160, 256, 384],
+    "step_base": 2,
+    "step_exponents": [-8, -12, -16, -20, -24, -28, -32, -36, -40],
+    "signs": [-1, 1],
+    "selection": "Full Cartesian grid, fixed finest estimate, independent precision and step gates"
+  },
+  "allocations_per_split": {
+    "P": {"contexts": 6, "lengths": [4, 8, 16], "directions_per_context": 2, "c_endpoints_per_context_per_precision": 37},
+    "S": {"contexts": 2, "lengths": [8], "directions_per_context": 65, "c_endpoints_per_context_per_precision": 1171},
+    "F": {"contexts": 6, "lengths": [4, 8, 16], "anchors": [0, 0.5], "finite_doses": ["0", "1/4096", "1/256", "1/16", "1/4", "1/2", "1"], "c_endpoints_per_context_per_precision": 43}
+  },
+  "experiments": [
+    {
+      "id": "D1", "allocation": "P", "requires": [],
+      "measurement": "Last-row PRE axis and signed unit JVPs at every valid site and fixed readout",
+      "hypothesis": "All required comparisons agree within prospectively calibrated limits with adequate reference resolution"
+    },
+    {
+      "id": "D2", "allocation": "P", "requires": ["D1"],
+      "measurement": "Local and cumulative Euclidean gains of the two propagated seeds",
+      "hypothesis": "At least one context and POST depth has the two cumulative gains on opposite sides of one"
+    },
+    {
+      "id": "D3", "allocation": "S", "requires": ["D1"],
+      "additional_gate": "Qualify basis and off-basis actions on S",
+      "measurement": "Five conditional prefix matrices per context, direct SVD, resolved extrema, condition, effective rank and separated subspaces",
+      "hypothesis": "At least one reproducible final spectrum straddles one",
+      "separate_question": "Can finite inverse conditioning be resolved on both contexts?"
+    },
+    {
+      "id": "D4d", "allocation": "P", "requires": ["D2"],
+      "measurement": "Intermediate and final cumulative gain of each fixed seed",
+      "hypothesis": "Some seed grows above one before ending below one"
+    },
+    {
+      "id": "D4o", "allocation": "S", "requires": ["D3"],
+      "measurement": "Top singular values of conditional prefixes",
+      "hypothesis": "Some context has an expanding prefix and a final map contracting every direction"
+    },
+    {
+      "id": "D5", "allocation": "F", "requires": ["D1"],
+      "additional_gate": "Qualify last-row block 0 head 3 MIX removal derivatives on F",
+      "measurement": "Two slopes, seven finite margin doses, signed remainders and sampled prediction losses",
+      "hypothesis": "At the smallest positive dose every context has correct predicted sign and lower absolute error than predicting no change"
+    }
+  ],
+  "dependency_semantics": "Prerequisites are instrument gates, independent of the truth of upstream scientific hypotheses",
+  "prerequisites": {
+    "development": ["independent design review", "separate DYN-001B authorisation", "protected baseline and authenticated inputs"],
+    "qualification": ["reviewed implementations and verifier", "predeclared utility ceilings", "analytic and fault discrimination", "resource preflight", "disjoint calibration", "independent custody and sealed comparator and inventory", "separate authorisation"]
+  },
+  "proposed_gates": [
+    "Exact provenance, primal non-interference, masks, injection and causality",
+    "Pairwise A-B, A-C, B-C comparison, duality and Taylor tests",
+    "Separate reference drift and absolute, mixed and norm losses per observable",
+    "Calibration only, upward powers of two, hard ceilings and no case-dependent widening",
+    "Complete coverage and resolved denominators, signs, spectral gaps and rank claims where required",
+    "Independent reconstruction, matched fresh process receipts and repeatability",
+    "One prospective attempt per allocation, preserve failure and reopen only on a new disjoint round"
+  ],
+  "evidence": {
+    "coverage": "Complete valid intermediate arrays on all claimed paths including C endpoints",
+    "retain": ["manifest and ordered index", "exact directions and realised writes", "primal and tangent arrays", "precision and build identities", "derived arrays and solver residuals", "all process receipts", "independent recheck", "adverse and unresolved outcomes"],
+    "fresh_repeats_per_split": 1,
+    "repeat_requirement": "coverage.repeat_corroboration.per_process_receipts_reconciled",
+    "verifier_exits": {"0": "scoped success", "1": "measured failure", "2": "operational or internal error", "3": "blocked or incomplete", "4": "integrity error"}
+  },
+  "open_questions": [
+    "Will independent methods discriminate common causal omissions at the resolution needed?",
+    "Which finite perturbations are predicted usefully by a local derivative?",
+    "Can the smallest conditional singular values be separated from numerical error?"
+  ],
+  "deferred": ["D6 to NOETOME-NUMERICS-002", "full sequence spectra", "higher and mixed derivatives", "shadow arithmetic", "continuous dynamics", "GPU and new substrates"],
+  "next": "Independent design review, then separately authorised DYN-001B development only"
+}
