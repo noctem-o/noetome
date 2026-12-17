@@ -172,7 +172,15 @@ def toolchain(source):
         if path.name in libs and libs[path.name] != digest:
             raise RuntimeError("ambiguous library name")
         libs[path.name] = digest
+    # Record a separate import/init probe. It does not touch the measured graph.
+    runtime = json.loads(
+        subprocess.check_output([sys.executable, "-m", "dynamics.provenance"], timeout=60)
+    )
+    for name, digest in runtime["images"].items():
+        if libs.setdefault(name, digest) != digest:
+            raise RuntimeError("linked and mapped image conflict " + name)
     return env, {
+        "runtime": runtime,
         "binaries": binaries,
         "weights": weights,
         "promoted": promoted,

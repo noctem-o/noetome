@@ -387,6 +387,47 @@ def bind_build(build, weights):
     require(len(drivers) == 1, "compiler conflict")
 
 
+def bind_runtime(build, source_files):
+    # The source file set is checked against the archived Git tree. An older
+    # recording does not acquire runtime coverage just by using a newer reader.
+    fields = "binaries weights promoted libraries python"
+    if "dynamics/provenance.py" not in source_files:
+        keys(build, fields)
+        return
+    keys(build, fields + " runtime")
+    runtime = build["runtime"]
+    keys(runtime, "schema extensions images")
+    require(runtime["schema"] == "noetome.dyn.maps.v1", "runtime version")
+    modules = runtime["extensions"]
+    keys(modules, "math torch._C numpy._core._multiarray_umath numpy.linalg._umath_linalg")
+    images = runtime["images"]
+    require(type(images) is dict and 7 <= len(images) <= 32, "runtime count")
+    for role, name in modules.items():
+        stem = role.rsplit(".", 1)[-1]
+        require(
+            type(name) is str
+            and name in images
+            and re.fullmatch(re.escape(stem) + r"(?:\.[-\w]+)*\.so", name),
+            "extension binding",
+        )
+    require(
+        {"libm.so.6", "libtorch_cpu.so"} <= images.keys()
+        and any(name.startswith("liblapack.so") for name in images),
+        "required runtime images",
+    )
+    for name, digest in images.items():
+        if name not in modules.values():
+            require(
+                re.fullmatch(
+                    r"lib(m|blas|cblas|lapack|openblas|gfortran|quadmath|gomp|omp|iomp5|torch|"
+                    r"torch_cpu|torch_python|torch_global_deps|c10|cuda|cudart|cusolver)\.so(\.[0-9]+)*",
+                    name,
+                ),
+                "runtime image name",
+            )
+        require(build["libraries"].get(name) == token(digest), "runtime image binding")
+
+
 def development(m):
     require(hexd(canon(m["case"])) == CASE_HASH, "unregistered case")
     source = m["source"]
@@ -408,7 +449,8 @@ def development(m):
     for name in set(env) - {"cpu", "threads"}:
         require(type(env[name]) is str and 0 < len(env[name]) <= 256, "environment")
     build = m["build"]
-    keys(build, "binaries weights promoted libraries python")
+    require(type(build) is dict and type(build.get("libraries")) is dict, "library inventory")
+    bind_runtime(build, source["files"])
     keys(build["binaries"], "build/fp64.so build/dyn-tangent build/dyn-mpfr")
     token(build["python"])
     token(build["promoted"])
@@ -1016,6 +1058,8 @@ def inspect(root, scope, gate=None, expect=None):
         "prerequisites": {},
         "reason": None if closed else index["reason"] or "incomplete",
     }
+    if not toy:
+        body["runtime_inventory"] = m["build"].get("runtime", {}).get("schema", "linked-only")
     if scope == "inventory":
         body["numerical"] = False
         return (0 if closed else 3), body

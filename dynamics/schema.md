@@ -213,3 +213,40 @@ field prevents engineering success. Report `numerical: false` for
 incomplete engineering coverage and count reconstructed executions
 separately. A verified contradiction still takes precedence (1 before 3),
 and integrity faults override both (4). Inventory never needs host replay.
+
+## Versioned build provenance
+
+The v1 case, worker packets and stable numerical digest inputs are unchanged.
+The source file inventory must match the archived Git tree. Trees predating
+`dynamics/provenance.py` require the original closed build record and report
+`runtime_inventory: linked-only`. Never insert later hashes into those
+records. Trees containing that module require an additional `build.runtime`
+object. Its schema is `noetome.dyn.maps.v1`. The two other keys are
+`extensions` (module name to basename) and `images` (selected executable
+image basename to lowercase SHA-256). Include every image in
+`build.libraries`, the union with the existing linked census. Require
+agreement on overlaps. An unknown version, absent required image, colliding
+basename or changed binding invalidates this provenance. Both manifest and
+per-process build references bind it. Use the updated reader for new records.
+
+The [probe](provenance.py) runs in a separate Python process with the
+runner's CPU settings and 60 s timeout. Import NumPy and PyTorch, initialise
+CPU autograd with a two-element sum, then inspect current executable
+mappings. Bind math, torch._C, NumPy core multiarray/umath and NumPy linalg
+extensions by mapped device and inode. This profile requires dynamic
+LAPACK, libtorch_cpu and libm.so.6. Select mapped BLAS, LAPACK, math,
+CPU Torch, parallel and Fortran runtimes by the explicit patterns in the
+probe and verifier. Include the Torch global loader and CUDA driver,
+runtime and solver when mapped to distinguish helper dependencies on
+this CUDA-linked installation. Their presence does not establish GPU
+execution. Exclude unrelated codecs, I/O and other incidental mappings.
+
+Cap maps input at 2 MiB, selected images at 32, each file at 512 MiB and
+their total at 1 GiB. Emit names and digests only, sorted without addresses
+or host paths. Require stable backing file metadata across hashing. The
+runner compares manifests before and after the planned calls. A missing
+required backend or ambiguous mapping prevents recording on that profile.
+The reader checks recorded structure and agreement. To verify the actual
+installed bytes repeat the separate probe and compare its object to
+`build.runtime`. Neither import snapshots nor linked dependencies prove
+which functions executed, expose every later load or track in-memory edits.

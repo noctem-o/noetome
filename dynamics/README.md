@@ -120,3 +120,18 @@ scripts/cpu python -m dynamics.challenge "$DYN_ARCHIVE" "$DYN_FAULTS" --expect "
 separate reader. These are distinct implementations with a common author,
 case specification and host. Independent review is required before any
 calibration.
+
+## Runtime inventory only
+
+For a separate CPU initialization snapshot from this revision, run
+
+```sh
+scripts/cpu python -m dynamics.provenance
+```
+
+This prints the [versioned build extension](schema.md#versioned-build-provenance)
+without a model, archive destination or measurement. Compare parsed JSON to
+the new manifest's `build.runtime`. Historical v1 records remain linked-only.
+The engineering recheck also reports mapped libm coverage for bitwise phase
+and sigmoid replay. An unavailable or different image blocks those checks,
+while other checks continue.
