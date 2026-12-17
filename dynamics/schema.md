@@ -1,0 +1,119 @@
+# Development v1 · interface freeze
+
+Only [case.json](case.json) is executable. All its inputs are retired permanently.
+This is a development data contract under the [handoff](../docs/DYN-001B-HANDOFF.md).
+It gives no qualification limits or prospective selection rules. The POST covector
+is an explicit unit vector with signs ++-- repeating. The margin is logit 7 minus
+19. No tokenisation, random generation or continuation.
+
+## Calls
+
+Two executions numbered 0 and 1, each ordered N, A, B, then C in increasing
+precision (160, 256, 384). Each C anchor is followed by e5 then alternating
+in increasing step index, minus then plus, then active zero minus and plus at
+index 8. A call has key, path, p (precision bits), direction, k and sign.
+The last three are null, null, 0 for anchors and whole FP64 bundles. C keys
+are C followed by precision and, for edits, `-{direction}-{k}{m|p}`. All
+other keys equal the path. A branch ID is the execution number, hyphen and
+key. There are 120 calls per execution. Only one outstanding call is allowed.
+Each call gets a fresh child with binary stdin, binary stdout and one
+`DYN ` line of canonical JSON on stderr. Additional runtime warnings are
+retained. No scratch memory or caches shared across calls.
+
+FP64 tensors use little-endian binary64 in the exact axis order in case.json,
+last index fastest. A tuple concatenates all 22 in site order, 30,160 dense
+slots. Keep 29,680 valid slots including both skip copies. Masked key tails
+must be positive zero. Each N and A order is the hash of 812 consecutive
+native event headers, each five signed 32-bit little-endian integers in
+physical order. Native event bytes total 253,680. B and C have null order
+and zero native event bytes. Never transpose dimensions to facilitate a match.
+
+- N reads the four little-endian signed int32 IDs. It emits `primal` tuple
+  followed by `plain` logits [4,512] from a separate unobserved call.
+- B reads the IDs followed by three direction vectors and the probe in
+  order. Its response is a primal tuple, three `push` tuples, then three
+  `conditional` tuples (alternative injection), then `pull` [6,4,64] for
+  layers 0 through 4 POST and the margin. Use the full input pullback.
+- A consumes `DYA1f64\0` (8 bytes), the 32 raw order hash bytes, 32 raw N
+  payload hash bytes, B-format input and N payload. Supply the validated
+  SHA-256 of this entire packet independently as its sole argument. Validate
+  profile, locked checkpoint, literal directions, order, length, hashes and
+  shapes before use. This authenticates relative to the trusted launch and N
+  record, never against a dishonest launcher. A emits three `push` tuples,
+  `phase` [4,4,2] cosine then sine, `radius_inverse` [4,5,2] attention then
+  FF, `final_inverse` [4] and `sigmoid` [4,5,172].
+- Both A and B finish with `shift` [4,5,8,4] for local unit shifts,
+  `before` and `after` [3,64] PRE tangent writes and `slope` [3]. Store
+  primal and each direction in its own field namespace.
+- Each C request uses exactly one DYI1 frame. Response is DYO1 kind 3
+  followed only on edit by kinds 4 and 5. Use the [closed wire contract](../docs/DYN-001B-HANDOFF.md#c-wire-contract)
+  including the signed exponent bounds, positive requested zeros, exact PRE
+  and the full site-ID-major causal domain. Kind 2 is rejected. Precision
+  200 is available only for legacy checks. C reads the fixed IDs directly.
+  No analytic derivatives enter this program.
+
+## Archive
+
+No unlisted bytes in completed archives. Reject symlinks, hard links, duplicate
+keys, nonfinite JSON or numeric type substitutions. Use ASCII JSON with sorted
+keys, compact separators, no trailing newline, finite numbers only. Every hash
+is SHA-256 lowercase hex unless specified. Closed records use these fields.
+
+- `manifest.json` contains schema `noetome.dyn.v1`, role `development`, case,
+  ordered plan, parent, source (commit, tree and file hashes), build (build
+  records with actual argv, input hashes, compiler and binary identities,
+  locked weights, promoted weights, libraries and Python), environment
+  (host, CPU, affinity and versions).
+- `index.json` contains schema, 128-bit random hex attempt, manifest byte
+  hash, state, reason, rows and analysis. Each row has id, state, record
+  and receipt hashes (null until completion). Publish by atomic replacement,
+  in order from planned to running to complete. An error or interrupt stops
+  new launches, retains the partial files, and leaves a prefix of completed
+  rows. Open or complete has null reason. Interrupted has reason error,
+  interrupt or analysis. Never reopen or overwrite a run.
+- `branches/{id}/` holds `request.bin`, `payload.bin`, `stderr` and
+  `record.json`. Record has id, manifest hash, spec, order, event_bytes,
+  request and payload hashes, ordered fields and stable digest.
+  Each field has name (slash-separated role, optional direction and site),
+  axes, shape, dtype (`<f8` or `DYO1.p.kind`), byte offset, byte size and
+  sha256. C endpoint field shape [29680] uses valid scalar ordering.
+- Stable digest input is the concatenation of length-prefixed byte strings.
+  Prefix each with its unsigned little-endian 32-bit length. Strings in
+  order are raw schema ASCII, canonical case JSON, canonical spec JSON,
+  canonical order JSON, raw request digest, then each canonical field JSON.
+  Timing, paths, PIDs and volatile FP flags never enter numerical equality.
+  See [golden.json](golden.json) for byte examples and digest pins.
+- `receipts/{id}.json` has id, zero-based ordinal, attempt, manifest and
+  canonical build hashes, unique 128-bit launch hex, pid, start_ns, end_ns
+  (UTC epoch), elapsed_ns (monotonic), rss_kib (wait4), status, stderr hash,
+  code, stable and command. A completed child must report the same pid,
+  cpu, threads (one computation thread), entry and exit [round, MXCSR,
+  exceptions] and integer detail. N records observed byte count and both
+  plain FP triples. A records 44 reciprocal factors, 16 phase pairs and
+  3440 gate values. B records 3 alternative pushes, 6 pulls and intra/inter
+  thread counts. C records precision, kind, active writes, MPFR flags and
+  three monotonic durations in ns for initialisation, evaluation and export.
+  Store any failed call's partial bytes and actual exit separately. The
+  runner and offline analysis are bookkeeping processes outside the scored
+  call census. A PID or hash alone cannot prove independent execution.
+- `analysis/` contains the closed report and derived payloads. The index
+  binds each by name, size and hash. Compute raw signed errors for A–B, A–C
+  and B–C, layer/site and last-row groups, both dualities, shift, invariants,
+  precision, step and one-sided Taylor tables. Keep exact central and
+  difference arrays in valid order. Recheck independently from the original
+  samples. No tolerance grading. Verification outputs live outside the input
+  tree. Pin the final index hash separately.
+
+The test-only role `fixture` has source null, build {}, CPU 2 and the hand-written
+two-row archive in [test_contract.py](test_contract.py), including the duplicate
+boundary and a structural padding slot. It has no analysis files. It cannot
+satisfy the development inventory. Engineering control equality is exact here.
+
+Require the [scoped exits](../docs/DYN-001B-HANDOFF.md#entry-checks-and-stop-line).
+An absent requested root is operational (2). An empty or interrupted directory
+is incomplete (3). A pinned index mismatch or damaged completed claim is an
+integrity error (4). A demonstrated engineering contradiction remains 1 even
+with unfinished work. Inventory success covers structure only. Missing
+prerequisites block dependent scientific scopes. Only fixtures can exercise
+positive gate states. Never pass a qualification seal or interpret an
+engineering exit as scientific approval.

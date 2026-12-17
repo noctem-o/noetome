@@ -1,0 +1,48 @@
+{
+  "ids": [1, 17, 91, 17],
+  "margin": [7, 19],
+  "cut": ["residual.pre", 3, 0],
+  "anchor": 0,
+  "selection": "full",
+  "labels": [
+    "e5",
+    "alternating",
+    "zero"
+  ],
+  "directions": [
+    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125, 0.125, -0.125],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "probe": [0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125, 0.125, 0.125, -0.125, -0.125],
+  "precision": [160, 256, 384],
+  "steps": [-8, -12, -16, -20, -24, -28, -32, -36, -40],
+  "signs": [-1, 1],
+  "site_order": ["embedding", "residual.pre", "attention.rms.output", "attention.q", "attention.k", "attention.v", "attention.q.rotated", "attention.k.rotated", "attention.scores", "attention.probabilities", "attention.mix.before_O", "attention.output", "residual.attention", "ffn.rms.input", "ffn.rms.output", "ffn.w1", "ffn.w3", "ffn.product", "ffn.w2", "residual.post", "final.rms", "logits"],
+  "axes": {
+    "embedding": [["position", 4], ["channel", 64]],
+    "residual.pre": [["position", 4], ["layer", 5], ["channel", 64]],
+    "attention.rms.output": [["position", 4], ["layer", 5], ["channel", 64]],
+    "attention.q": [["position", 4], ["layer", 5], ["head", 8], ["channel", 8]],
+    "attention.k": [["position", 4], ["layer", 5], ["group", 4], ["channel", 8]],
+    "attention.v": [["position", 4], ["layer", 5], ["group", 4], ["channel", 8]],
+    "attention.q.rotated": [["position", 4], ["layer", 5], ["head", 8], ["channel", 8]],
+    "attention.k.rotated": [["position", 4], ["layer", 5], ["group", 4], ["channel", 8]],
+    "attention.scores": [["position", 4], ["layer", 5], ["head", 8], ["key", 4]],
+    "attention.probabilities": [["position", 4], ["layer", 5], ["head", 8], ["key", 4]],
+    "attention.mix.before_O": [["position", 4], ["layer", 5], ["head", 8], ["channel", 8]],
+    "attention.output": [["position", 4], ["layer", 5], ["channel", 64]],
+    "residual.attention": [["position", 4], ["layer", 5], ["channel", 64]],
+    "ffn.rms.input": [["position", 4], ["layer", 5], ["channel", 64]],
+    "ffn.rms.output": [["position", 4], ["layer", 5], ["channel", 64]],
+    "ffn.w1": [["position", 4], ["layer", 5], ["channel", 172]],
+    "ffn.w3": [["position", 4], ["layer", 5], ["channel", 172]],
+    "ffn.product": [["position", 4], ["layer", 5], ["channel", 172]],
+    "ffn.w2": [["position", 4], ["layer", 5], ["channel", 64]],
+    "residual.post": [["position", 4], ["layer", 5], ["channel", 64]],
+    "final.rms": [["position", 4], ["channel", 64]],
+    "logits": [["position", 4], ["channel", 512]]
+  },
+  "mask": "0<=key<=position",
+  "excluded_forever": true
+}
