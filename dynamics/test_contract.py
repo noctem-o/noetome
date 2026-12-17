@@ -239,7 +239,7 @@ class Archive(unittest.TestCase):
 
     def test_link(self):
         example(self.root)
-        (self.root / "extra").symlink_to("index.json")
+        (self.root / "extra").symlink_to("missing-target")
         self.cli(4)
 
     def test_bad_json(self):

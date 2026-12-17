@@ -1,9 +1,14 @@
 """Audit regressions on synthetic development-format packets, without model execution."""
 
+import os
+import stat
 import struct
+import tempfile
 import unittest
+from pathlib import Path
 
 from . import layout, recheck
+from .test_contract import example
 from .test_roundtrip import c_fixture, fp_fixture
 
 
@@ -153,3 +158,95 @@ class Continuity(unittest.TestCase):
                     data = bytearray(raw)
                     data[11 + offset * width] = 1  # opposite sign on canonical zero
                     self.assertIn(expected, recheck.check_c(job, args, bytes(data), base))
+
+
+class IncompleteFiles(unittest.TestCase):
+    def setUp(self):
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        self.root = Path(td.name)
+        self.analysis = self.root / "analysis"
+
+    def test_analysis_types(self):
+        self.analysis.mkdir()
+        (self.analysis / "0.json").write_bytes(b"{")
+        recheck.unpublished(self.root, {"analysis"})
+        for create in (
+            lambda p: p.mkdir(),
+            lambda p: p.symlink_to("missing-target"),
+            os.mkfifo,
+            lambda p: os.link(self.analysis / "0.json", p),
+        ):
+            with self.subTest(create=create):
+                item = self.analysis / "1.json"
+                create(item)
+                with self.assertRaises(recheck.Integrity):
+                    recheck.unpublished(self.root, {"analysis"})
+                if stat.S_ISDIR(item.lstat().st_mode):
+                    item.rmdir()
+                else:
+                    item.unlink()
+        (self.analysis / "unexpected").touch()
+        with self.assertRaisesRegex(recheck.Integrity, "unexpected entry"):
+            recheck.unpublished(self.root, {"analysis"})
+
+    def test_next(self):
+        item = self.root / ".next"
+        item.write_bytes(b"{")
+        self.assertEqual(recheck.inspect(self.root, "inventory")[0], 3)
+        item.unlink()
+        item.mkdir()
+        with self.assertRaises(recheck.Integrity):
+            recheck.inspect(self.root, "engineering")
+
+    def test_no_index(self):
+        for name in ("index.json", ".next", "branches", "receipts", "manifest.json", "other"):
+            link = self.root / name
+            link.symlink_to("missing-target")
+            with self.assertRaises(recheck.Integrity):
+                recheck.inspect(self.root, "inventory")
+            link.unlink()
+
+    def test_wrong_and_interrupted(self):
+        example(self.root, stop=True, wrong=True)
+        self.assertEqual(recheck.inspect(self.root, "engineering")[0], 1)
+        self.assertEqual(recheck.inspect(self.root, "D2")[0], 3)
+        (self.root / "branches/0-toy/stderr").unlink()
+        for scope in ("engineering", "inventory", "D2"):
+            with self.assertRaisesRegex(recheck.Integrity, "missing entry in 0-toy"):
+                recheck.inspect(self.root, scope)
+
+    def test_dangling_root(self):
+        bad = self.root / "link"
+        bad.symlink_to("missing-target")
+        for path in (bad, bad / "archive"):
+            with self.assertRaisesRegex(recheck.Integrity, "unsafe root"):
+                recheck.inspect(path, "engineering")
+
+    def test_completed_file_type(self):
+        for stop in (False, True):
+            for create in (
+                lambda p: p.symlink_to("missing-target"),
+                os.mkfifo,
+                lambda p: os.link(p.with_name("request.bin"), p),
+            ):
+                with self.subTest(stop=stop, create=create), tempfile.TemporaryDirectory() as name:
+                    d = Path(name)
+                    example(d, stop=stop, wrong=True)
+                    item = d / "branches/0-toy/stderr"
+                    item.unlink()
+                    create(item)
+                    with self.assertRaisesRegex(recheck.Integrity, "unexpected entry|unsafe file"):
+                        recheck.inspect(d, "engineering")
+
+    def test_unfinished_call(self):
+        idx = example(self.root, stop=True)
+        idx["rows"][1]["state"] = "running"
+        (self.root / "index.json").write_bytes(recheck.canon(idx))
+        branch = self.root / "branches/1-toy"
+        branch.mkdir()
+        (branch / "payload.bin").write_bytes(b"partial")
+        self.assertEqual(recheck.inspect(self.root, "inventory")[0], 3)
+        (branch / "stderr").symlink_to("missing-target")
+        with self.assertRaisesRegex(recheck.Integrity, "unexpected entry"):
+            recheck.inspect(self.root, "inventory")

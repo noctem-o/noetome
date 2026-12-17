@@ -177,3 +177,18 @@ completed prefix. A malformed record, inconsistent duplicated field,
 incorrect frame association or false derived claim invalidates evidence
 (4). The complete report still has to reconstruct independently. A later
 integrity error takes precedence over earlier measured contradictions.
+
+## Unpublished files
+
+Inspect a stationary private snapshot. Check ancestors before descending.
+Reject links, multiple names for one file, nonregular payloads, unexpected
+names and extra nesting, even on interruption. A missing root is operational.
+Before the initial index, only the empty branch and receipt directories,
+manifest and temporary index may exist. An unpinned empty root remains
+incomplete. An unfinished call may retain partial files only under its
+assigned names. A temporary `.next` must be a single-link regular file
+of at most 1 MiB. The runner starts analysis only after every call.
+Allow partial analysis files only at the eventual flat names and at most
+128 MiB apiece. Do not parse them as published results or count them as
+coverage. Closed archives require the entire inventory without `.next`.
+This offline reader does not defend against concurrent directory replacement.

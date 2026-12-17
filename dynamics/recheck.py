@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import os
 import re
 import stat
 import struct
@@ -11,7 +12,7 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 
-from .reconstruct import Integrity, inspect_results, require
+from .reconstruct import Integrity, analysis_names, inspect_results, require
 
 VERSION = "noetome.dyn.v1"
 PARENT = "ca55d582c22a6c603b72562875298a06e61cd396"
@@ -72,14 +73,21 @@ def parse(data):
         raise Integrity("invalid JSON encoding or depth") from exc
 
 
-def read(path, limit, expected=None, exact=False):
+def regular(path, limit, exact=False):
     try:
         st = path.lstat()
     except FileNotFoundError as exc:
         raise Integrity("missing " + path.name) from exc
     require(stat.S_ISREG(st.st_mode) and st.st_nlink == 1, "unsafe file " + path.name)
     require(st.st_size <= limit and (not exact or st.st_size == limit), "length " + path.name)
-    with path.open("rb") as f:
+    return st
+
+
+def read(path, limit, expected=None, exact=False):
+    st = regular(path, limit, exact)
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
+        current = os.fstat(f.fileno())
+        require(os.path.samestat(st, current) and current.st_nlink == 1, "changed file")
         data = f.read(limit + 1)
     require(len(data) == st.st_size, "changed file")
     if expected is not None:
@@ -796,25 +804,54 @@ def receipt_info(row, i, manifest, attempt, build, stable, log, cmd, cpu, path, 
     same(parse(lines[0]), status, "child status bytes")
 
 
+def present(path):
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def unpublished(root, names):
+    # Partial writes have no trustworthy contents yet. Enforce the producer's
+    # closed namespace, types, link count and maximum size without parsing.
+    if ".next" in names:
+        regular(root / ".next", 1 << 20)
+    if "analysis" in names:
+        analysis = root / "analysis"
+        for name in directory(analysis, analysis_names(), complete=False):
+            regular(analysis / name, 128 * 1024**2)
+
+
 def unfinished(root, ident):
     # A crash may leave a partial file or even a durable record pending
     # publication. It never turns an unfinished row into repeat evidence.
     branch = root / "branches" / ident
-    if branch.exists() or branch.is_symlink():
+    if present(branch):
         files = directory(branch, {"payload.bin", "request.bin", "record.json", "stderr"}, False)
         for name in files:
             read(branch / name, 2 << 20)
     receipt = root / "receipts" / (ident + ".json")
-    if receipt.exists() or receipt.is_symlink():
+    if present(receipt):
         read(receipt, 65536)
 
 
 def inspect(root, scope, gate=None, expect=None):
-    if not root.exists() and not root.is_symlink():
+    # Walk ancestors first. Do not query a descendant through an unchecked link.
+    for part in (*reversed(root.parents), root):
+        require(not part.is_symlink(), "unsafe root")
+    if not present(root):
         raise FileNotFoundError("archive root")
-    require(root.is_dir() and not any(p.is_symlink() for p in [root, *root.parents]), "unsafe root")
-    if not (root / "index.json").exists() and not (root / "index.json").is_symlink():
+    require(root.is_dir(), "unsafe root")
+    if not present(root / "index.json"):
         require(expect is None, "missing pinned index")
+        # Possible crash before publishing the initial plan.
+        names = directory(root, {"branches", "receipts", "manifest.json", ".next"}, False)
+        for subdir in names & {"branches", "receipts"}:
+            directory(root / subdir, set())
+        if "manifest.json" in names:
+            regular(root / "manifest.json", 2 << 20)
+        unpublished(root, names)
         return 3, {"reason": "no index"}
     raw = read(root / "index.json", 1 << 20, expect)
     index = parse(raw)
@@ -850,7 +887,9 @@ def inspect(root, scope, gate=None, expect=None):
     top = {"manifest.json", "index.json", "branches", "receipts"}
     if not toy and closed:
         top.add("analysis")
-    directory(root, top if closed or toy else top | {"analysis", ".next"}, closed)
+    contents = directory(root, top if closed or toy else top | {"analysis", ".next"}, closed)
+    if not closed:
+        unpublished(root, contents)
     written = set()
     allowed = set()
     seen = {"pid": set(), "launch": set(), "end": 0}
@@ -935,6 +974,8 @@ def inspect(root, scope, gate=None, expect=None):
         require(index["analysis"] is None, "toy analysis")
     elif closed:
         check_analysis(root, index, collection, adverse, scope)
+    elif "analysis" in contents:
+        require(len(written) == len(ids), "premature analysis")
     body = {
         "role": m["role"],
         "index": hexd(raw),

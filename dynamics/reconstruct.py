@@ -533,11 +533,15 @@ def coverage(report, cells, groups):
         )
 
 
+def analysis_names():
+    cells = expected_vectors()
+    return {"coordinates.json", "0.json", "1.json"} | {f"{r}-{k}.bin" for k in cells for r in "01"}
+
+
 def inspect_results(directory, index, batches, sites, axes, numerical, read, canonical, parse):
     """Require a bijection between generated keys, actual files and reconstructed values."""
     cells = expected_vectors()
-    expected = {"coordinates.json", "0.json", "1.json"}
-    expected.update(f"{r}-{k}.bin" for k in cells for r in "01")
+    expected = analysis_names()
     require(type(index) is dict and index.keys() == expected, "analysis inventory")
     require(
         not directory.is_symlink()
